@@ -1,0 +1,18 @@
+stages:
+  - lint
+  - test
+
+linter:
+  stage: lint
+  image: ubuntu
+  tags:
+    - "bakkerijRunnerStaging"
+  script:
+    - exit 0
+
+merge_request:
+  stage: test
+  script:
+    - exit 0
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
