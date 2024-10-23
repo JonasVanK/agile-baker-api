@@ -28,7 +28,7 @@ code_tests:
     when: always
     reports:
       junit:
-        - junit.xml
+        - baker-api/junit.xml
 
 merge_request:
   stage: merge-request
