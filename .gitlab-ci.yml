@@ -1,6 +1,7 @@
 stages:
   - lint
   - test
+  - merge-request
 
 linter:
   stage: lint
@@ -10,8 +11,27 @@ linter:
   script:
     - exit 0
 
-merge_request:
+code_tests:
   stage: test
+  image: node:latest
+  tags:
+    - "bakkerijRunnerStaging"
+  before_script:
+    - cd baker-api
+    - npm install
+  script:
+    - npm run test:ci
+  coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
+  artifacts:
+    paths:
+      - coverage/
+    when: always
+    reports:
+      junit:
+        - junit.xml
+
+merge_request:
+  stage: merge-request
   script:
     - exit 0
   rules:
