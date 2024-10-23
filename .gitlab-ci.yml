@@ -24,7 +24,7 @@ code_tests:
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
   artifacts:
     paths:
-      - coverage/
+      - baker-api/coverage/
     when: always
     reports:
       junit:
