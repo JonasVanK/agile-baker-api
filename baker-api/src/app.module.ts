@@ -3,6 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Products } from './products/products.entity';
 import { People } from './people/people.entity';
 import { Employees } from './Employees/employees.entity';
+import { Orders } from './Orders/orders.entity';
+
 
 
 
@@ -21,6 +23,7 @@ import { Employees } from './Employees/employees.entity';
         Products,
         People,
         Employees,
+        Orders,
         ], 
       synchronize: true,  // Schakel uit in productie! Hiermee synchroniseer je de database automatisch
     }),
