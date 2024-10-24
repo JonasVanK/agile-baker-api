@@ -1,7 +1,7 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { People } from '../people/people.entity';
 import { Employees } from '../employees/employees.entity';
-//import { Sites } from '../sites/sites.entity';
+import { Sites } from '../sites/sites.entitty';
 
 @Entity({ schema: 'Bakerij' })
 export class Orders {
@@ -33,10 +33,11 @@ export class Orders {
   @ManyToOne(() => Employees)
   @JoinColumn({ name: 'employees_created_order_id' })
   employeesCreatedOrder: Employees;
-/*
+
   @ManyToOne(() => Sites)
   @JoinColumn({ name: 'sites_id' })
-  site: Sites;*/
+  site: Sites;
+
   @ManyToOne(() => Employees)
   @JoinColumn({ name: 'employees_handeled_order_id' })
   employeesHandeledOrder: Employees;
