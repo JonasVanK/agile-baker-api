@@ -1,5 +1,5 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
-//import { Employees } from '../employees/employees.entity'; 
+import { Entity, Column, PrimaryGeneratedColumn, OneToOne } from 'typeorm';
+import { Employees } from '../employees/employees.entity'; 
 
 @Entity({ schema: 'Bakerij' })
 export class People {
@@ -11,7 +11,7 @@ export class People {
 
   @Column({ length: 45 })
   lastname: string;
-    //Straks pas als ik employees aanmaak
-  // @OneToOne(() => Employee, (employee) => employee.people)
-  //employee: Employee;
+
+  @OneToOne(() => Employees, (employee) => employee.people)
+  employee: Employees;
 }
