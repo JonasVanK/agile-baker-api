@@ -3,7 +3,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ProductsController } from './products/products.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ProductsService } from './products/products.service';
+import { Products } from './products/products.entity';
+
 
 
 @Module({
@@ -15,11 +16,13 @@ import { ProductsService } from './products/products.service';
       username: 'postgres',
       password: 'admin',
       database: 'Bakerij',
-      entities: [__dirname + '/**/*.entity{.ts,.js}'], // locatie van je entiteiten
+      entities: [
+        Products,
+        ], 
       synchronize: true,  // Schakel uit in productie! Hiermee synchroniseer je de database automatisch
     }),
   ],
   controllers: [AppController, ProductsController],
-  providers: [AppService, ProductsService],
+  providers: [AppService],
 })
 export class AppModule {}
