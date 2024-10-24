@@ -16,6 +16,7 @@ import { Products } from './products/products.entity';
       database: 'Bakerij',
       entities: [
         Products,
+        People,
         ], 
       synchronize: true,  // Schakel uit in productie! Hiermee synchroniseer je de database automatisch
     }),
