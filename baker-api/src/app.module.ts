@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ProductsController } from './products/products.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ProductsService } from './products/products.service';
 
 
 @Module({
@@ -11,14 +12,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       type: 'postgres',
       host: 'localhost', // of je externe database-host
       port: 5432,        
-      username: 'your_db_username',
-      password: 'your_db_password',
-      database: 'your_db_name',
+      username: 'postgres',
+      password: 'admin',
+      database: 'Bakerij',
       entities: [__dirname + '/**/*.entity{.ts,.js}'], // locatie van je entiteiten
       synchronize: true,  // Schakel uit in productie! Hiermee synchroniseer je de database automatisch
     }),
   ],
   controllers: [AppController, ProductsController],
-  providers: [AppService],
+  providers: [AppService, ProductsService],
 })
 export class AppModule {}
