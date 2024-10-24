@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Products } from './products/products.entity';
+import { People } from './people/people.entity';
 
 
 
