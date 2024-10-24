@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { ProductsController } from './products/products.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Products } from './products/products.entity';
+import { ProductsService } from './products/products.service';
 
 
 
@@ -23,6 +24,6 @@ import { Products } from './products/products.entity';
     }),
   ],
   controllers: [AppController, ProductsController],
-  providers: [AppService],
+  providers: [AppService, ProductsService],
 })
 export class AppModule {}
