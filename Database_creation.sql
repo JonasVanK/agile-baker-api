@@ -110,17 +110,17 @@ CREATE TABLE IF NOT EXISTS "Bakerij"."default_orders" (
     ON UPDATE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS "Bakerij"."products_has_default_orders" (
+CREATE TABLE IF NOT EXISTS "Bakerij"."default_orders_has_products" (
   "products_id" INT NOT NULL,
   "default_orders_id" INT NOT NULL,
   "amount" INT NOT NULL,
-  PRIMARY KEY ("products_id", "default_orders_id"),
-  CONSTRAINT "fk_products_has_default_orders_products1"
+  PRIMARY KEY ("default_orders_id","products_id"),
+ CONSTRAINT "fk_default_orders_has_products_products"
     FOREIGN KEY ("products_id")
     REFERENCES "Bakerij"."products" ("id")
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT "fk_products_has_default_orders_default_orders1"
+  CONSTRAINT "fk_default_orders_has_products_default_orders"
     FOREIGN KEY ("default_orders_id")
     REFERENCES "Bakerij"."default_orders" ("id")
     ON DELETE CASCADE
