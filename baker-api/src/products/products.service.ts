@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Products } from './products.entity';
@@ -9,20 +9,31 @@ export class ProductsService {
         @InjectRepository(Products)
         private productsRepository: Repository<Products>,
       ) {}
-    
-      findAll(): Promise<Products[]> {
-        return this.productsRepository.find();
+      //Returns all products
+      async findAll(): Promise<Products[]> {
+        return await this.productsRepository.find();
+      }
+      //Returns a product with given id
+      async findOne(id: number): Promise<Products> {
+        const product = await this.productsRepository.findOneBy({ id });
+        if(!product)
+          throw new NotFoundException(`Product with id ${id} not found`);
+        return  product;
+      }
+      //Makes a new product
+      async create(product: Products): Promise<Products> {
+        return await this.productsRepository.save(product);
       }
     
-      findOne(id: number): Promise<Products> {
-        return this.productsRepository.findOneBy({ id });
+      // Update a product by ID
+      async update(id: number, updateData: Partial<Products>): Promise<Products> {
+        const product = await this.findOne(id);               
+        Object.assign(product, updateData);
+        return await this.productsRepository.save(product);
       }
-    
-      create(product: Products): Promise<Products> {
-        return this.productsRepository.save(product);
-      }
-    
+      //Removes an product with given id
       async remove(id: number): Promise<void> {
+        this.findOne(id);
         await this.productsRepository.delete(id);
       }
 }
