@@ -1,24 +1,22 @@
-import { Entity, Column, ManyToOne, JoinColumn, PrimaryColumn } from 'typeorm';
 import { DefaultOrders } from 'src/default-orders/default-orders.entity';
 import { Products } from 'src/products/products.entity';
+import { Entity, Column, PrimaryColumn, ManyToOne } from 'typeorm';
 
-@Entity({ schema: 'Bakerij' })
-export class DefaultOrdersHasProducts {
+@Entity('default_orders_has_products', { schema: 'Bakerij' })
+export class DefaultOrderHasProducts {
+    @PrimaryColumn()
+    defaultOrderId: number;
 
-  @PrimaryColumn('number')
-  default_orders_id: number;
+    @PrimaryColumn()
+    productsId: number;
 
-  @PrimaryColumn('number')
-  products_id: number;
+    @ManyToOne(() => DefaultOrders, (defaultOrder) => defaultOrder.products)
+    defaultOrder: DefaultOrders;
 
-  @ManyToOne(() => DefaultOrders, (defaultOrder) => defaultOrder.id)
-  @JoinColumn({ name: 'default_orders_id' })
-  default_order: DefaultOrders;
+    @ManyToOne(() => Products, (product) => product.defaultOrders)
+    product: Products;
 
-  @ManyToOne(() => Products, (product) => product.id)
-  @JoinColumn({ name: 'products_id' })
-  product: Products;
-
-  @Column('number')
-  amount: number;
+    // Additional field for amount
+    @Column()
+    amount: number;
 }

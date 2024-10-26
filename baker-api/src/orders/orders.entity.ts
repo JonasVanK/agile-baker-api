@@ -1,44 +1,56 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { People } from '../people/people.entity';
-import { Employees } from '../employees/employees.entity';
-import { Sites } from '../sites/sites.entitty';
+import { Employees } from 'src/employees/employees.entity';
+import { People } from 'src/people/people.entity';
+import { Products } from 'src/products/products.entity';
+import { Sites } from 'src/sites/sites.entitty';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinTable, ManyToMany } from 'typeorm';
 
-@Entity({ schema: 'Bakerij' })
+
+@Entity('orders', { schema: 'Bakerij' })
 export class Orders {
-  @PrimaryGeneratedColumn()
-  id: number;
+    @PrimaryGeneratedColumn()
+    id: number;
 
-  @Column('decimal')
-  price: number;
+    @Column('decimal')
+    price: number;
 
-  @Column({ default: false })
-  payed: boolean;
+    @Column({ default: false })
+    payed: boolean;
 
-  @Column()
-  completed: boolean;
+    @Column()
+    completed: boolean;
 
-  @Column('timestamp')
-  order_placed_date: Date;
+    @Column()
+    orderPlacedDate: Date;
 
-  @Column('timestamp')
-  order_handeled_date: Date;
+    @Column()
+    orderHandledDate: Date;
 
-  @Column({ length: 10 })
-  payment_type: string;
+    @Column({ length: 10 })
+    paymentType: string;
 
-  @ManyToOne(() => People, (people) => people.id)
-  @JoinColumn({ name: 'people_id' })
-  people: People;
+    @ManyToOne(() => People, (people) => people.orders)
+    people: People;
 
-  @ManyToOne(() => Employees)
-  @JoinColumn({ name: 'employees_created_order_id' })
-  employeesCreatedOrder: Employees;
+    @ManyToOne(() => Employees, (employee) => employee.ordersCreated)
+    employeeCreatedOrder: Employees;
 
-  @ManyToOne(() => Sites)
-  @JoinColumn({ name: 'sites_id' })
-  site: Sites;
+    @ManyToOne(() => Employees, (employee) => employee.ordersHandled)
+    employeeHandledOrder: Employees;
 
-  @ManyToOne(() => Employees)
-  @JoinColumn({ name: 'employees_handeled_order_id' })
-  employeesHandeledOrder: Employees;
+    @ManyToOne(() => Sites, (site) => site.orders)
+    site: Sites;
+
+    @ManyToMany(() => Products, (product) => product.orders)
+    @JoinTable({
+        name: 'orders_has_products', // Junction table name
+        joinColumn: {
+            name: 'orders_id',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {  
+            name: 'products_id',
+            referencedColumnName: 'id',
+        },
+    })
+    products: Products[];
 }
