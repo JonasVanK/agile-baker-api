@@ -34,7 +34,7 @@ export class EmployeesService {
   async create(employeeData: Partial<Employees>): Promise<Employees> {
     const people = await this.peopleService.findOne(employeeData.people_id);
     if (!people) {
-      throw new NotFoundException(`Person with ID ${employeeData.people_id} not found`);
+      throw new NotFoundException(`Person with id ${employeeData.people_id} not found`);
     }
 
     const newEmployee = this.employeesRepository.create({ ...employeeData, people });
@@ -57,9 +57,6 @@ export class EmployeesService {
   // Delete an employee
   async remove(id: number): Promise<void> {
     const employee = await this.findOne(id);
-    if(!employee)
-        throw new NotFoundException(`Employe with ID ${id} not found`);
-    
     await this.employeesRepository.remove(employee);
   }
 }
