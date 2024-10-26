@@ -57,6 +57,9 @@ export class EmployeesService {
   // Delete an employee
   async remove(id: number): Promise<void> {
     const employee = await this.findOne(id);
+    if(!employee)
+        throw new NotFoundException(`Employe with ID ${id} not found`);
+    
     await this.employeesRepository.remove(employee);
   }
 }
