@@ -1,15 +1,18 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
-import { Sites } from '../sites/sites.entitty';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
+import { Sites } from 'src/sites/sites.entitty';
+import { DefaultOrderHasProducts } from 'src/default-order-has-products/default-order-has-products.entity';
 
-@Entity({ schema: 'Bakerij' })
+@Entity('default_orders', { schema: 'Bakerij' })
 export class DefaultOrders {
-  @PrimaryGeneratedColumn()
-  id: number;
+    @PrimaryGeneratedColumn()
+    id: number;
 
-  @ManyToOne(() => Sites, (site) => site.id)
-  @JoinColumn({ name: 'sites_id' })
-  site: Sites;
+    @ManyToOne(() => Sites, (site) => site.defaultOrders)
+    site: Sites;
 
-  @Column({ length: 10 })
-  day_of_week: string;
+    @Column({ length: 10 })
+    dayOfWeek: string;
+
+    @OneToMany(() => DefaultOrderHasProducts, (defaultOrderHasProduct) => defaultOrderHasProduct.defaultOrder)
+    products: DefaultOrderHasProducts[];
 }
