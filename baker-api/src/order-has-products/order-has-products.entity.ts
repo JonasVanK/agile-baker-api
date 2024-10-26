@@ -1,6 +1,6 @@
 import { Orders } from 'src/orders/orders.entity';
 import { Products } from 'src/products/products.entity';
-import { Entity, Column, PrimaryColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, PrimaryColumn, ManyToOne } from 'typeorm';
 
 
 @Entity('orders_has_products',{ schema: 'Bakerij' })

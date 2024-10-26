@@ -2,7 +2,7 @@ import { Employees } from 'src/employees/employees.entity';
 import { People } from 'src/people/people.entity';
 import { Products } from 'src/products/products.entity';
 import { Sites } from 'src/sites/sites.entitty';
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinTable, ManyToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinTable, ManyToMany } from 'typeorm';
 
 
 @Entity('orders', { schema: 'Bakerij' })
