@@ -1,8 +1,8 @@
-import { IsBoolean, IsDate, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsBoolean, IsDate, IsDecimal, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
 
 export class CreateOrderDto {
     @IsNotEmpty()
-    @IsNumber()
+    @IsDecimal()
     @IsPositive()
     price: number;
 
@@ -18,13 +18,13 @@ export class CreateOrderDto {
     @IsDate()
     order_placed_date: Date;
 
-    @IsNotEmpty()
+    @IsOptional()
     @IsDate()
     order_handeled_date: Date;
 
     @IsNotEmpty()
     @IsString()
-    payment_type: 'cash' | 'payconic';
+    payment_type: 'cash' | 'payconic'; 
 
     @IsOptional()
     @IsNumber()

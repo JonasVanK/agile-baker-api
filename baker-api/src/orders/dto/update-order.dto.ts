@@ -29,11 +29,6 @@ export class UpdateOrderDto {
     @IsOptional()
     @IsNumber()
     @IsPositive()
-    people_id?: number;
-
-    @IsOptional()
-    @IsNumber()
-    @IsPositive()
     employees_created_order_id?: number;
 
     @IsOptional()
