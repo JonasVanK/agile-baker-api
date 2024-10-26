@@ -22,7 +22,7 @@ export class CreateOrderDto {
     @IsDate()
     order_handeled_date: Date;
 
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     payment_type: 'cash' | 'payconic'; 
 

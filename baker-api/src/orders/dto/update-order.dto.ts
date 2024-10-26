@@ -13,7 +13,7 @@ export class UpdateOrderDto {
     @IsOptional()
     @IsBoolean()
     completed?: boolean;
-
+//Nog te zien
     @IsOptional()
     @IsDate()
     order_placed_date?: Date;
@@ -25,7 +25,7 @@ export class UpdateOrderDto {
     @IsOptional()
     @IsString()
     payment_type?: 'cash' | 'payconic';
-
+//Nog te zien
     @IsOptional()
     @IsNumber()
     @IsPositive()
