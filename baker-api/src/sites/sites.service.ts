@@ -33,5 +33,9 @@ export class SitesService {
         Object.assign(site, updateData);
         return await this.sitesRepository.save(site);
       }
-
+      //Removes a site with given id
+      async remove(id: number):Promise<Sites>{
+        const site = await this.findOne(id);
+        return this.sitesRepository.remove(site);
+      }
 }
