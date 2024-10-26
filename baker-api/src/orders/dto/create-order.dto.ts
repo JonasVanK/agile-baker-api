@@ -1,0 +1,48 @@
+import { IsBoolean, IsDate, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
+
+export class CreateOrderDto {
+    @IsNotEmpty()
+    @IsNumber()
+    @IsPositive()
+    price: number;
+
+    @IsOptional()
+    @IsBoolean()
+    payed?: boolean;
+
+    @IsNotEmpty()
+    @IsBoolean()
+    completed: boolean;
+
+    @IsNotEmpty()
+    @IsDate()
+    order_placed_date: Date;
+
+    @IsNotEmpty()
+    @IsDate()
+    order_handeled_date: Date;
+
+    @IsNotEmpty()
+    @IsString()
+    payment_type: 'cash' | 'payconic';
+
+    @IsOptional()
+    @IsNumber()
+    @IsPositive()
+    people_id?: number;
+
+    @IsNotEmpty()
+    @IsNumber()
+    @IsPositive()
+    employees_created_order_id: number;
+
+    @IsOptional()
+    @IsNumber()
+    @IsPositive()
+    sites_id?: number;
+
+    @IsOptional()
+    @IsNumber()
+    @IsPositive()
+    employees_handeled_order_id?: number;
+}

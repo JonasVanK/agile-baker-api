@@ -1,7 +1,7 @@
 import { Employees } from 'src/employees/employees.entity';
 import { People } from 'src/people/people.entity';
 import { Products } from 'src/products/products.entity';
-import { Sites } from 'src/sites/sites.entitty';
+import { Sites } from 'src/sites/sites.entity';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinTable, ManyToMany } from 'typeorm';
 
 
