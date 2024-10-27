@@ -1,62 +1,63 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Employees } from './employees.entity';
 import { PeopleService } from '../people/people.service';
+import { Employees } from './employees.entity';
+import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { UpdateEmployeeDto } from './dto/update-employee.dto';
 
 @Injectable()
-export class EmployeesService {
-  constructor(
-    @InjectRepository(Employees)
-    private readonly employeesRepository: Repository<Employees>,
+export class EmployeeService {
+    constructor(
+        @InjectRepository(Employees)
+        private readonly employeeRepository: Repository<Employees>,
+        private readonly peopleService: PeopleService,
+    ) {}
 
-    private readonly peopleService: PeopleService, // Inject PeopleService
-  ) {}
-
-  // Find all employees
-  async findAll(): Promise<Employees[]> {
-    return await this.employeesRepository.find({ relations: ['people'] });
-  }
-
-  // Find one employee by ID
-  async findOne(id: number): Promise<Employees> {
-    const employee = await this.employeesRepository.findOne({
-      where: { people_id: id },
-      relations: ['people'],
-    });
-    if (!employee) {
-      throw new NotFoundException(`Employee with ID ${id} not found`);
-    }
-    return employee;
-  }
-
-  // Create a new employee
-  async create(employeeData: Partial<Employees>): Promise<Employees> {
-    const people = await this.peopleService.findOne(employeeData.people_id);
-    if (!people) {
-      throw new NotFoundException(`Person with id ${employeeData.people_id} not found`);
+    async create(createEmployeeDto: CreateEmployeeDto): Promise<Employees> {
+        await this.peopleService.findOne(createEmployeeDto.people_id);
+        try {
+            const employee = this.employeeRepository.create(createEmployeeDto);
+            return await this.employeeRepository.save(employee);
+        } catch (error) {
+            throw new BadRequestException('Error creating employee: ' + error.message);
+        }
     }
 
-    const newEmployee = this.employeesRepository.create({ ...employeeData, people });
-    return await this.employeesRepository.save(newEmployee);
-  }
-
-  // Update an employee
-  async update(id: number, updateData: Partial<Employees>): Promise<Employees> {
-    const employee = await this.findOne(id);
-
-    if (updateData.people_id && updateData.people_id !== employee.people_id) {
-      const people = await this.peopleService.findOne(updateData.people_id);
-      employee.people = people;
+    async findAll(): Promise<Employees[]> {
+        try {
+            return await this.employeeRepository.find();
+        } catch (error) {
+            throw new BadRequestException('Error retrieving employees: ' + error.message);
+        }
     }
 
-    Object.assign(employee, updateData);
-    return await this.employeesRepository.save(employee);
-  }
+    async findOne(peopleId: number): Promise<Employees> {
+        try {
+            const employee = await this.employeeRepository.findOneBy({peopleId});
+            if (!employee) throw new NotFoundException(`Employee with ID ${peopleId} not found`);
+            return employee;
+        } catch (error) {
+            throw new NotFoundException(`Error finding employee with ID ${peopleId}: ` + error.message);
+        }
+    }
 
-  // Delete an employee
-  async remove(id: number): Promise<void> {
-    const employee = await this.findOne(id);
-    await this.employeesRepository.remove(employee);
-  }
+    async update(id: number, updateEmployeeDto: UpdateEmployeeDto): Promise<Employees> {
+        try {
+            const employee = await this.findOne(id);
+            Object.assign(employee, updateEmployeeDto);
+            return await this.employeeRepository.save(employee);
+        } catch (error) {
+            throw new BadRequestException(`Error updating employee with ID ${id}: ` + error.message);
+        }
+    }
+
+    async remove(id: number): Promise<void> {
+        try {
+            const employee = await this.findOne(id);
+            await this.employeeRepository.remove(employee);
+        } catch (error) {
+            throw new BadRequestException(`Error deleting employee with ID ${id}: ` + error.message);
+        }
+    }
 }
