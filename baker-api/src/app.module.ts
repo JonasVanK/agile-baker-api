@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Products } from './products/products.entity';
+import { Product } from './products/entities/product.entity';
 import { Person } from './people/entities/person.entity';
 import { Employees } from './employees/employees.entity';
 import { Orders } from './orders/orders.entity';
@@ -26,7 +26,7 @@ import { SitesModule } from './sites/sites.module';
         Employees,
         Site,
         Orders,
-        Products,
+        Product,
         DefaultOrders,
         OrderHasProducts,
         DefaultOrderHasProducts,
