@@ -11,6 +11,7 @@ import { DefaultOrderHasProducts } from './default-order-has-products/default-or
 import { PeopleModule } from './people/people.module';
 import { SitesModule } from './sites/sites.module';
 import { ProductsModule } from './products/products.module';
+import { EmployeesModule } from './employees/employees.module';
 
 
 @Module({
@@ -36,7 +37,8 @@ import { ProductsModule } from './products/products.module';
     }),
     PeopleModule,
     SitesModule,
-    ProductsModule
+    ProductsModule,
+    EmployeesModule
   ],
 })
 export class AppModule {}
