@@ -1,43 +1,62 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateSiteDto } from './dto/create-site.dto';
-import { UpdateSiteDto } from './dto/update-site.dto';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Site } from 'src/sites/entities/site.entity';
 import { Repository } from 'typeorm';
+import { Sites } from './sites.entity';
+import { CreateSiteDto } from './dto/create-site.dto';
+import { UpdateSiteDto } from './dto/update-site.dto';
+
 
 @Injectable()
-export class SitesService {
-  constructor(
-    @InjectRepository(Site)
-    private sitesRepository: Repository<Site>,
-  ) {}
-  //Returns all sites
-  async findAll() : Promise<Site[]>{
-    return await this.sitesRepository.find();
-  }
-  //Returns site with given id
-  async findOne(id : number) : Promise<Site>{
-    const site = await  this.sitesRepository.findOneBy({id})
-    if(!site) {
-        throw new NotFoundException(`Site with id ${id} not found.`)
-    }
-    return site
-  }
-  //Makes new site
-  async create(sitedata: CreateSiteDto): Promise<Site>{
-    return await this.sitesRepository.save(sitedata);
-  }
-  
-  //Updates Site
-  async update(id: number, updateData: UpdateSiteDto) : Promise<Site>{
-    const site = await this.findOne(id);               
-    Object.assign(site, updateData);
-    return await this.sitesRepository.save(site);
-  }
-  //Removes a site with given id
-  async remove(id: number):Promise<Site>{
-    const site = await this.findOne(id);
-    return this.sitesRepository.remove(site);
-  }
+export class SiteService {
+    constructor(
+        @InjectRepository(Sites)
+        private readonly siteRepository: Repository<Sites>,
+    ) {}
 
+    async create(createSiteDto: CreateSiteDto): Promise<Sites> {
+        try {
+            const site = this.siteRepository.create(createSiteDto);
+            return await this.siteRepository.save(site);
+        } catch (error) {
+            throw new BadRequestException('Error creating site: ' + error.message);
+        }
+    }
+
+    async findAll(): Promise<Sites[]> {
+        try {
+            return await this.siteRepository.find();
+        } catch (error) {
+            throw new BadRequestException('Error retrieving sites: ' + error.message);
+        }
+    }
+
+    async findOne(id: number): Promise<Sites> {
+        try {
+            const site = await this.siteRepository.findOneBy({id});
+            if (!site) throw new NotFoundException(`Site with ID ${id} not found`);
+            return site;
+        } catch (error) {
+            throw new NotFoundException(`Error finding site with ID ${id}: ` + error.message);
+        }
+    }
+
+    async update(id: number, updateSiteDto: UpdateSiteDto): Promise<Sites> {
+        try {
+            const site = await this.findOne(id);
+            Object.assign(site, updateSiteDto);
+            return await this.siteRepository.save(site);
+        } catch (error) {
+            throw new BadRequestException(`Error updating site with ID ${id}: ` + error.message);
+        }
+    }
+
+    async remove(id: number): Promise<void> {
+        try {
+            const site = await this.findOne(id);
+            await this.siteRepository.remove(site);
+        } catch (error) {
+            throw new BadRequestException(`Error deleting site with ID ${id}: ` + error.message);
+        }
+    }
 }
