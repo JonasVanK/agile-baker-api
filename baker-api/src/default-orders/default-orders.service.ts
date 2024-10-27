@@ -1,11 +1,10 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { DefaultOrders } from './default-orders.entity';
 import { SiteService } from 'src/sites/sites.service';
+import { Repository } from 'typeorm';
+import { DefaultOrders } from './entities/default-order.entity';
 import { CreateDefaultOrderDto } from './dto/create-default-order.dto';
 import { UpdateDefaultOrderDto } from './dto/update-default-order.dto';
-
 
 @Injectable()
 export class DefaultOrderService {
