@@ -4,7 +4,7 @@ import { Products } from './products/products.entity';
 import { Person } from './people/entities/person.entity';
 import { Employees } from './employees/employees.entity';
 import { Orders } from './orders/orders.entity';
-import { Sites } from './sites/sites.entity';
+import { Site } from './sites/entities/site.entity';
 import { DefaultOrders } from './default-orders/default-orders.entity';
 import { OrderHasProducts } from './order-has-products/order-has-products.entity';
 import { DefaultOrderHasProducts } from './default-order-has-products/default-order-has-products.entity';
@@ -22,7 +22,7 @@ import { DefaultOrderHasProducts } from './default-order-has-products/default-or
       entities: [
         Person,
         Employees,
-        Sites,
+        Site,
         Orders,
         Products,
         DefaultOrders,
