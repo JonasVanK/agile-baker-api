@@ -1,39 +1,61 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Products } from './products.entity';
+import { CreateProductDto } from './dto/create-products.dto';
+import { UpdateProductDto } from './dto/update-products.dto';
+
 
 @Injectable()
-export class ProductsService {
+export class ProductService {
     constructor(
         @InjectRepository(Products)
-        private productsRepository: Repository<Products>,
-      ) {}
-      //Returns all products
-      async findAll(): Promise<Products[]> {
-        return await this.productsRepository.find();
-      }
-      //Returns a product with given id
-      async findOne(id: number): Promise<Products> {
-        const product = await this.productsRepository.findOneBy({ id });
-        if(!product)
-          throw new NotFoundException(`Product with id ${id} not found`);
-        return  product;
-      }
-      //Makes a new product
-      async create(product: Products): Promise<Products> {
-        return await this.productsRepository.save(product);
-      }
-    
-      // Update a product by ID
-      async update(id: number, updateData: Partial<Products>): Promise<Products> {
-        const product = await this.findOne(id);               
-        Object.assign(product, updateData);
-        return await this.productsRepository.save(product);
-      }
-      //Removes an product with given id
-      async remove(id: number): Promise<void> {
-        this.findOne(id);
-        await this.productsRepository.delete(id);
-      }
+        private readonly productRepository: Repository<Products>,
+    ) {}
+
+    async create(createProductDto: CreateProductDto): Promise<Products> {
+        try {
+            const product = this.productRepository.create(createProductDto);
+            return await this.productRepository.save(product);
+        } catch (error) {
+            throw new BadRequestException('Error creating product: ' + error.message);
+        }
+    }
+
+    async findAll(): Promise<Products[]> {
+        try {
+            return await this.productRepository.find();
+        } catch (error) {
+            throw new BadRequestException('Error retrieving products: ' + error.message);
+        }
+    }
+
+    async findOne(id: number): Promise<Products> {
+        try {
+            const product = await this.productRepository.findOneBy({id});
+            if (!product) throw new NotFoundException(`Product with ID ${id} not found`);
+            return product;
+        } catch (error) {
+            throw new NotFoundException(`Error finding product with ID ${id}: ` + error.message);
+        }
+    }
+
+    async update(id: number, updateProductDto: UpdateProductDto): Promise<Products> {
+        const product = await this.findOne(id);
+        try {
+            Object.assign(product, updateProductDto);
+            return await this.productRepository.save(product);
+        } catch (error) {
+            throw new BadRequestException(`Error updating product with ID ${id}: ` + error.message);
+        }
+    }
+
+    async remove(id: number): Promise<void> {
+        const product = await this.findOne(id);
+        try {
+            await this.productRepository.remove(product);
+        } catch (error) {
+            throw new BadRequestException(`Error deleting product with ID ${id}: ` + error.message);
+        }
+    }
 }
