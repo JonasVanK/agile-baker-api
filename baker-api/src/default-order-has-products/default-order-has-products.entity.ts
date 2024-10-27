@@ -1,4 +1,4 @@
-import { DefaultOrders } from 'src/default-orders/default-orders.entity';
+import { DefaultOrders } from 'src/default-orders/entities/default-order.entity';
 import { Product } from 'src/products/entities/product.entity';
 import { Entity, Column, PrimaryColumn, ManyToOne } from 'typeorm';
 
