@@ -1,5 +1,5 @@
 import { DefaultOrders } from "src/default-orders/entities/default-order.entity";
-import { Orders } from "src/orders/orders.entity";
+import { Order } from "src/orders/entities/order.entity";
 import { PrimaryGeneratedColumn, Column, ManyToMany, Entity } from "typeorm";
 
 
