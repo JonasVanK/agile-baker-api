@@ -10,6 +10,7 @@ import { OrderHasProducts } from './order-has-products/order-has-products.entity
 import { DefaultOrderHasProducts } from './default-order-has-products/default-order-has-products.entity';
 import { PeopleModule } from './people/people.module';
 import { SitesModule } from './sites/sites.module';
+import { OrderHasProductsService } from './order-has-products/order-has-products.service';
 
 
 @Module({
@@ -36,5 +37,6 @@ import { SitesModule } from './sites/sites.module';
     PeopleModule,
     SitesModule
   ],
+  providers: [OrderHasProductsService],
 })
 export class AppModule {}
