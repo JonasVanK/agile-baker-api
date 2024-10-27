@@ -1,4 +1,4 @@
-import { Orders } from 'src/orders/orders.entity';
+import { Order } from 'src/orders/entities/order.entity';
 import { Product } from 'src/products/entities/product.entity';
 import { Entity, Column, PrimaryColumn, ManyToOne } from 'typeorm';
 
@@ -15,8 +15,8 @@ export class OrderHasProducts {
   @Column()
   amount: number;
 
-  @ManyToOne(() => Orders, (order) => order.id)
-  order: Orders;
+  @ManyToOne(() => Order, (order) => order.id)
+  order: Order;
 
   @ManyToOne(() => Product, (product) => product.id)
   product: Product;

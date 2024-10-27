@@ -1,25 +1,24 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Orders } from './orders.entity';
-import { EmployeeService } from 'src/employees/employees.service';
-import { PeopleService } from 'src/people/people.service';
-import { SiteService } from 'src/sites/sites.service';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
-
+import { InjectRepository } from '@nestjs/typeorm';
+import { EmployeeService } from 'src/employees/employees.service';
+import { Order } from 'src/orders/entities/order.entity';
+import { PeopleService } from 'src/people/people.service';
+import { SiteService } from 'src/sites/sites.service';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class OrderService {
     constructor(
-        @InjectRepository(Orders)
-        private readonly orderRepository: Repository<Orders>,
+        @InjectRepository(Order)
+        private readonly orderRepository: Repository<Order>,
         private readonly employeeService: EmployeeService,
         private readonly peopleService: PeopleService,
         private readonly siteService: SiteService,
     ) {}
 
-    async create(createOrderDto: CreateOrderDto): Promise<Orders> {
+    async create(createOrderDto: CreateOrderDto): Promise<Order> {
         try {
             if (createOrderDto.people_id) {
                 await this.peopleService.findOne(createOrderDto.people_id);
@@ -35,7 +34,7 @@ export class OrderService {
         }
     }
 
-    async findAll(): Promise<Orders[]> {
+    async findAll(): Promise<Order[]> {
         try {
             return await this.orderRepository.find();
         } catch (error) {
@@ -43,7 +42,7 @@ export class OrderService {
         }
     }
 
-    async findOne(id: number): Promise<Orders> {
+    async findOne(id: number): Promise<Order> {
         try {
             const order = await this.orderRepository.findOneBy({id});
             if (!order) throw new NotFoundException(`Order with ID ${id} not found`);
@@ -53,7 +52,7 @@ export class OrderService {
         }
     }
 
-    async update(id: number, updateOrderDto: UpdateOrderDto): Promise<Orders> {
+    async update(id: number, updateOrderDto: UpdateOrderDto): Promise<Order> {
         try {
             const order = await this.findOne(id);
             Object.assign(order, updateOrderDto);
