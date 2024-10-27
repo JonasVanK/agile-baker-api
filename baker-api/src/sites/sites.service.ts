@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Site } from 'src/sites/entities/site.entity';
 import { Repository } from 'typeorm';
-import { Sites } from './sites.entity';
 import { CreateSiteDto } from './dto/create-site.dto';
 import { UpdateSiteDto } from './dto/update-site.dto';
 
@@ -9,11 +9,11 @@ import { UpdateSiteDto } from './dto/update-site.dto';
 @Injectable()
 export class SiteService {
     constructor(
-        @InjectRepository(Sites)
-        private readonly siteRepository: Repository<Sites>,
+        @InjectRepository(Site)
+        private readonly siteRepository: Repository<Site>,
     ) {}
 
-    async create(createSiteDto: CreateSiteDto): Promise<Sites> {
+    async create(createSiteDto: CreateSiteDto): Promise<Site> {
         try {
             const site = this.siteRepository.create(createSiteDto);
             return await this.siteRepository.save(site);
@@ -22,7 +22,7 @@ export class SiteService {
         }
     }
 
-    async findAll(): Promise<Sites[]> {
+    async findAll(): Promise<Site[]> {
         try {
             return await this.siteRepository.find();
         } catch (error) {
@@ -30,7 +30,7 @@ export class SiteService {
         }
     }
 
-    async findOne(id: number): Promise<Sites> {
+    async findOne(id: number): Promise<Site> {
         try {
             const site = await this.siteRepository.findOneBy({id});
             if (!site) throw new NotFoundException(`Site with ID ${id} not found`);
@@ -40,7 +40,7 @@ export class SiteService {
         }
     }
 
-    async update(id: number, updateSiteDto: UpdateSiteDto): Promise<Sites> {
+    async update(id: number, updateSiteDto: UpdateSiteDto): Promise<Site> {
         try {
             const site = await this.findOne(id);
             Object.assign(site, updateSiteDto);
