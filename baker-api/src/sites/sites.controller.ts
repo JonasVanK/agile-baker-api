@@ -1,11 +1,11 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { SitesService } from './sites.service';
+import { SiteService } from './sites.service';
 import { CreateSiteDto } from './dto/create-site.dto';
 import { UpdateSiteDto } from './dto/update-site.dto';
 
 @Controller('sites')
 export class SitesController {
-  constructor(private readonly sitesService: SitesService) {}
+  constructor(private readonly sitesService: SiteService) {}
 
   @Post()
   create(@Body() createSiteDto: CreateSiteDto) {
