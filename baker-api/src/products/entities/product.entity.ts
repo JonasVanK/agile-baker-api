@@ -17,8 +17,8 @@ export class Product {
     @Column('text')
     image: string;
 
-    @ManyToMany(() => Orders, (order) => order.products)
-    orders: Orders[];
+    @ManyToMany(() => Order, (order) => order.products)
+    orders: Order[];
 
     @ManyToMany(() => DefaultOrders, (defaultOrder) => defaultOrder.products)
     defaultOrders: DefaultOrders[];

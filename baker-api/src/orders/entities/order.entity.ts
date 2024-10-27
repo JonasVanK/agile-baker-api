@@ -1,12 +1,10 @@
-import { Employee } from 'src/employees/entities/employee.entity';
-import { Person } from 'src/people/entities/person.entity';
-import { Product } from 'src/products/entities/product.entity';
-import { Site } from 'src/sites/entities/site.entity';
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinTable, ManyToMany } from 'typeorm';
+import { Employee } from "src/employees/entities/employee.entity";
+import { Person } from "src/people/entities/person.entity";
+import { Product } from "src/products/entities/product.entity";
+import { Site } from "src/sites/entities/site.entity";
+import { PrimaryGeneratedColumn, Column, ManyToOne, ManyToMany, JoinTable } from "typeorm";
 
-
-@Entity('orders', { schema: 'Bakerij' })
-export class Orders {
+export class Order {
     @PrimaryGeneratedColumn()
     id: number;
 

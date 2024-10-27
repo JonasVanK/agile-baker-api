@@ -11,8 +11,8 @@ export class Site {
     @Column({ length: 45 })
     name: string;
 
-    @OneToMany(() => Orders, (order) => order.site)
-    orders: Orders[];
+    @OneToMany(() => Order, (order) => order.site)
+    orders: Order[];
 
     @OneToMany(() => DefaultOrders, (defaultOrder) => defaultOrder.site)
     defaultOrders: DefaultOrders[];

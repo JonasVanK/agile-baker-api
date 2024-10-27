@@ -1,5 +1,5 @@
 import { Employee } from "src/employees/entities/employee.entity";
-import { Orders } from "src/orders/orders.entity";
+import { Order } from "src/orders/entities/order.entity";
 import { PrimaryGeneratedColumn, Column, OneToOne, OneToMany, Entity } from "typeorm";
 
 @Entity('people', { schema: 'Bakerij' })
@@ -16,6 +16,6 @@ export class Person {
     @OneToOne(() => Employee, (employee) => employee.people)
     employee: Employee;
 
-    @OneToMany(() => Orders, (order) => order.people)
-    orders: Orders[];
+    @OneToMany(() => Order, (order) => order.people)
+    orders: Order[];
 }
