@@ -1,13 +1,14 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Products } from './products/products.entity';
-import { People } from './people/people.entity';
+import { Person } from './people/entities/person.entity';
 import { Employees } from './employees/employees.entity';
 import { Orders } from './orders/orders.entity';
 import { Sites } from './sites/sites.entity';
 import { DefaultOrders } from './default-orders/default-orders.entity';
 import { OrderHasProducts } from './order-has-products/order-has-products.entity';
 import { DefaultOrderHasProducts } from './default-order-has-products/default-order-has-products.entity';
+import { PeopleModule } from './people/people.module';
 
 
 @Module({
@@ -20,7 +21,7 @@ import { DefaultOrderHasProducts } from './default-order-has-products/default-or
       password: 'admin',
       database: 'Bakerij',
       entities: [
-        People,
+        Person,
         Employees,
         Sites,
         Orders,
@@ -31,6 +32,7 @@ import { DefaultOrderHasProducts } from './default-order-has-products/default-or
         ], 
       synchronize: true,  // Schakel uit in productie! Hiermee synchroniseer je de database automatisch
     }),
+    PeopleModule
   ],
 })
 export class AppModule {}

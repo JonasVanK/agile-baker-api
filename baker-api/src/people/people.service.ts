@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Person } from 'src/people/entities/person.entity';
 import { Repository } from 'typeorm';
 import { People } from './people.entity';
 import { CreatePeopleDto } from './dto/create-people.dto';
