@@ -32,19 +32,19 @@ export class EmployeeService {
         }
     }
 
-    async findOne(id: number): Promise<Employees> {
+    async findOne(peopleId: number): Promise<Employees> {
         try {
-            const employee = await this.employeeRepository.findOneBy({id});
-            if (!employee) throw new NotFoundException(`Employee with ID ${id} not found`);
+            const employee = await this.employeeRepository.findOneBy({peopleId});
+            if (!employee) throw new NotFoundException(`Employee with ID ${peopleId} not found`);
             return employee;
         } catch (error) {
-            throw new NotFoundException(`Error finding employee with ID ${id}: ` + error.message);
+            throw new NotFoundException(`Error finding employee with ID ${peopleId}: ` + error.message);
         }
     }
 
     async update(id: number, updateEmployeeDto: UpdateEmployeeDto): Promise<Employees> {
-        const employee = await this.findOne(id);
         try {
+            const employee = await this.findOne(id);
             Object.assign(employee, updateEmployeeDto);
             return await this.employeeRepository.save(employee);
         } catch (error) {
@@ -53,8 +53,8 @@ export class EmployeeService {
     }
 
     async remove(id: number): Promise<void> {
-        const employee = await this.findOne(id);
         try {
+            const employee = await this.findOne(id);
             await this.employeeRepository.remove(employee);
         } catch (error) {
             throw new BadRequestException(`Error deleting employee with ID ${id}: ` + error.message);

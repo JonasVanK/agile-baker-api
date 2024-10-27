@@ -41,8 +41,8 @@ export class ProductService {
     }
 
     async update(id: number, updateProductDto: UpdateProductDto): Promise<Products> {
-        const product = await this.findOne(id);
         try {
+            const product = await this.findOne(id);
             Object.assign(product, updateProductDto);
             return await this.productRepository.save(product);
         } catch (error) {
@@ -51,8 +51,8 @@ export class ProductService {
     }
 
     async remove(id: number): Promise<void> {
-        const product = await this.findOne(id);
         try {
+            const product = await this.findOne(id);
             await this.productRepository.remove(product);
         } catch (error) {
             throw new BadRequestException(`Error deleting product with ID ${id}: ` + error.message);

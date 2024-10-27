@@ -41,8 +41,8 @@ export class SiteService {
     }
 
     async update(id: number, updateSiteDto: UpdateSiteDto): Promise<Sites> {
-        const site = await this.findOne(id);
         try {
+            const site = await this.findOne(id);
             Object.assign(site, updateSiteDto);
             return await this.siteRepository.save(site);
         } catch (error) {
@@ -51,8 +51,8 @@ export class SiteService {
     }
 
     async remove(id: number): Promise<void> {
-        const site = await this.findOne(id);
         try {
+            const site = await this.findOne(id);
             await this.siteRepository.remove(site);
         } catch (error) {
             throw new BadRequestException(`Error deleting site with ID ${id}: ` + error.message);
