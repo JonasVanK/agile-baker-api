@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
-import { Sites } from 'src/sites/sites.entity';
+import { Site } from 'src/sites/entities/site.entity';
 import { DefaultOrderHasProducts } from 'src/default-order-has-products/default-order-has-products.entity';
 
 @Entity('default_orders', { schema: 'Bakerij' })
@@ -7,8 +7,8 @@ export class DefaultOrders {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @ManyToOne(() => Sites, (site) => site.defaultOrders)
-    site: Sites;
+    @ManyToOne(() => Site, (site) => site.defaultOrders)
+    site: Site;
 
     @Column({ length: 10 })
     dayOfWeek: string;

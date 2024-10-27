@@ -1,4 +1,4 @@
-import { IsOptional, IsNumber, IsString, MaxLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength, IsNumber } from 'class-validator';
 
 export class UpdateProductDto {
     @IsOptional()

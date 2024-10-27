@@ -1,7 +1,7 @@
 import { Employees } from 'src/employees/employees.entity';
-import { People } from 'src/people/people.entity';
-import { Products } from 'src/products/products.entity';
-import { Sites } from 'src/sites/sites.entity';
+import { Person } from 'src/people/entities/person.entity';
+import { Product } from 'src/products/entities/product.entity';
+import { Site } from 'src/sites/entities/site.entity';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinTable, ManyToMany } from 'typeorm';
 
 
@@ -28,8 +28,8 @@ export class Orders {
     @Column({ length: 10 })
     paymentType: string;
 
-    @ManyToOne(() => People, (people) => people.orders)
-    people: People;
+    @ManyToOne(() => Person, (people) => people.orders)
+    people: Person;
 
     @ManyToOne(() => Employees, (employee) => employee.ordersCreated)
     employeeCreatedOrder: Employees;
@@ -37,10 +37,10 @@ export class Orders {
     @ManyToOne(() => Employees, (employee) => employee.ordersHandled)
     employeeHandledOrder: Employees;
 
-    @ManyToOne(() => Sites, (site) => site.orders)
-    site: Sites;
+    @ManyToOne(() => Site, (site) => site.orders)
+    site: Site;
 
-    @ManyToMany(() => Products, (product) => product.orders)
+    @ManyToMany(() => Product, (product) => product.orders)
     @JoinTable({
         name: 'orders_has_products', // Junction table name
         joinColumn: {
@@ -52,5 +52,5 @@ export class Orders {
             referencedColumnName: 'id',
         },
     })
-    products: Products[];
+    products: Product[];
 }

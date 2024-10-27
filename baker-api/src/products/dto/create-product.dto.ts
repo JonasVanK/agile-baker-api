@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsString, MaxLength, IsNumber } from "class-validator";
 
 export class CreateProductDto {
     @IsNotEmpty()
