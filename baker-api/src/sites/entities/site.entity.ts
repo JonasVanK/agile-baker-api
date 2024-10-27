@@ -1,5 +1,5 @@
 import { DefaultOrders } from "src/default-orders/default-orders.entity";
-import { Orders } from "src/orders/orders.entity";
+import { Order } from "src/orders/entities/order.entity";
 import { PrimaryGeneratedColumn, Column, OneToMany, Entity } from "typeorm";
 
 
@@ -11,8 +11,8 @@ export class Site {
     @Column({ length: 45 })
     name: string;
 
-    @OneToMany(() => Orders, (order) => order.site)
-    orders: Orders[];
+    @OneToMany(() => Order, (order) => order.site)
+    orders: Order[];
 
     @OneToMany(() => DefaultOrders, (defaultOrder) => defaultOrder.site)
     defaultOrders: DefaultOrders[];

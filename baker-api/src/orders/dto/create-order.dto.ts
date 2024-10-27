@@ -1,4 +1,4 @@
-import { IsBoolean, IsDate, IsDecimal, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsNotEmpty, IsDecimal, IsPositive, IsOptional, IsBoolean, IsDate, IsString, IsNumber } from "class-validator";
 
 export class CreateOrderDto {
     @IsNotEmpty()

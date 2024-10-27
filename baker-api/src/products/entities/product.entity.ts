@@ -1,5 +1,5 @@
 import { DefaultOrders } from "src/default-orders/default-orders.entity";
-import { Orders } from "src/orders/orders.entity";
+import { Order } from "src/orders/entities/order.entity";
 import { PrimaryGeneratedColumn, Column, ManyToMany, Entity } from "typeorm";
 
 
@@ -17,8 +17,8 @@ export class Product {
     @Column('text')
     image: string;
 
-    @ManyToMany(() => Orders, (order) => order.products)
-    orders: Orders[];
+    @ManyToMany(() => Order, (order) => order.products)
+    orders: Order[];
 
     @ManyToMany(() => DefaultOrders, (defaultOrder) => defaultOrder.products)
     defaultOrders: DefaultOrders[];
