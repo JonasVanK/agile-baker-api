@@ -8,6 +8,7 @@ import { Sites } from './sites/sites.entity';
 import { DefaultOrders } from './default-orders/default-orders.entity';
 import { OrderHasProducts } from './order-has-products/order-has-products.entity';
 import { DefaultOrderHasProducts } from './default-order-has-products/default-order-has-products.entity';
+import { PeopleModule } from './people/people.module';
 
 
 @Module({
@@ -31,6 +32,7 @@ import { DefaultOrderHasProducts } from './default-order-has-products/default-or
         ], 
       synchronize: true,  // Schakel uit in productie! Hiermee synchroniseer je de database automatisch
     }),
+    PeopleModule
   ],
 })
 export class AppModule {}
