@@ -20,14 +20,14 @@ export class OrderService {
     ) {}
 
     async create(createOrderDto: CreateOrderDto): Promise<Orders> {
-        if (createOrderDto.people_id) {
-            await this.peopleService.findOne(createOrderDto.people_id);
-        }
-        await this.employeeService.findOne(createOrderDto.employees_created_order_id);
-        if (createOrderDto.sites_id) {
-            await this.siteService.findOne(createOrderDto.sites_id);
-        }
         try {
+            if (createOrderDto.people_id) {
+                await this.peopleService.findOne(createOrderDto.people_id);
+            }
+            await this.employeeService.findOne(createOrderDto.employees_created_order_id);
+            if (createOrderDto.sites_id) {
+                await this.siteService.findOne(createOrderDto.sites_id);
+            }
             const order = this.orderRepository.create(createOrderDto);
             return await this.orderRepository.save(order);
         } catch (error) {
