@@ -1,41 +1,60 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { People } from './people.entity';
+import { CreatePeopleDto } from './dto/create-people.dto';
+import { UpdatePeopleDto } from './dto/update-people.dto';
 
 @Injectable()
 export class PeopleService {
     constructor(
         @InjectRepository(People)
-        private peopleRepository: Repository<People>,
-      ) {}
-      //Returns all People
-      async findAll(): Promise<People[]> {
-        return await this.peopleRepository.find();
-      }
-      //Returns the person with the given id
-      async findOne(id: number): Promise<People> {
-        const person = await this.peopleRepository.findOneBy({ id });
-        if(!person)
-          throw new NotFoundException(`Person with id ${id} not found`);
-        return person
-      }
-      // Update a person by ID
-      async update(id: number, updateData: Partial<People>): Promise<People> {
-        const person = await this.findOne(id);
+        private readonly peopleRepository: Repository<People>,
+    ) {}
 
-        Object.assign(person, updateData);
+    async create(createPeopleDto: CreatePeopleDto): Promise<People> {
+        try {
+            const people = this.peopleRepository.create(createPeopleDto);
+            return await this.peopleRepository.save(people);
+        } catch (error) {
+            throw new BadRequestException('Error creating person: ' + error.message);
+        }
+    }
 
-        return await this.peopleRepository.save(person);
-      }
-      //Creates a new person
-      async create(people: People): Promise<People> {
-        return await this.peopleRepository.save(people);
-      }
+    async findAll(): Promise<People[]> {
+        try {
+            return await this.peopleRepository.find();
+        } catch (error) {
+            throw new BadRequestException('Error retrieving people: ' + error.message);
+        }
+    }
 
-      //Removes a person with the given id
-      async remove(id: number): Promise<void> {
-        this.findOne(id)
-        await this.peopleRepository.delete(id);
-      }
+    async findOne(id: number): Promise<People> {
+        try {
+            const people = await this.peopleRepository.findOneBy({id});
+            if (!people) throw new NotFoundException(`Person with ID ${id} not found`);
+            return people;
+        } catch (error) {
+            throw new NotFoundException(`Error finding person with ID ${id}: ` + error.message);
+        }
+    }
+
+    async update(id: number, updatePeopleDto: UpdatePeopleDto): Promise<People> {
+        const people = await this.findOne(id);
+        try {
+            Object.assign(people, updatePeopleDto);
+            return await this.peopleRepository.save(people);
+        } catch (error) {
+            throw new BadRequestException(`Error updating person with ID ${id}: ` + error.message);
+        }
+    }
+
+    async remove(id: number): Promise<void> {
+        const people = await this.findOne(id);
+        try {
+            await this.peopleRepository.remove(people);
+        } catch (error) {
+            throw new BadRequestException(`Error deleting person with ID ${id}: ` + error.message);
+        }
+    }
 }
