@@ -36,5 +36,6 @@ import { SitesModule } from './sites/sites.module';
     PeopleModule,
     SitesModule
   ],
+  providers: [DefaultOrdersService],
 })
 export class AppModule {}
