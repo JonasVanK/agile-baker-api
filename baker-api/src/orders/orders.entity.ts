@@ -1,4 +1,4 @@
-import { Employees } from 'src/employees/employees.entity';
+import { Employee } from 'src/employees/entities/employee.entity';
 import { Person } from 'src/people/entities/person.entity';
 import { Product } from 'src/products/entities/product.entity';
 import { Site } from 'src/sites/entities/site.entity';
@@ -31,11 +31,11 @@ export class Orders {
     @ManyToOne(() => Person, (people) => people.orders)
     people: Person;
 
-    @ManyToOne(() => Employees, (employee) => employee.ordersCreated)
-    employeeCreatedOrder: Employees;
+    @ManyToOne(() => Employee, (employee) => employee.ordersCreated)
+    employeeCreatedOrder: Employee;
 
-    @ManyToOne(() => Employees, (employee) => employee.ordersHandled)
-    employeeHandledOrder: Employees;
+    @ManyToOne(() => Employee, (employee) => employee.ordersHandled)
+    employeeHandledOrder: Employee;
 
     @ManyToOne(() => Site, (site) => site.orders)
     site: Site;

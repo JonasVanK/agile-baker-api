@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Product } from './products/entities/product.entity';
 import { Person } from './people/entities/person.entity';
-import { Employees } from './employees/employees.entity';
+import { Employee } from './employees/entities/employee.entity';
 import { Orders } from './orders/orders.entity';
 import { Site } from './sites/entities/site.entity';
 import { DefaultOrders } from './default-orders/default-orders.entity';
@@ -24,7 +24,7 @@ import { ProductsModule } from './products/products.module';
       database: 'Bakerij',
       entities: [
         Person,
-        Employees,
+        Employee,
         Site,
         Orders,
         Product,
