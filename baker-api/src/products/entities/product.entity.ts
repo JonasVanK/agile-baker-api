@@ -1,10 +1,10 @@
-import { DefaultOrders } from 'src/default-orders/default-orders.entity';
-import { Orders } from 'src/orders/orders.entity';
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany } from 'typeorm';
+import { DefaultOrders } from "src/default-orders/default-orders.entity";
+import { Orders } from "src/orders/orders.entity";
+import { PrimaryGeneratedColumn, Column, ManyToMany, Entity } from "typeorm";
 
 
 @Entity('products', { schema: 'Bakerij' })
-export class Products {
+export class Product {
     @PrimaryGeneratedColumn()
     id: number;
 

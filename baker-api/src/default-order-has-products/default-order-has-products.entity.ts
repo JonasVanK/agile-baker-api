@@ -1,5 +1,5 @@
 import { DefaultOrders } from 'src/default-orders/default-orders.entity';
-import { Products } from 'src/products/products.entity';
+import { Product } from 'src/products/entities/product.entity';
 import { Entity, Column, PrimaryColumn, ManyToOne } from 'typeorm';
 
 @Entity('default_orders_has_products', { schema: 'Bakerij' })
@@ -13,8 +13,8 @@ export class DefaultOrderHasProducts {
     @ManyToOne(() => DefaultOrders, (defaultOrder) => defaultOrder.products)
     defaultOrder: DefaultOrders;
 
-    @ManyToOne(() => Products, (product) => product.defaultOrders)
-    product: Products;
+    @ManyToOne(() => Product, (product) => product.defaultOrders)
+    product: Product;
 
     // Additional field for amount
     @Column()
