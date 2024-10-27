@@ -1,0 +1,74 @@
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Orders } from './orders.entity';
+import { EmployeeService } from 'src/employees/employees.service';
+import { PeopleService } from 'src/people/people.service';
+import { SiteService } from 'src/sites/sites.service';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { UpdateOrderDto } from './dto/update-order.dto';
+
+
+@Injectable()
+export class OrderService {
+    constructor(
+        @InjectRepository(Orders)
+        private readonly orderRepository: Repository<Orders>,
+        private readonly employeeService: EmployeeService,
+        private readonly peopleService: PeopleService,
+        private readonly siteService: SiteService,
+    ) {}
+
+    async create(createOrderDto: CreateOrderDto): Promise<Orders> {
+        if (createOrderDto.people_id) {
+            await this.peopleService.findOne(createOrderDto.people_id);
+        }
+        await this.employeeService.findOne(createOrderDto.employees_created_order_id);
+        if (createOrderDto.sites_id) {
+            await this.siteService.findOne(createOrderDto.sites_id);
+        }
+        try {
+            const order = this.orderRepository.create(createOrderDto);
+            return await this.orderRepository.save(order);
+        } catch (error) {
+            throw new BadRequestException('Error creating order: ' + error.message);
+        }
+    }
+
+    async findAll(): Promise<Orders[]> {
+        try {
+            return await this.orderRepository.find();
+        } catch (error) {
+            throw new BadRequestException('Error retrieving orders: ' + error.message);
+        }
+    }
+
+    async findOne(id: number): Promise<Orders> {
+        try {
+            const order = await this.orderRepository.findOneBy({id});
+            if (!order) throw new NotFoundException(`Order with ID ${id} not found`);
+            return order;
+        } catch (error) {
+            throw new NotFoundException(`Error finding order with ID ${id}: ` + error.message);
+        }
+    }
+
+    async update(id: number, updateOrderDto: UpdateOrderDto): Promise<Orders> {
+        try {
+            const order = await this.findOne(id);
+            Object.assign(order, updateOrderDto);
+            return await this.orderRepository.save(order);
+        } catch (error) {
+            throw new BadRequestException(`Error updating order with ID ${id}: ` + error.message);
+        }
+    }
+
+    async remove(id: number): Promise<void> {
+        try {
+            const order = await this.findOne(id);
+            await this.orderRepository.remove(order);
+        } catch (error) {
+            throw new BadRequestException(`Error deleting order with ID ${id}: ` + error.message);
+        }
+    }
+}
