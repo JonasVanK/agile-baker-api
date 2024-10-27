@@ -1,6 +1,6 @@
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsString, MaxLength } from "class-validator";
 
-export class CreatePeopleDto {
+export class CreatePersonDto {
     @IsNotEmpty()
     @IsString()
     @MaxLength(45)

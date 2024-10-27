@@ -1,6 +1,6 @@
 import { IsOptional, IsString, MaxLength } from 'class-validator';
 
-export class UpdatePeopleDto {
+export class UpdatePersonDto {
     @IsOptional()
     @IsString()
     @MaxLength(45)
