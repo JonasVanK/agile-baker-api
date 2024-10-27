@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
-import { DefaultOrderHasProducts } from 'src/default-order-has-products/default-order-has-products.entity';
+import { DefaultOrderHasProducts } from 'src/default-order-has-products/entities/default-order-has-products.entity';
 import { Site } from 'src/sites/entities/site.entity';
 
 @Entity('default_orders', { schema: 'Bakerij' })

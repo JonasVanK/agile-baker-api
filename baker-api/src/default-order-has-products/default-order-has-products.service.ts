@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { DefaultOrderHasProducts } from './default-order-has-products.entity';
+import { DefaultOrderHasProducts } from './entities/default-order-has-products.entity';
 import { DefaultOrderService } from 'src/default-orders/default-orders.service';
 import { ProductsService } from 'src/products/products.service';
 import { CreateDefaultOrderHasProductDto } from './dto/create-default-order-has-product.dto';
