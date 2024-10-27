@@ -1,4 +1,4 @@
-import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsPositive, IsOptional, IsBoolean, IsString } from "class-validator";
 
 export class CreateEmployeeDto {
     @IsNotEmpty()

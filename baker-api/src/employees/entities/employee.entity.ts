@@ -1,9 +1,9 @@
-import { Orders } from 'src/orders/orders.entity';
-import { Person } from 'src/people/entities/person.entity';
-import { Entity, PrimaryColumn, Column, OneToOne, ManyToOne, OneToMany } from 'typeorm';
+import { Orders } from "src/orders/orders.entity";
+import { Person } from "src/people/entities/person.entity";
+import { PrimaryColumn, Column, OneToOne, OneToMany, Entity } from "typeorm";
 
 @Entity('employees', { schema: 'Bakerij' })
-export class Employees {
+export class Employee {
     @PrimaryColumn()
     peopleId: number;
 

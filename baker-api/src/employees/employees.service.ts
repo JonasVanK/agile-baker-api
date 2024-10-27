@@ -1,20 +1,20 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { PeopleService } from '../people/people.service';
-import { Employees } from './employees.entity';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Employee } from 'src/employees/entities/employee.entity';
+import { PeopleService } from 'src/people/people.service';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class EmployeeService {
     constructor(
-        @InjectRepository(Employees)
-        private readonly employeeRepository: Repository<Employees>,
+        @InjectRepository(Employee)
+        private readonly employeeRepository: Repository<Employee>,
         private readonly peopleService: PeopleService,
     ) {}
 
-    async create(createEmployeeDto: CreateEmployeeDto): Promise<Employees> {
+    async create(createEmployeeDto: CreateEmployeeDto): Promise<Employee> {
         await this.peopleService.findOne(createEmployeeDto.people_id);
         try {
             const employee = this.employeeRepository.create(createEmployeeDto);
@@ -24,7 +24,7 @@ export class EmployeeService {
         }
     }
 
-    async findAll(): Promise<Employees[]> {
+    async findAll(): Promise<Employee[]> {
         try {
             return await this.employeeRepository.find();
         } catch (error) {
@@ -32,7 +32,7 @@ export class EmployeeService {
         }
     }
 
-    async findOne(peopleId: number): Promise<Employees> {
+    async findOne(peopleId: number): Promise<Employee> {
         try {
             const employee = await this.employeeRepository.findOneBy({peopleId});
             if (!employee) throw new NotFoundException(`Employee with ID ${peopleId} not found`);
@@ -42,7 +42,7 @@ export class EmployeeService {
         }
     }
 
-    async update(id: number, updateEmployeeDto: UpdateEmployeeDto): Promise<Employees> {
+    async update(id: number, updateEmployeeDto: UpdateEmployeeDto): Promise<Employee> {
         try {
             const employee = await this.findOne(id);
             Object.assign(employee, updateEmployeeDto);

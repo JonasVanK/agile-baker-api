@@ -1,4 +1,4 @@
-import { Employees } from "src/employees/employees.entity";
+import { Employee } from "src/employees/entities/employee.entity";
 import { Orders } from "src/orders/orders.entity";
 import { PrimaryGeneratedColumn, Column, OneToOne, OneToMany, Entity } from "typeorm";
 
@@ -13,8 +13,8 @@ export class Person {
     @Column({ length: 45 })
     lastname: string;
 
-    @OneToOne(() => Employees, (employee) => employee.people)
-    employee: Employees;
+    @OneToOne(() => Employee, (employee) => employee.people)
+    employee: Employee;
 
     @OneToMany(() => Orders, (order) => order.people)
     orders: Orders[];

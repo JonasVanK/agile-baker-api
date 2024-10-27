@@ -1,4 +1,5 @@
-import { IsBoolean, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsOptional, IsNumber, IsPositive, IsBoolean, IsString } from "class-validator";
+
 
 export class UpdateEmployeeDto {
     @IsOptional()
