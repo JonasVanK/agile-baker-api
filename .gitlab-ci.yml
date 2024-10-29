@@ -17,7 +17,7 @@ code_tests:
   tags:
     - "bakkerijRunnerStaging"
   before_script:
-    - cd baker-api
+    - cd backer-api
     - npm install
   script:
     - npm run test:ci
