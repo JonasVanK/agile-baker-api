@@ -1,25 +1,25 @@
+ARG BRANCH="dev"
+
 FROM node:23 AS build
 
-WORKDIR /app
+WORKDIR /usr/src/app
 
-COPY package.json package-lock.json ./
+COPY package*.json ./
 
-RUN npm install
+RUN npm install --only=development
 
-COPY ./ ./
+COPY . .
 
-RUN npm run build
+CMD ["node", "index.js"]
 
 FROM node:23
 
-COPY package.json package-lock.json ./
+WORKDIR /usr/src/app
 
-RUN npm install
-
-COPY --from=build /app/dist/ .
+COPY --from=build /usr/src/app .
 
 EXPOSE 3000
 
 ENV NODE_ENV=${BRANCH}
 
-CMD ["node", "main.js"]
+CMD [ "node", "index.js" ]

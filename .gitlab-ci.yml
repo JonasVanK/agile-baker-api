@@ -28,6 +28,7 @@ build_image:
     - dev
     - staging
     - production
+    - 35-codebuild-backend
 
 merge_request:
   stage: test
