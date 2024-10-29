@@ -2,24 +2,29 @@ ARG BRANCH="dev"
 
 FROM node:23 AS build
 
-WORKDIR /usr/src/app
+WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm install --only=prod
+RUN npm install --omit=dev
 
 COPY . .
 
-CMD ["node", "index.js"]
+RUN npm run build
 
 FROM node:23
 
-WORKDIR /usr/src/app
+WORKDIR /app
 
-COPY --from=build /usr/src/app .
+COPY package*.json ./
+
+RUN npm install --production
+
+COPY --from=build /app/public ./public
+COPY --from=build /app/build ./build
 
 EXPOSE 3000
 
 ENV NODE_ENV=${BRANCH}
 
-CMD [ "node", "index.js" ]
+CMD [ "npm", "start" ]
