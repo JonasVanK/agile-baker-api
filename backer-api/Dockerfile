@@ -26,4 +26,4 @@ EXPOSE 3000
 
 ENV NODE_ENV=${BRANCH}
 
-CMD [ "npm", "serve" ]
+CMD [ "npm", "run", "serve" ]
