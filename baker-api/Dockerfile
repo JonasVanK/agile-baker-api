@@ -12,6 +12,10 @@ RUN npm run build
 
 FROM node:23
 
+COPY package.json package-lock.json ./
+
+RUN npm install
+
 COPY --from=build /app/dist/ .
 
 EXPOSE 3000
