@@ -22,7 +22,7 @@ build_image:
     - cd baker-api
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH --build-arg BRANCH=$CI_COMMIT_BRANCH
+    - docker build -t registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH --build-arg BRANCH=$CI_COMMIT_BRANCH .
     - docker push registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
   only:
     - dev
