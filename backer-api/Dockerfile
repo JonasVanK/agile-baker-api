@@ -20,11 +20,10 @@ COPY package*.json ./
 
 RUN npm install --production
 
-COPY --from=build /app/public ./public
-COPY --from=build /app/build ./build
+COPY --from=build /app/dist ./dist
 
 EXPOSE 3000
 
 ENV NODE_ENV=${BRANCH}
 
-CMD [ "npm", "start" ]
+CMD [ "npm", "serve" ]
