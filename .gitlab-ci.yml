@@ -24,11 +24,11 @@ code_tests:
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
   artifacts:
     paths:
-      - baker-api/coverage/
+      - backer-api/coverage/
     when: always
     reports:
       junit:
-        - baker-api/junit.xml
+        - backer-api/junit.xml
 
 merge_request:
   stage: merge-request
