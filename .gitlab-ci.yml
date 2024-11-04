@@ -6,16 +6,16 @@ stages:
 linter:
   stage: lint
   image: ubuntu
-  tags:
-    - "bakkerijRunnerStaging"
+  # tags:
+  #   - "bakkerijRunnerStaging"
   script:
     - exit 0
 
 code_tests:
   stage: test
   image: node:latest
-  tags:
-    - "bakkerijRunnerStaging"
+  # tags:
+  #   - "bakkerijRunnerStaging"
   before_script:
     - cd backer-api
     - npm install
