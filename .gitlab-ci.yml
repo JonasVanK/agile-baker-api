@@ -1,6 +1,7 @@
 stages:
   - lint
   - test
+  - build
   - merge-request
 
 linter:
@@ -10,6 +11,25 @@ linter:
   #   - "bakkerijRunnerStaging"
   script:
     - exit 0
+
+build_image:
+  stage: build
+  image: docker:27.1
+  tags:
+    - "bakkerijRunnerStaging"
+  services:
+    - docker:27.1-dind
+  before_script:
+    - cd backer-api
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH --build-arg BRANCH=$CI_COMMIT_BRANCH .
+    - docker push registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
+  only:
+    - dev
+    - staging
+    - production
+    - 35-codebuild-backend
 
 code_tests:
   stage: test
