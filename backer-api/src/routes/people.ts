@@ -1,8 +1,8 @@
 import express from "express";
-import { getPerson } from "../controllers/peopleController";
+import { getPersons } from "../controllers/peopleController";
 
 const peopleRouter = express.Router();
 
 peopleRouter.route('/')
-    .get(getPerson)
+    .get(getPersons)
 export default peopleRouter;
