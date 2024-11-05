@@ -1,8 +1,11 @@
 import { Response, Request } from "express"
+import { query } from '../database/db';
 
-export const getPerson = (req: Request, res: Response) => {
-    res.status(200).json({
-        status: "succes",
-        data: ["yes"]
+export const getPerson = async (req: Request, res: Response): Promise<void> => {
+    
+      res.status(200).json({
+        status: 'success',
+        data: ["yes"],
     })
 }
+    
