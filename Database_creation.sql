@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS "Bakerij"."people" (
 
 CREATE TABLE IF NOT EXISTS "Bakerij"."employees" (
   "people_id" INT PRIMARY KEY NOT NULL,
-  "isAdmin" BOOLEAN NOT NULL,
+  "is_admin" BOOLEAN NOT NULL,
   "password" TEXT NOT NULL,
   "image" TEXT NOT NULL,
   "active" BOOLEAN NOT NULL DEFAULT TRUE,
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS "Bakerij"."orders" (
 
 CREATE TABLE IF NOT EXISTS "Bakerij"."products" (
   "id" SERIAL PRIMARY KEY,
-  "productName" VARCHAR(45) NOT NULL,
+  "product_name" VARCHAR(45) NOT NULL,
   "price" DECIMAL NOT NULL,
   "image" TEXT NOT NULL
 );
