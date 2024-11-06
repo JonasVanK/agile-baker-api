@@ -3,7 +3,7 @@ describe('get people', () => {
     let test
     beforeAll(() => {
         test = tester({
-            url: `https://127.0.0.1:3000/graphql`,
+            url: `https://localhost:3000/graphql`,
             contentType: 'application/json'
         })
     })
@@ -11,12 +11,12 @@ describe('get people', () => {
         try {
             const res = test(
                 JSON.stringify({
-                    query: '{getPeople{id}}'
+                    query: '{people{id}}'
                 }),
                 { jar: true }
             )
-            expect(res).toHaveProperty('data.getPeople');
-            expect(Array.isArray(res.data.getPeople)).toBe(true);
+            expect(res).toHaveProperty('data.people');
+            expect(Array.isArray(res.data.people)).toBe(true);
 
             res.data.getPeople.forEach((person) => {
                 expect(person).toHaveProperty('id');
