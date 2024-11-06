@@ -1,30 +1,29 @@
-const tester = require('graphql-tester').tester;
-describe('get people', () => {
-    let test
-    beforeAll(() => {
-        test = tester({
-            url: `http://localhost:3000/graphql`,
-            contentType: 'application/json'
-        })
-    })
-    it('Should return x values', async () => {
-        try {
-            const res = await test(
-                JSON.stringify({
-                    query: '{people{id}}'
-                }),
-                { jar: true }
-            )
-            expect(res).toHaveProperty('data.people');
-            expect(Array.isArray(res.data.people)).toBe(true);
+import {tester} from 'graphql-tester'
+import { query } from '../database/db';
+import { personResolvers } from '../graphql/resolvers/personResolvers';
 
-            res.data.people.forEach((person) => {
-                expect(person).toHaveProperty('id');
-            });
-        }
-        catch (err) {
-            throw new Error(`GraphQL request failed: ${err.message}`);
-        };
-        //expect(true).toBe(true)
+//const query2 = jest.fn<typeof query>()
+
+jest.mock('../database/db', () => ({
+    query: jest.fn(),
+  }));
+describe('get people', () => {
+    it('Should return values', async () => {
+        const mockRows = {data:{people:[
+            { id: 1, firstname: "Thibe", lastname: "p" },
+            { id: 2, firstname: "Pjot", lastname: "b" },
+          ]}};
+        query.mockResolvedValue({ rows: mockRows });
+        const result = await personResolvers.Query.people();
+        
+        expect(result).toHaveProperty('data.people');
+        expect(Array.isArray(result.data.people)).toBe(true);
+        result.data.people.forEach((person) => {
+            expect(person).toHaveProperty('id');
+        });
+    })
+    it('Should return error', async () => {
+        query.mockRejectedValue(new Error('Database query failed'));
+        await expect(personResolvers.Query.people()).rejects.toThrow('Failed to fetch people');
     })
 })
