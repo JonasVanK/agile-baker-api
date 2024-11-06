@@ -1,22 +1,25 @@
 import express from "express";
-import peopleRouter from "./routes/people";
-import employeesRouter from "./routes/employees";
-import ordersRouter from "./routes/orders";
-import sitessRouter from "./routes/sites"
-import defaultOrdersRouter from "./routes/defaultOrders"
-import productsRouter from "./routes/products"
-
-const app = express();
-
-app.use(express.json());
-app.use('/people', peopleRouter );
-app.use('/employees', employeesRouter );
-app.use('/orders', ordersRouter );
-app.use('/sitess', sitessRouter );
-app.use('/defaultOrders', defaultOrdersRouter);
-app.use('/products', productsRouter);
+import { graphqlHTTP } from "express-graphql";
+import { buildSchema } from "graphql";
+import { createHandler } from "graphql-http/lib/use/express";
 
 
 
+const schema = buildSchema(`
+    type Query {
+      hello: String
+    }
+  `)
+   
+const root = {
+    hello() {
+      return "Hello world!"
+    },
+  }
+  const app = express();
+  app.use('/graphql', graphqlHTTP({
+    schema: schema,
+    rootValue: root,
+  }))
 
 export default app;
