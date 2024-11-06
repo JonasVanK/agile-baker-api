@@ -8,24 +8,23 @@ describe('get people', () => {
         })
     })
     it('Should return x values', done => {
-        test(
-            JSON.stringify({
-                query: '{getPeople{id}}'
-            }),
-            { jar: true }
-        )
-        .then(res => {
+        try {
+            const res = test(
+                JSON.stringify({
+                    query: '{getPeople{id}}'
+                }),
+                { jar: true }
+            )
             expect(res).toHaveProperty('data.getPeople');
             expect(Array.isArray(res.data.getPeople)).toBe(true);
 
             res.data.getPeople.forEach((person) => {
                 expect(person).toHaveProperty('id');
             });
-            done()
-        })
-        .catch((err) => {
-            done.fail(err);
-        });
+        }
+        catch (err) {
+            throw new Error(`GraphQL request failed: ${err.message}`);
+        };
         //expect(true).toBe(true)
     })
 })
