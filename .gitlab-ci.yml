@@ -2,12 +2,13 @@ stages:
   - lint
   - test
   - build
+  - merge-request
 
 linter:
   stage: lint
   image: ubuntu
-  tags:
-    - "bakkerijRunnerStaging"
+  # tags:
+  #   - "bakkerijRunnerStaging"
   script:
     - exit 0
 
@@ -30,8 +31,27 @@ build_image:
     - production
     - 35-codebuild-backend
 
-merge_request:
+code_tests:
   stage: test
+  image: node:latest
+  # tags:
+  #   - "bakkerijRunnerStaging"
+  before_script:
+    - cd backer-api
+    - npm install
+  script:
+    - npm run test:ci
+  coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
+  artifacts:
+    paths:
+      - backer-api/coverage/
+    when: always
+    reports:
+      junit:
+        - backer-api/junit.xml
+
+merge_request:
+  stage: merge-request
   script:
     - exit 0
   rules:
