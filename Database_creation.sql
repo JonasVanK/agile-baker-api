@@ -17,8 +17,8 @@ CREATE SCHEMA "Bakerij";
 
 CREATE TABLE IF NOT EXISTS "Bakerij"."people" (
   	"id" SERIAL PRIMARY KEY,
-    "firstname" VARCHAR(45) NOT NULL,
-    "lastname" VARCHAR(45) NOT NULL
+    "first_name" VARCHAR(45) NOT NULL,
+    "last_name" VARCHAR(45) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS "Bakerij"."employees" (
@@ -46,8 +46,8 @@ CREATE TABLE IF NOT EXISTS "Bakerij"."orders" (
   "payed" BOOLEAN NOT NULL DEFAULT FALSE,
   "completed" BOOLEAN NOT NULL,
   "order_placed_date" TIMESTAMP NOT NULL,
-  "order_handeled_date" TIMESTAMP NOT NULL,
-  "payment_type" VARCHAR(10) CHECK ("payment_type" IN ('cash', 'payconic')) NOT NULL,
+  "order_handeled_date" TIMESTAMP NULL,
+  "payment_type" VARCHAR(10) CHECK ("payment_type" IN ('cash', 'payconic')) NULL,
   "people_id" INT NULL,
   "employees_created_order_id" INT NOT NULL,
   "sites_id" INT NULL,
@@ -79,7 +79,8 @@ CREATE TABLE IF NOT EXISTS "Bakerij"."products" (
   "id" SERIAL PRIMARY KEY,
   "product_name" VARCHAR(45) NOT NULL,
   "price" DECIMAL NOT NULL,
-  "image" TEXT NOT NULL
+  "image" TEXT NOT NULL,
+  "day_of_week" VARCHAR(10) CHECK ("day_of_week" IN ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')) NOT NULL,
 );
 
 CREATE TABLE IF NOT EXISTS "Bakerij"."orders_has_products" (
