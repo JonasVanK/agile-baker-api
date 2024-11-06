@@ -1,7 +1,8 @@
 import { query } from '../../database/db';
 
 export const personResolvers = {
-  getPeople: async () => {
+    Query:{
+        getPeople: async () => {
     try {
       const result = await query('SELECT * FROM "Bakerij"."people"');
       return result.rows;
@@ -10,4 +11,5 @@ export const personResolvers = {
       throw new Error('Failed to fetch people');
     }
   },
+}
 };
