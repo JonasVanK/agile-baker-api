@@ -27,7 +27,7 @@ fetch("/graphql", {
     "Content-Type": "application/json",
     Accept: "application/json",
   },
-  body: JSON.stringify({ query "{ getPeople { id firstname lastname } }" }),
+  body: JSON.stringify({ query: "{ getPeople { id firstname lastname } }" }),
 })
   .then(r => r.json())
   .then(data => console.log("data returned:", data))
