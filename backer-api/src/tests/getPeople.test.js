@@ -1,4 +1,3 @@
-import {tester} from 'graphql-tester'
 import { query } from '../database/db';
 import { personResolvers } from '../graphql/resolvers/personResolvers';
 

@@ -7,7 +7,7 @@ export const productResolvers = {
         const result = await query('SELECT * FROM "Bakerij"."products"');
         return result.rows;
       } catch (err) {
-        throw new Error('Failed to fetch people');
+        throw new Error('Failed to fetch products');
       }
     },
   }
