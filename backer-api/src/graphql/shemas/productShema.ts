@@ -1,13 +1,14 @@
 import { buildSchema } from 'graphql';
 
 export const productShema = buildSchema(`
-  type Person {
-    id: ID!
-    firstname: String!
-    lastname: String!
-  }
+    type Product {
+        id: ID!
+        product_name: String!
+        price: Float!
+        image: String!
+    }
 
-  type Query {
-    people: [Person!]
-  }
+    type Query {
+        products: [Product!]!
+    }
 `);
