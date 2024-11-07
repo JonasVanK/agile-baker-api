@@ -1,6 +1,6 @@
 import { buildSchema } from 'graphql';
 
-export const personSchema = buildSchema(`
+export const personShema = buildSchema(`
   type Person {
     id: ID!
     firstname: String!
