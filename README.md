@@ -33,9 +33,9 @@ fetch("/graphql", {
   .then(data => console.log("data returned:", data))
 ```
 
-## Body Content for `getPeople` Request
+## Body Content for `people` Request
 
-getPeople is the "endpoint" for getting data from al the users
+people is the "endpoint" for getting data from al the users
 
 
 ### Possible fields
@@ -47,5 +47,24 @@ getPeople is the "endpoint" for getting data from al the users
 
 ```json
 {
-  "query": "query { getPeople { id firstname lastname } }"
+  "query": "query { people { id firstname lastname } }"
 }
+```
+## Body Content for `products` Request
+
+products is the "endpoint" for getting data from al the Products
+
+
+### Possible fields
+- id
+- product_name
+- price
+- image
+
+### Example Body
+
+```json
+{
+  "query": "{ products { id product_name price image } }"
+}
+
