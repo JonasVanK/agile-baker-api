@@ -67,4 +67,4 @@ products is the "endpoint" for getting data from al the Products
 {
   "query": "{ products { id product_name price image } }"
 }
-
+```
