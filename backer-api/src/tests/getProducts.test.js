@@ -1,7 +1,6 @@
 import { query } from '../database/db';
 import { productResolvers } from '../graphql/resolvers/productResolvers';
 
-//const query2 = jest.fn<typeof query>()
 
 jest.mock('../database/db', () => ({
     query: jest.fn(),
@@ -36,7 +35,7 @@ describe('get products', () => {
         }
       };
         query.mockResolvedValue({ rows: mockRows });
-        const result = await productResolvers.Query.products();
+        const result = await productResolvers.Query.getProducts();
         
         expect(result).toHaveProperty('data.products');
         expect(Array.isArray(result.data.products)).toBe(true);
@@ -51,10 +50,10 @@ describe('get products', () => {
     it('Should return no products to fetch', async () => {
       const mockRows = [];
       query.mockResolvedValue({ rows: mockRows });
-      await expect(productResolvers.Query.products()).rejects.toThrow('no products to fetch');
+      await expect(productResolvers.Query.getProducts()).rejects.toThrow('no products to fetch');
   })
     it('Should return error', async () => {
         query.mockRejectedValue(new Error('Database query failed'));
-        await expect(productResolvers.Query.products()).rejects.toThrow('Failed to fetch products');
+        await expect(productResolvers.Query.getProducts()).rejects.toThrow('Failed to fetch products');
     })
 })
