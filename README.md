@@ -40,14 +40,14 @@ people is the "endpoint" for getting data from al the users
 
 ### Possible fields
 - id
-- firstname
-- lastname
+- first_name
+- last_name
 
 ### Example Body
 
 ```json
 {
-  "query": "query { people { id firstname lastname } }"
+  "query": "query { people { id first_name last_name } }"
 }
 ```
 ## Body Content for `products` Request
@@ -60,11 +60,12 @@ products is the "endpoint" for getting data from al the Products
 - product_name
 - price
 - image
+- day_of_week
 
 ### Example Body
 
 ```json
 {
-  "query": "{ products { id product_name price image } }"
+  "query": "{ products { id product_name price image day_of_week } }"
 }
 ```
