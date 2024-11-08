@@ -8,6 +8,6 @@ export const personShema = buildSchema(`
   }
 
   type Query {
-    people: [Person!]
+    getpeople: [Person!]
   }
 `);
