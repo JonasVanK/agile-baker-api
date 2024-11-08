@@ -18,7 +18,7 @@ export const productResolvers = {
         throw new Error('Failed to fetch products');
       }
     },
-    getProductsByDayOfWeek: async (_ : unknown, {day_of_week}:{ day_of_week: string }) => {
+    getProductsByDayOfWeek: async ({day_of_week}:{ day_of_week: string }) => {
       try {
         const result = await query('SELECT * FROM "Bakerij"."products" WHERE day_of_week = $1', [day_of_week]);
         if (result.rows.length === 0) {
