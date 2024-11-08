@@ -11,5 +11,6 @@ export const productShema = buildSchema(`
 
     type Query {
         products: [Product!]!
+        products(day_of_week: String!):[Product!]!
     }
 `);
