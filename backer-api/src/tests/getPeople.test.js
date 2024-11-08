@@ -23,6 +23,11 @@ describe('get people', () => {
             expect(person).toHaveProperty('last_name');
         });
     })
+    it('Should return no people to fetch', async () => {
+        const mockRows = []
+        query.mockResolvedValue({ rows: mockRows });
+        await expect(personResolvers.Query.people()).rejects.toThrow('no people to fetch');
+    })
     it('Should return error', async () => {
         query.mockRejectedValue(new Error('Database query failed'));
         await expect(personResolvers.Query.people()).rejects.toThrow('Failed to fetch people');
