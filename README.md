@@ -27,25 +27,45 @@ fetch("/graphql", {
     "Content-Type": "application/json",
     Accept: "application/json",
   },
-  body: JSON.stringify({ query: "{ getPeople { id firstname lastname } }" }),
+  body: JSON.stringify({ query: "{ getPeople { id first_name last_name } }" }),
 })
   .then(r => r.json())
   .then(data => console.log("data returned:", data))
 ```
 
-## Body Content for `getPeople` Request
+## Body Content for `people` Request
 
-getPeople is the "endpoint" for getting data from al the users
+people is the "endpoint" for getting data from al the users
 
 
 ### Possible fields
 - id
-- firstname
-- lastname
+- first_name
+- last_name
 
 ### Example Body
 
 ```json
 {
-  "query": "query { getPeople { id firstname lastname } }"
+  "query": "query { people { id first_name last_name } }"
 }
+```
+## Body Content for `products` Request
+
+products is the "endpoint" for getting data from al the Products
+
+
+### Possible fields
+- id
+- product_name
+- price
+- image
+- day_of_week
+
+### Example Body
+
+```json
+{
+  "query": "{ products { id product_name price image day_of_week } }"
+}
+```

@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS "Bakerij"."products" (
   "product_name" VARCHAR(45) NOT NULL,
   "price" DECIMAL NOT NULL,
   "image" TEXT NOT NULL,
-  "day_of_week" VARCHAR(10) CHECK ("day_of_week" IN ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')) NOT NULL,
+  "day_of_week" VARCHAR(10) CHECK ("day_of_week" IN ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS "Bakerij"."orders_has_products" (
