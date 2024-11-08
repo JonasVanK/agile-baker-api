@@ -2,7 +2,7 @@ import { query } from '../../database/db';
 
 export const personResolvers = {
   Query:{
-    people: async () => {
+    getPeople: async () => {
       try {
         const result = await query('SELECT * FROM "Bakerij"."people"');
         if (result.rows.length === 0) {
