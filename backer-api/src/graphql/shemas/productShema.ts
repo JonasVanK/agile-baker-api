@@ -6,6 +6,7 @@ export const productShema = buildSchema(`
         product_name: String!
         price: Float!
         image: String!
+        day_of_week: String!
     }
 
     type Query {
