@@ -37,5 +37,19 @@ export const employeeResolvers = {
         throw new Error('Failed to fetch employee');
       }
     },
+    getActiveEmployees: async () => {
+      try {
+        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Bakerij"."employees" e JOIN "Bakerij"."people" p ON e.people_id = p.id WHERE active = true');
+        if (result.rows.length === 0) {
+          throw new Error('NO_EMPLOYEES');
+        }
+        return result.rows;
+      } catch (err) {
+        if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
+          throw new Error('There are no active employees');
+        }
+        throw new Error('Failed to fetch employee');
+      }
+    },
   }
 };
