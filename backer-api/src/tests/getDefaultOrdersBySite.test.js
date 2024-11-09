@@ -14,7 +14,7 @@ describe('get default orders', () => {
         { default_order_id: 3, site_id: 1, day_of_week: "wednesday", product_id: 1, product_name: "patat", price: 2.5, image: "https://test1", amount: 1 },
       ];
         query.mockResolvedValue({ rows: mockRows });
-        const result = await defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { id: 1 });
+        const result = await defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { site_id: 1 });
         expect(Array.isArray(result)).toBe(true);
         result.forEach((default_order) => {
             expect(default_order).toHaveProperty('id');
@@ -32,5 +32,24 @@ describe('get default orders', () => {
                 expect(product).toHaveProperty('amount');
             })
         });    
+    })
+    it('Should return error', async () => {
+        query.mockRejectedValue(new Error('Database query failed'));
+        await expect(defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { site_id: 1 })).rejects.toThrow('Failed to fetch default orders');
+    })
+    it('Should return no default orders error', async () => {
+        const mockRows = [];
+          query.mockResolvedValue({ rows: mockRows });
+          await expect(defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { site_id: 1 })).rejects.toThrow('No default orders to fetch')
+    })
+    it('Should return invalid id error', async () => {
+        const mockRows = [];
+          query.mockResolvedValue({ rows: mockRows });
+          await expect(defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { site_id: -1 })).rejects.toThrow('-1 is an invalid id')
+    })
+    it('Should return invalid id error when site_id is not given', async () => {
+        const mockRows = [];
+          query.mockResolvedValue({ rows: mockRows });
+          await expect(defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { id: -1 })).rejects.toThrow('undefined is an invalid id')
     })
 })
