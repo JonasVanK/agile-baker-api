@@ -29,7 +29,6 @@ build_image:
     - dev
     - staging
     - production
-    - 97-new-runner
 
 code_tests:
   stage: test
