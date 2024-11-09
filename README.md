@@ -111,10 +111,6 @@ getProduct is the "endpoint" for getting data from the Product of the given id
 
 getEmployees is the "endpoint" for getting data from al the Employees
 
-## Body Content for `getEmployees` Request
-
-getEmployees is the "endpoint" for getting data from al the Employees
-
 
 ### Possible fields
 - id
@@ -129,5 +125,25 @@ getEmployees is the "endpoint" for getting data from al the Employees
 ```json
 {
     "query": "{ getEmployees { id, first_name, last_name, difficulty, active, image } }"
+}
+```
+## Body Content for `getEmployee` Request
+
+getEmployee is the "endpoint" for getting data from an Employee
+
+
+### Possible fields
+- id
+- first_name
+- last_name
+- difficulty
+- active
+- image
+
+### Example Body
+
+```json
+{
+    "query": "{ getEmployee(id: 1) { id, first_name, last_name, difficulty, active, image } }"
 }
 ```
