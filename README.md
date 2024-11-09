@@ -88,3 +88,23 @@ getProductsByDayOfWeek is the "endpoint" for getting data from al the Products o
   "query": "{ getProductsByDayOfWeek(day_of_week: \"monday\") { id product_name price image day_of_week } }"
 }
 ```
+## Body Content for `getEmployees` Request
+
+getEmployees is the "endpoint" for getting data from al the Employees
+
+
+### Possible fields
+- id
+- first_name
+- last_name
+- difficulty
+- active
+- image
+
+### Example Body
+
+```json
+{
+  "query": "{ getEmployees { id, first_name, last_name, difficulty, active, image } }"
+}
+```
