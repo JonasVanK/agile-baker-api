@@ -35,7 +35,7 @@ describe('get products by day of week', () => {
         }
       };
         query.mockResolvedValue({ rows: mockRows });
-        const result = await productResolvers.Query.getProductsByDayOfWeek({ day_of_week: 'friday' });
+        const result = await productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friday' });
         
         expect(result).toHaveProperty('data.products');
         expect(Array.isArray(result.data.products)).toBe(true);
@@ -50,10 +50,14 @@ describe('get products by day of week', () => {
     it('Should return no products to fetch', async () => {
       const mockRows = [];
       query.mockResolvedValue({ rows: mockRows });
-      await expect(productResolvers.Query.getProductsByDayOfWeek({ day_of_week: 'friday' })).rejects.toThrow('no products to fetch');
+      await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friday' })).rejects.toThrow('no products to fetch');
   })
     it('Should return error', async () => {
         query.mockRejectedValue(new Error('Database query failed'));
-        await expect(productResolvers.Query.getProductsByDayOfWeek({ day_of_week: 'friday' })).rejects.toThrow('Failed to fetch products');
+        await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friday' })).rejects.toThrow('Failed to fetch products');
     })
+    it('Should return error when inputting invalid day', async () => {
+      query.mockRejectedValue(new Error('Database query failed'));
+      await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'test' })).rejects.toThrow('test is an invalid day of week');
+  })
 })
