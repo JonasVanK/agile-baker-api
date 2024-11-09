@@ -199,3 +199,27 @@ getSite is the "endpoint" for getting data from the Site of the given id
     "query": "{ getSite(id: 1) { id, name } }"
 }
 ```
+## Body Content for `getDefaultOrdersBySite` Request
+
+getDefaultOrdersBySite is the "endpoint" for getting the default orders of a site
+
+
+### Possible fields
+- id
+- site_id
+- day_of_week
+- products
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
+
+### Example Body
+
+```json
+{
+    "query": "{ getDefaultOrdersBySite(id: 1) { id, products { id, product_name } } }"
+}
+```
