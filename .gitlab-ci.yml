@@ -1,40 +1,39 @@
 stages:
-  # - lint
-  # - test
+  - lint
+  - test
   - build
-  # - merge-request
+  - merge-request
 
-# linter:
-#   stage: lint
-#   image: ubuntu
-#   # tags:
-#   #   - "bakkerijRunnerStaging"
-#   script:
-#     - exit 0
+linter:
+  stage: lint
+  image: ubuntu
+  tags:
+    - "bakkerijRunner"
+  script:
+    - exit 0
 
 
-# build_image:
-#   stage: build
-#   image: docker:27.1
-#   tags:
-#     - "bakkerijRunnerStaging"
-#   services:
-#     - docker:27.1-dind
-#   before_script:
-#     - cd backer-api
-#   script:
-#     - sed -i "s/postgres/$DB_USER/" src/database/db.ts
-#     - sed -i "s/admin/$DB_PASS/" src/database/db.ts
-#     - sed -i "s/localhost/$DB_HOST_DEV/" src/database/db.ts
-#     - sed -i "s/Bakerij/$DB_NAME/" src/database/db.ts
-#     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-#     - docker build -t registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH --build-arg BRANCH=$CI_COMMIT_BRANCH .
-#     - docker push registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
-#   only:
-#     - dev
-#     - staging
-#     - production
-#     - 31-create-local-testing-dockercompose
+build_image:
+  stage: build
+  image: docker:27.1
+  tags:
+    - "bakkerijRunner"
+  services:
+    - docker:27.1-dind
+  before_script:
+    - cd backer-api
+  script:
+    - sed -i "s/postgres/$DB_USER/" src/database/db.ts
+    - sed -i "s/admin/$DB_PASS/" src/database/db.ts
+    - sed -i "s/localhost/$DB_HOST_DEV/" src/database/db.ts
+    - sed -i "s/Bakerij/$DB_NAME/" src/database/db.ts
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH --build-arg BRANCH=$CI_COMMIT_BRANCH .
+    - docker push registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
+  only:
+    - dev
+    - staging
+    - production
 
 build_db_image:
   stage: build
@@ -45,40 +44,38 @@ build_db_image:
     - docker:27.1-dind
   before_script:
     - cd database
-    - ls
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build --build-arg DB_NAME=$DB_NAME --build-arg DB_USER=$DB_USER --build-arg DB_PASS=$DB_PASS -t registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/postgres .
     - docker push registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/postgres
   only:
     - dev
-    - 31-create-local-testing-dockercompose
-  # rules:
-  #   - changes: 
-  #     - Database_creation.sql
+  rules:
+    - changes: 
+      - Database_creation.sql
 
-# code_tests:
-#   stage: test
-#   image: node:latest
-#   # tags:
-#   #   - "bakkerijRunnerStaging"
-#   before_script:
-#     - cd backer-api
-#     - npm install
-#   script:
-#     - npm run test:ci
-#   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
-#   artifacts:
-#     paths:
-#       - backer-api/coverage/
-#     when: always
-#     reports:
-#       junit:
-#         - backer-api/junit.xml
+code_tests:
+  stage: test
+  image: node:latest
+  tags:
+    - "bakkerijRunner"
+  before_script:
+    - cd backer-api
+    - npm install
+  script:
+    - npm run test:ci
+  coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
+  artifacts:
+    paths:
+      - backer-api/coverage/
+    when: always
+    reports:
+      junit:
+        - backer-api/junit.xml
 
-# merge_request:
-#   stage: merge-request
-#   script:
-#     - exit 0
-#   rules:
-#     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+merge_request:
+  stage: merge-request
+  script:
+    - exit 0
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
