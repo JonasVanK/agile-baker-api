@@ -48,7 +48,7 @@ export const employeeResolvers = {
         if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
           throw new Error('There are no active employees');
         }
-        throw new Error('Failed to fetch employee');
+        throw new Error('Failed to fetch employees');
       }
     },
   }
