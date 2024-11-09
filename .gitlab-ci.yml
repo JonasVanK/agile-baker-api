@@ -43,6 +43,7 @@ build_db_image:
   services:
     - docker:27.1-dind
   before_script:
+    - ls
     - cd database
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
