@@ -49,9 +49,9 @@ build_db_image:
     - docker build --build-arg DB_NAME=$DB_NAME --build-arg DB_USER=$DB_USER --build-arg DB_PASS=$DB_PASS -t registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/postgres .
     - docker push registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/postgres
   rules:
+    - if : $CI_COMMIT_BRANCH == "dev" 
     - changes: 
       - Database_creation.sql
-    - if : $CI_COMMIT_BRANCH == "dev" 
 
 
 code_tests:
