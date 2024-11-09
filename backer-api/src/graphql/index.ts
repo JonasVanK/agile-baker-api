@@ -7,9 +7,11 @@ import { employeeShema } from './shemas/employeeSchema'
 import { employeeResolvers } from './resolvers/employeeResolvers';
 import { sitesShema } from './shemas/sitesShema'
 import { siteResolvers } from './resolvers/siteResolvers';
+import { defaultOrderShema } from './shemas/defaultOrderSchema'
+import { defaultOrderResolvers } from './resolvers/defaultOrderResolvers';
 
 // Combine schemas and resolvers
 export const schema = stitchSchemas({
-    subschemas: [personShema, productShema, employeeShema,sitesShema],
-    resolvers: [personResolvers, productResolvers, employeeResolvers,siteResolvers],
+    subschemas: [personShema, productShema, employeeShema, sitesShema, defaultOrderShema],
+    resolvers: [personResolvers, productResolvers, employeeResolvers, siteResolvers, defaultOrderResolvers],
 });
