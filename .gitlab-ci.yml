@@ -52,7 +52,6 @@ build_db_image:
     - changes: 
       - Database_creation.sql
     - if : $CI_COMMIT_BRANCH == "dev" 
-      when : on_success
 
 
 code_tests:
