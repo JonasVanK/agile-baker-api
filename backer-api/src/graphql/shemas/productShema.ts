@@ -10,6 +10,7 @@ export const productShema = buildSchema(`
     }
 
     type Query {
-        products: [Product!]!
+        getProducts: [Product!]!
+        getProductsByDayOfWeek(day_of_week: String!):[Product!]!
     }
 `);

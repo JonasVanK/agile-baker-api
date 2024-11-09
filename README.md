@@ -33,9 +33,9 @@ fetch("/graphql", {
   .then(data => console.log("data returned:", data))
 ```
 
-## Body Content for `people` Request
+## Body Content for `getPeople` Request
 
-people is the "endpoint" for getting data from al the users
+getPeople is the "endpoint" for getting data from al the users
 
 
 ### Possible fields
@@ -47,12 +47,12 @@ people is the "endpoint" for getting data from al the users
 
 ```json
 {
-  "query": "query { people { id first_name last_name } }"
+  "query": "query { getPeople { id first_name last_name } }"
 }
 ```
-## Body Content for `products` Request
+## Body Content for `getProducts` Request
 
-products is the "endpoint" for getting data from al the Products
+getProducts is the "endpoint" for getting data from al the Products
 
 
 ### Possible fields
@@ -66,6 +66,25 @@ products is the "endpoint" for getting data from al the Products
 
 ```json
 {
-  "query": "{ products { id product_name price image day_of_week } }"
+  "query": "{ getProducts { id product_name price image day_of_week } }"
+}
+```
+## Body Content for `getProductsByDayOfWeek` Request
+
+getProductsByDayOfWeek is the "endpoint" for getting data from al the Products of the given day of week
+
+
+### Possible fields
+- id
+- product_name
+- price
+- image
+- day_of_week
+
+### Example Body
+
+```json
+{
+  "query": "{ getProductsByDayOfWeek(day_of_week: \"monday\") { id product_name price image day_of_week } }"
 }
 ```
