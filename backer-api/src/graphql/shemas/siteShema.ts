@@ -1,6 +1,6 @@
 import { buildSchema } from 'graphql';
 
-export const sitesShema = buildSchema(`
+export const siteShema = buildSchema(`
     type Site {
         id: ID!
         name: String!

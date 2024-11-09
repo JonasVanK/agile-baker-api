@@ -5,11 +5,13 @@ import { productShema } from './shemas/productShema';
 import { productResolvers } from './resolvers/productResolvers';
 import { employeeShema } from './shemas/employeeSchema'
 import { employeeResolvers } from './resolvers/employeeResolvers';
-import { sitesShema } from './shemas/sitesShema'
+import { siteShema } from './shemas/siteShema'
 import { siteResolvers } from './resolvers/siteResolvers';
+import { orderShema } from './shemas/orderShema'
+import { orderResolvers } from './resolvers/orderResolvers';
 
 // Combine schemas and resolvers
 export const schema = stitchSchemas({
-    subschemas: [personShema, productShema, employeeShema,sitesShema],
-    resolvers: [personResolvers, productResolvers, employeeResolvers,siteResolvers],
+    subschemas: [personShema, productShema, employeeShema, siteShema, orderShema],
+    resolvers: [personResolvers, productResolvers, employeeResolvers, siteResolvers, orderResolvers],
 });
