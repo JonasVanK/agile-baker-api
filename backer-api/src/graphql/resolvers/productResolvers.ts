@@ -41,7 +41,7 @@ export const productResolvers = {
       }
     },
     getProduct: async (_parent: any, args: { id: number; }) => {
-      const id = Number(args.id);
+      const {id} = args
       try {
         if (id<1) {
           throw new Error('INVALID_ID');
@@ -53,12 +53,12 @@ export const productResolvers = {
         return result.rows[0];
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_PRODUCTS') {
-          throw new Error('no products to fetch');
+          throw new Error('no product to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_ID') {
           throw new Error(id + ' is an invalid id');
         }
-        throw new Error('Failed to fetch products');
+        throw new Error('Failed to fetch product');
       }
     },
   }
