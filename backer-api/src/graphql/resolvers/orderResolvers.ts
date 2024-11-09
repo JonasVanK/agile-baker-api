@@ -116,7 +116,6 @@ export const orderResolvers = {
         if (err instanceof Error && err.message === 'NO_ORDERS') {
           throw new Error('no orders to fetch');
         }
-        throw new Error(err as string);
         throw new Error('Failed to fetch orders');
       }
     },
