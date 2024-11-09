@@ -23,7 +23,7 @@ export const employeeResolvers = {
           throw new Error('INVALID_ID');
         }
         const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Bakerij"."employees" e JOIN "Bakerij"."people" p ON e.people_id = p.id WHERE id = $1', [id]);
-        if (result.rowCount === 0) {
+        if (result.rows.length === 0) {
           throw new Error('NO_EMPLOYEES');
         }
         return result.rows[0];
