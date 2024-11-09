@@ -29,7 +29,7 @@ build_image:
     - dev
     - staging
     - production
-    - 35-codebuild-backend
+    - 97-new-runner
 
 code_tests:
   stage: test
