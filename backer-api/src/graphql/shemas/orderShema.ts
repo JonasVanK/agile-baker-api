@@ -26,6 +26,7 @@ export const orderShema = buildSchema(`
     price: Float!
     image: String!
     day_of_week: String!
+    amount: Int!
   }
 
   type Order {
