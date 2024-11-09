@@ -21,9 +21,9 @@ export const defaultOrderResolvers = {
                 LEFT JOIN "Bakerij"."products" q ON p.products_id = q.id
                 WHERE e.sites_id = $1`,
             [site_id]);
-            
+            console.log(result)
             const ordersMap = new Map();
-            result.rows.forEach(row => {
+            result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
                 const {
                     default_order_id, 
                     site_id, 
