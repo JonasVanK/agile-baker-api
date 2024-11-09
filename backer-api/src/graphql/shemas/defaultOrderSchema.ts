@@ -18,6 +18,6 @@ export const defaultOrderShema = buildSchema(`
   
 
   type Query {
-    getDefaultOrdersBySite(site_id:ID!): [DefaultOrder!]!
+    getDefaultOrdersBySite(id:ID!): [DefaultOrder!]!
   }
 `);
