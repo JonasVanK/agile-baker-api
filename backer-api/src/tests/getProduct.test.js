@@ -7,9 +7,7 @@ jest.mock('../database/db', () => ({
   }));
 describe('get product', () => {
     it('Should return value', async () => {
-      const mockRows = {
-        data: {
-          products: [
+      const mockRows = [
             {
               id: 1,
               product_name: "Chocolate Croissant",
@@ -17,31 +15,15 @@ describe('get product', () => {
               image: "https://example.com/images/chocolate-croissant.jpg",
               day_of_week: "monday"
             },
-            {
-              id: 2,
-              product_name: "Sourdough Bread",
-              price: 3.75,
-              image: "https://example.com/images/sourdough-bread.jpg",
-              day_of_week: "wednesday"
-            },
-            {
-              id: 3,
-              product_name: "Apple Pie",
-              price: 4.50,
-              image: "https://example.com/images/apple-pie.jpg",
-              day_of_week: "friday"
-            }
-          ]
-        }
-      };
+          ];
         query.mockResolvedValue({ rows: mockRows });
         const result = await productResolvers.Query.getProduct(null, { id: 1 });
-        
             expect(result).toHaveProperty('id');
             expect(result).toHaveProperty('product_name');
             expect(result).toHaveProperty('price');
             expect(result).toHaveProperty('image');
-            expect(result).toHaveProperty('day_of_week');        
+            expect(result).toHaveProperty('day_of_week');   
+            expect(result.id).toBe(1);     
     })
     it('Should return no product to fetch', async () => {
       const mockRows = [];
