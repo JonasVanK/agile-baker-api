@@ -127,26 +127,26 @@ getEmployees is the "endpoint" for getting data from al the Employees
     "query": "{ getEmployees { id, first_name, last_name, difficulty, active, image } }"
 }
 ```
+## Body Content for `getEmployee` Request
+
+getEmployee is the "endpoint" for getting data from an Employee
 
 
+### Possible fields
+- id
+- first_name
+- last_name
+- difficulty
+- active
+- image
 
+### Example Body
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+```json
+{
+    "query": "{ getEmployee(id: 1) { id, first_name, last_name, difficulty, active, image } }"
+}
+```
 ## Body Content for `getSites` Request
 
 getSites is the "endpoint" for getting data from al the Sites

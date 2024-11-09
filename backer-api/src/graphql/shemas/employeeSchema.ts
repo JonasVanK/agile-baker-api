@@ -12,6 +12,7 @@ export const employeeShema = buildSchema(`
   }
 
   type Query {
-    getEmployees: [Employee!]
+    getEmployees: [Employee!]!
+    getEmployee(id: ID!): Employee!
   }
 `);
