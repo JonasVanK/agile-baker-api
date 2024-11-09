@@ -183,3 +183,19 @@ getSites is the "endpoint" for getting data from al the Sites
   "query": "{ getSites { id name } }"
 }
 ```
+## Body Content for `getSite` Request
+
+getSite is the "endpoint" for getting data from the Site of the given id
+
+
+### Possible fields
+- id
+- name
+
+### Example Body
+
+```json
+{
+    "query": "{ getSite(id: 1) { id, name } }"
+}
+```
