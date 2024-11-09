@@ -12,5 +12,6 @@ export const productShema = buildSchema(`
     type Query {
         getProducts: [Product!]!
         getProductsByDayOfWeek(day_of_week: String!):[Product!]!
+        getProduct(id: ID!): Product!
     }
 `);

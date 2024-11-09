@@ -88,3 +88,114 @@ getProductsByDayOfWeek is the "endpoint" for getting data from al the Products o
   "query": "{ getProductsByDayOfWeek(day_of_week: \"monday\") { id product_name price image day_of_week } }"
 }
 ```
+## Body Content for `getProduct` Request
+
+getProduct is the "endpoint" for getting data from the Product of the given id
+
+
+### Possible fields
+- id
+- product_name
+- price
+- image
+- day_of_week
+
+### Example Body
+
+```json
+{
+  "query": "{ getProduct(id: 1) { id product_name price image day_of_week } }"
+}
+```
+## Body Content for `getEmployees` Request
+
+getEmployees is the "endpoint" for getting data from al the Employees
+
+
+### Possible fields
+- id
+- first_name
+- last_name
+- difficulty
+- active
+- image
+
+### Example Body
+
+```json
+{
+    "query": "{ getEmployees { id, first_name, last_name, difficulty, active, image } }"
+}
+```
+## Body Content for `getActiveEmployees` Request
+
+getActiveEmployees is the "endpoint" for getting data from al active Employees
+
+
+### Possible fields
+- id
+- first_name
+- last_name
+- difficulty
+- active
+- image
+
+### Example Body
+
+```json
+{
+    "query": "{ getActiveEmployees { id, first_name, last_name, difficulty, active, image } }"
+}
+```
+## Body Content for `getEmployee` Request
+
+getEmployee is the "endpoint" for getting data from an Employee
+
+
+### Possible fields
+- id
+- first_name
+- last_name
+- difficulty
+- active
+- image
+
+### Example Body
+
+```json
+{
+    "query": "{ getEmployee(id: 1) { id, first_name, last_name, difficulty, active, image } }"
+}
+```
+## Body Content for `getSites` Request
+
+getSites is the "endpoint" for getting data from al the Sites
+
+
+### Possible fields
+- id
+- name
+
+### Example Body
+
+```json
+{
+  "query": "{ getSites { id name } }"
+}
+```
+## Body Content for `getSite` Request
+
+getSite is the "endpoint" for getting data from the Site of the given id
+
+
+### Possible fields
+- id
+- name
+
+### Example Body
+
+```json
+{
+    "query": "{ getSite(id: 1) { id, name } }"
+}
+```
