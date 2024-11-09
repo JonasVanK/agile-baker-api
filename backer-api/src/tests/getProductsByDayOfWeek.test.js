@@ -58,6 +58,6 @@ describe('get products by day of week', () => {
     })
     it('Should return error when inputting invalid day', async () => {
       query.mockRejectedValue(new Error('Database query failed'));
-      await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'test' })).rejects.toThrow('test is an invalid day of week');
+      await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friyay' })).rejects.toThrow('friyay is an invalid day of week');
   })
 })
