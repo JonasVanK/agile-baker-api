@@ -5,7 +5,10 @@ export const defaultOrderResolvers = {
     getDefaultOrdersBySite: async (_parent: any, args: { site_id: number; }) => {
       const { site_id } = args
       try {
-        if (!site_id || site_id<1) {
+        if (!site_id) {
+          throw new Error('SITE_ID_NOT_SET');
+        }
+        if (site_id<1) {
           throw new Error('INVALID_ID');
         }
         const result = await query(
@@ -59,6 +62,9 @@ export const defaultOrderResolvers = {
         }
         return Array.from(ordersMap.values());
       } catch (err) {
+        if (err instanceof Error && err.message === 'SITE_ID_NOT_SET') {
+          throw new Error('set site_id to fetch values');
+        }
         if (err instanceof Error && err.message === 'NO_DEFAULT_ORDERS') {
           throw new Error('No default orders to fetch');
         }
