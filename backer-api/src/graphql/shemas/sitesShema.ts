@@ -8,5 +8,6 @@ export const sitesShema = buildSchema(`
 
     type Query {
         getSites: [Site!]!
+        getSite(id: ID!): Site!
     }
 `);
