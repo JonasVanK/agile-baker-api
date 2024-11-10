@@ -54,11 +54,9 @@ export const orderResolvers = {
     LEFT JOIN "Bakerij"."products" po ON ohp.products_id = po.id
     ORDER BY o.id;
   `);
-
         if (result.rows.length === 0) {
           throw new Error('NO_ORDERS');
         }
-
         // Groepeer de resultaten op basis van order_id
         const ordersMap = new Map();
         for (const row of result.rows) {
@@ -97,7 +95,6 @@ export const orderResolvers = {
               products: []
             });
           }
-      
           // Voeg product toe aan de bestaande order
           if (row.product_id) {
             ordersMap.get(row.order_id).products.push({
@@ -110,7 +107,6 @@ export const orderResolvers = {
             });
           }
         }
-
         return Array.from(ordersMap.values());
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_ORDERS') {
@@ -121,5 +117,3 @@ export const orderResolvers = {
     },
   },
 };
-
-export default orderResolvers;
