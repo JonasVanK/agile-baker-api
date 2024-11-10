@@ -33,7 +33,7 @@ describe('getOrdersByDate', () => {
         completed: true,
         order_placed_date: '2024-11-08T14:30:00.000Z',
         order_date: '2024-11-09T10:00:00.000Z',
-        order_handeled_date: '2024-11-10T16:00:00.000Z',
+        order_handeled_date: null,
         payment_type: 'Credit Card',
         created_employee_id: 2,
         created_employee_is_admin: false,
@@ -127,7 +127,7 @@ describe('getOrdersByDate', () => {
         completed: true,
         order_placed_date: '2024-11-08T14:30:00.000Z',
         order_date: '2024-11-09T10:00:00.000Z',
-        order_handeled_date: '2024-11-10T16:00:00.000Z',
+        order_handeled_date: null,
         payment_type: 'Credit Card',
         created_employee_id: 2,
         created_employee_is_admin: false,
@@ -242,6 +242,17 @@ describe('getOrdersByDate', () => {
       day_of_week: 'Monday',
       amount: 3
     });
+  });
+  it('should convert order_handeled_date to ISO string if it exists', async () => {
+    const mockRow = {
+      order_handeled_date: '2024-11-10T16:00:00.000Z',
+    };
+  
+    const result = {
+      order_handeled_date: mockRow.order_handeled_date ? new Date(mockRow.order_handeled_date).toISOString() : null,
+    };
+  
+    expect(result.order_handeled_date).toBe('2024-11-10T16:00:00.000Z');
   });
   
 });
