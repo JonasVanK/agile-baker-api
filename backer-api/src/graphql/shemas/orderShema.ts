@@ -35,6 +35,7 @@ export const orderShema = buildSchema(`
     payed: Boolean!
     completed: Boolean!
     order_placed_date: String!
+    order_date: String!
     order_handeled_date: String
     payment_type: String
     people: Person
@@ -46,5 +47,6 @@ export const orderShema = buildSchema(`
 
   type Query {
     getOrders: [Order]!
+    getOrdersByDate(date: String!): [Order]!
   }
 `);
