@@ -32,7 +32,7 @@ describe('get default orders by day of week', () => {
         query.mockRejectedValue(new Error('Database query failed'));
         await expect(defaultOrderResolvers.Query.getDefaultOrder(null, { id: 1 })).rejects.toThrow('Failed to fetch default order');
     })
-    it('Should return no default orders error', async () => {
+    it('Should return no default order error', async () => {
         const mockRows = [];
           query.mockResolvedValue({ rows: mockRows });
           await expect(defaultOrderResolvers.Query.getDefaultOrder(null, { id: 1 })).rejects.toThrow('No default order with id 1 to fetch')
