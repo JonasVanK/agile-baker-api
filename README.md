@@ -260,6 +260,30 @@ getDefaultOrdersByDayOfWeek is the "endpoint" for getting the default orders of 
     "query": "{ getDefaultOrdersByDayOfWeek(day_of_week: 'monday') { id, products { id, product_name } } }"
 }
 ```
+## Body Content for `getDefaultOrder` Request
+
+getDefaultOrder is the "endpoint" for getting the default order with a certain id
+
+
+### Possible fields
+- id
+- site_id
+- day_of_week
+- products
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
+
+### Example Body
+
+```json
+{
+    "query": "{ getDefaultOrder(id: 1) { id, products { id, product_name } } }"
+}
+```
 ## Body Content for `getOrders` Request
 
 getOrders is the "endpoint" for getting al the data from al the orders
