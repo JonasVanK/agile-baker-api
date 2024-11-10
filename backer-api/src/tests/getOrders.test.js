@@ -164,7 +164,8 @@ describe('getOrders', () => {
     expect(order).toHaveProperty('order_handeled_date');
     expect(order).toHaveProperty('payment_type');
     
-    expect(order.products).toBe([]);
+    console.log(order.products)
+    expect(order.products).toStrictEqual([]);
     
 
     // Check people data
