@@ -13,8 +13,9 @@ describe('getOrders', () => {
         price: 25.50,
         payed: true,
         completed: false,
-        order_placed_date: '2024-11-01',
-        order_handeled_date: '2024-11-02',
+        order_placed_date: '2024-11-08T14:30:00.000Z',
+        order_date: '2024-11-09T10:00:00.000Z',
+        order_handeled_date: '2024-11-10T16:00:00.000Z',
         payment_type: 'Credit Card',
         person_id: 1,
         first_name: 'John',
@@ -24,20 +25,15 @@ describe('getOrders', () => {
         created_employee_image: 'https://example.com/employee1.jpg',
         created_employee_active: true,
         created_employee_difficulty: 3,
-        product_id: 1,
-        product_name: 'Chocolate Croissant',
-        product_price: 2.50,
-        product_image: 'https://example.com/chocolate-croissant.jpg',
-        day_of_week: 'Monday',
-        amount: 5,
       },
       {
         order_id: 2,
         price: 25.50,
         payed: true,
         completed: true,
-        order_placed_date: '2024-11-01',
-        order_handeled_date: '2024-11-02',
+        order_placed_date: '2024-11-08T14:30:00.000Z',
+        order_date: '2024-11-09T10:00:00.000Z',
+        order_handeled_date: '2024-11-10T16:00:00.000Z',
         payment_type: 'Credit Card',
         created_employee_id: 2,
         created_employee_is_admin: false,
@@ -51,12 +47,6 @@ describe('getOrders', () => {
         handled_employee_difficulty: 2,
         site_id: 1,
         site_name: 'Main Bakery',
-        product_id: 2,
-        product_name: 'Sourdough Bread',
-        product_price: 3.75,
-        product_image: 'https://example.com/sourdough-bread.jpg',
-        day_of_week: 'Wednesday',
-        amount: 2,
       },
     ];
 
@@ -117,8 +107,9 @@ describe('getOrders', () => {
         price: 25.50,
         payed: true,
         completed: false,
-        order_placed_date: '2024-11-01',
-        order_handeled_date: '2024-11-02',
+        order_placed_date: '2024-11-08T14:30:00.000Z',
+        order_date: '2024-11-09T10:00:00.000Z',
+        order_handeled_date: '2024-11-10T16:00:00.000Z',
         payment_type: 'Credit Card',
         person_id: 1,
         first_name: 'John',
@@ -134,8 +125,9 @@ describe('getOrders', () => {
         price: 25.50,
         payed: true,
         completed: true,
-        order_placed_date: '2024-11-01',
-        order_handeled_date: '2024-11-02',
+        order_placed_date: '2024-11-08T14:30:00.000Z',
+        order_date: '2024-11-09T10:00:00.000Z',
+        order_handeled_date: '2024-11-10T16:00:00.000Z',
         payment_type: 'Credit Card',
         created_employee_id: 2,
         created_employee_is_admin: false,
@@ -161,6 +153,7 @@ describe('getOrders', () => {
     expect(order).toHaveProperty('payed');
     expect(order).toHaveProperty('completed');
     expect(order).toHaveProperty('order_placed_date');
+    expect(order).toHaveProperty('order_date');
     expect(order).toHaveProperty('order_handeled_date');
     expect(order).toHaveProperty('payment_type');
     

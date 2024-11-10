@@ -62,17 +62,23 @@ export const orderResolvers = {
         // Groepeer de resultaten op basis van order_id
         const ordersMap = new Map();
         for (const row of result.rows) {
+          const order_placed_date = row.order_placed_date ? new Date(row.order_placed_date).toISOString(): null
+          if(order_placed_date === null)
+            throw new Error('DATE_ERROR');
+          const order_date = row.order_date ? new Date(row.order_date).toISOString() : null
+          if(order_date === null)
+            throw new Error('DATE_ERROR');
+          const order_handeled_date=  row.order_handeled_date ? new Date(row.order_handeled_date).toISOString() : null
           if (!ordersMap.has(row.order_id)) {
+
             ordersMap.set(row.order_id, {
               id: row.order_id,
               price: row.price,
               payed: row.payed,
               completed: row.completed,
-              order_placed_date: row.order_placed_date.toISOString(),
-              order_date: row.order_date.toISOString(),
-              order_handeled_date: row.order_handeled_date 
-                ? row.order_handeled_date.toISOString()
-                : null,
+              order_placed_date: order_placed_date,
+              order_date: order_date,
+              order_handeled_date: order_handeled_date,
               payment_type: row.payment_type,
               people: row.person_id ? {
                 id: row.person_id,
@@ -181,17 +187,23 @@ export const orderResolvers = {
         // Groepeer de resultaten op basis van order_id
         const ordersMap = new Map();
         for (const row of result.rows) {
+          const order_placed_date = row.order_placed_date ? new Date(row.order_placed_date).toISOString(): null
+          if(order_placed_date === null)
+            throw new Error('DATE_ERROR');
+          const order_date = row.order_date ? new Date(row.order_date).toISOString() : null
+          if(order_date === null)
+            throw new Error('DATE_ERROR');
+          const order_handeled_date=  row.order_handeled_date ? new Date(row.order_handeled_date).toISOString() : null
           if (!ordersMap.has(row.order_id)) {
+
             ordersMap.set(row.order_id, {
               id: row.order_id,
               price: row.price,
               payed: row.payed,
               completed: row.completed,
-              order_placed_date: row.order_placed_date.toISOString(),
-              order_date: row.order_date.toISOString(),
-              order_handeled_date: row.order_handeled_date 
-                ? row.order_handeled_date.toISOString()
-                : null,
+              order_placed_date: order_placed_date,
+              order_date: order_date,
+              order_handeled_date: order_handeled_date,
               payment_type: row.payment_type,
               people: row.person_id ? {
                 id: row.person_id,
