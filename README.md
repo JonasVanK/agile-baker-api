@@ -199,3 +199,48 @@ getSite is the "endpoint" for getting data from the Site of the given id
     "query": "{ getSite(id: 1) { id, name } }"
 }
 ```
+## Body Content for `getOrders` Request
+
+getOrders is the "endpoint" for getting al the data from al the orders
+
+
+### Possible fields
+- id 
+- price 
+- payed 
+- completed 
+- order_placed_date 
+- order_handeled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handeled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
+
+### Example Body
+
+```json
+{
+  "query": "{ getOrders { id price payed completed order_placed_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+}
+```
