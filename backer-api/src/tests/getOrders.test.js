@@ -198,4 +198,49 @@ describe('getOrders', () => {
     query.mockRejectedValue(new Error('Database query failed'));
     await expect(orderResolvers.Query.getOrders()).rejects.toThrow('Failed to fetch orders');
   });
+
+  it('should add products to orders if product_id is present', async () => {
+    const mockRows = [
+      {
+        order_id: 1,
+        price: 25.50,
+        payed: true,
+        completed: false,
+        order_placed_date: '2024-11-08T14:30:00.000Z',
+        order_date: '2024-11-09T10:00:00.000Z',
+        order_handeled_date: '2024-11-10T16:00:00.000Z',
+        payment_type: 'Credit Card',
+        person_id: 1,
+        first_name: 'John',
+        last_name: 'Doe',
+        created_employee_id: 2,
+        created_employee_is_admin: false,
+        created_employee_image: 'https://example.com/employee1.jpg',
+        created_employee_active: true,
+        created_employee_difficulty: 3,
+        product_id: 101,
+        product_name: 'Croissant',
+        product_price: 1.50,
+        product_image: 'https://example.com/croissant.jpg',
+        day_of_week: 'Monday',
+        amount: 3
+      },
+    ];
+  
+    query.mockResolvedValue({ rows: mockRows });
+  
+    const result = await orderResolvers.Query.getOrders();
+  
+    // Check if the order's products array contains the product
+    const order = result.find(order => order.id === 1);
+    expect(order.products).toHaveLength(1); // Check that the products array has 1 product
+    expect(order.products[0]).toEqual({
+      id: 101,
+      product_name: 'Croissant',
+      price: 1.50,
+      image: 'https://example.com/croissant.jpg',
+      day_of_week: 'Monday',
+      amount: 3
+    });
+  });
 });
