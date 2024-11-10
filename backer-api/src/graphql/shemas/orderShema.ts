@@ -47,6 +47,7 @@ export const orderShema = buildSchema(`
 
   type Query {
     getOrders: [Order]!
+    getOrder(id: ID!): Order!
     getOrdersByDate(date: String!): [Order]!
   }
 `);
