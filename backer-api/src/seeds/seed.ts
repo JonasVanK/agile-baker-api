@@ -89,13 +89,13 @@ async function seedSites() {
 async function seedOrders() {
     try {
         const insertQuery = `
-            INSERT INTO "Bakerij"."orders" (price, payed, completed, order_placed_date, order_handeled_date, payment_type, people_id, employees_created_order_id, sites_id, employees_handeled_order_id) 
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`;
+            INSERT INTO "Bakerij"."orders" (price, payed, completed, order_date, order_placed_date, order_handeled_date, payment_type, people_id, employees_created_order_id, sites_id, employees_handeled_order_id) 
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`;
         const ordersData = [
-            [15.00, true, false, new Date(), null, 'cash', 1, 2, null, null],
-            [20.00, false, false, new Date(), null, null, 2, 1, null, null],
-            [30.00, true, true, new Date(), new Date(), 'payconic', null, 2, 1, 2],
-            [0, true, true, new Date(), new Date(), 'payconic', null, 1, 1, 1]
+            [15.00, true, false, new Date(), new Date(), null, 'cash', 1, 2, null, null],
+            [20.00, false, false, new Date(), new Date(), null, null, 2, 1, null, null],
+            [30.00, true, true, new Date(), new Date(), new Date(), 'payconic', null, 2, 1, 2],
+            [0, true, true, new Date(), new Date(), new Date(), 'payconic', null, 1, 1, 1]
         ];
 
         for (const order of ordersData) {
