@@ -293,7 +293,7 @@ export const orderResolvers = {
     `, [id]
   );
         if (result.rows.length === 0) {
-          throw new Error('NO_ORDERS');
+          throw new Error('NO_ORDER');
         }
         // Groepeer de resultaten op basis van order_id
         const ordersMap = new Map();
@@ -349,10 +349,10 @@ export const orderResolvers = {
         }
         return Array.from(ordersMap.values()).at(0);
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_ORDERS') {
-          throw new Error('no orders to fetch');
+        if (err instanceof Error && err.message === 'NO_ORDER') {
+          throw new Error('no order to fetch');
         }
-        throw new Error('Failed to fetch orders');
+        throw new Error('Failed to fetch order');
       }
     },
   },
