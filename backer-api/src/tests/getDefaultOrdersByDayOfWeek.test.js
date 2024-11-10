@@ -43,12 +43,12 @@ describe('get default orders by day of week', () => {
           query.mockResolvedValue({ rows: mockRows });
           await expect(defaultOrderResolvers.Query.getDefaultOrdersByDayOfWeek(null, { day_of_week: "monday" })).rejects.toThrow('No default orders to fetch')
     })
-    it('Should return invalid id error', async () => {
+    it('Should return invalid day of week error', async () => {
         const mockRows = [];
           query.mockResolvedValue({ rows: mockRows });
           await expect(defaultOrderResolvers.Query.getDefaultOrdersByDayOfWeek(null, { day_of_week: "-1" })).rejects.toThrow('-1 is an invalid day_of_week')
     })
-    it('Should return invalid id error when id is not given', async () => {
+    it('Should return invalid day of week error when day of week is not given', async () => {
         const mockRows = [];
           query.mockResolvedValue({ rows: mockRows });
           await expect(defaultOrderResolvers.Query.getDefaultOrdersByDayOfWeek(null, { i: 1 })).rejects.toThrow('set day_of_week to fetch values')
