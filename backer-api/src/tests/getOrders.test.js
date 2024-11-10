@@ -82,7 +82,6 @@ describe('getOrders', () => {
     }) 
 
     // Check people data
-    console.log(order.people)
     if(order.people){
       expect(order.people).toHaveProperty('id');
       expect(order.people).toHaveProperty('first_name');
@@ -111,7 +110,92 @@ describe('getOrders', () => {
     }
   });
   });
+  it('should return orders with their associated data even if products are empty', async () => {
+    const mockRows = [
+      {
+        order_id: 1,
+        price: 25.50,
+        payed: true,
+        completed: false,
+        order_placed_date: '2024-11-01',
+        order_handeled_date: '2024-11-02',
+        payment_type: 'Credit Card',
+        person_id: 1,
+        first_name: 'John',
+        last_name: 'Doe',
+        created_employee_id: 2,
+        created_employee_is_admin: false,
+        created_employee_image: 'https://example.com/employee1.jpg',
+        created_employee_active: true,
+        created_employee_difficulty: 3,
+      },
+      {
+        order_id: 2,
+        price: 25.50,
+        payed: true,
+        completed: true,
+        order_placed_date: '2024-11-01',
+        order_handeled_date: '2024-11-02',
+        payment_type: 'Credit Card',
+        created_employee_id: 2,
+        created_employee_is_admin: false,
+        created_employee_image: 'https://example.com/employee1.jpg',
+        created_employee_active: true,
+        created_employee_difficulty: 3,
+        handled_employee_id: 3,
+        handled_employee_is_admin: true,
+        handled_employee_image: 'https://example.com/employee2.jpg',
+        handled_employee_active: true,
+        handled_employee_difficulty: 2,
+        site_id: 1,
+        site_name: 'Main Bakery',
+      },
+    ];
 
+    query.mockResolvedValue({ rows: mockRows });
+
+    const result = await orderResolvers.Query.getOrders();
+    result.forEach((order) => {
+    expect(order).toHaveProperty('id');
+    expect(order).toHaveProperty('price');
+    expect(order).toHaveProperty('payed');
+    expect(order).toHaveProperty('completed');
+    expect(order).toHaveProperty('order_placed_date');
+    expect(order).toHaveProperty('order_handeled_date');
+    expect(order).toHaveProperty('payment_type');
+    
+    expect(order.products).toBe([]);
+    
+
+    // Check people data
+    if(order.people){
+      expect(order.people).toHaveProperty('id');
+      expect(order.people).toHaveProperty('first_name');
+      expect(order.people).toHaveProperty('last_name');
+    }
+
+    // Check employee data for created order
+    expect(order.employees_created_order).toHaveProperty('people_id');
+    expect(order.employees_created_order).toHaveProperty('is_admin');
+    expect(order.employees_created_order).toHaveProperty('image');
+    expect(order.employees_created_order).toHaveProperty('active');
+    expect(order.employees_created_order).toHaveProperty('difficulty');
+
+    if(order.employees_handeled_order){
+    // Check employee data for handled order
+      expect(order.employees_handeled_order).toHaveProperty('people_id');
+      expect(order.employees_handeled_order).toHaveProperty('is_admin');
+      expect(order.employees_handeled_order).toHaveProperty('image');
+      expect(order.employees_handeled_order).toHaveProperty('active');
+      expect(order.employees_handeled_order).toHaveProperty('difficulty');
+    }
+    // Check site data
+    if(order.site){
+      expect(order.site).toHaveProperty('id');
+      expect(order.site).toHaveProperty('name');
+    }
+  });
+  });
   it('should return no orders to fetch', async () => {
     query.mockResolvedValue({ rows: [] });
     await expect(orderResolvers.Query.getOrders()).rejects.toThrow('no orders to fetch');
