@@ -131,3 +131,17 @@ getEmployees is the "endpoint" for getting data from al the Employees
     "query": "{ getEmployees { id, first_name, last_name, difficulty, active, image } }"
 }
 ```
+
+# Documentation of database seeder
+
+## What is a seeder?
+
+A database seeder is a script used to initialize data in the database. This script populates the tables with dummy data to help test the application with data.
+
+## Running the seeder
+
+To run the seeder, use the command:
+ ```json
+  npm run seed
+ ```
+This command will execute the seeder script seed.ts and run all the seeder functions that insert the data.
