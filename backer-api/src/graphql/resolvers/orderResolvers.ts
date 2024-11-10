@@ -11,6 +11,7 @@ export const orderResolvers = {
       o.payed,
       o.completed,
       o.order_placed_date,
+      o.order_date,
       o.order_handeled_date,
       o.payment_type,
       
@@ -57,6 +58,7 @@ export const orderResolvers = {
         if (result.rows.length === 0) {
           throw new Error('NO_ORDERS');
         }
+
         // Groepeer de resultaten op basis van order_id
         const ordersMap = new Map();
         for (const row of result.rows) {
@@ -66,8 +68,11 @@ export const orderResolvers = {
               price: row.price,
               payed: row.payed,
               completed: row.completed,
-              order_placed_date: row.order_placed_date,
-              order_handeled_date: row.order_handeled_date,
+              order_placed_date: row.order_placed_date.toISOString(),
+              order_date: row.order_date.toISOString(),
+              order_handeled_date: row.order_handeled_date 
+                ? row.order_handeled_date.toISOString()
+                : null,
               payment_type: row.payment_type,
               people: row.person_id ? {
                 id: row.person_id,
@@ -125,6 +130,7 @@ export const orderResolvers = {
       o.payed,
       o.completed,
       o.order_placed_date,
+      o.order_date,
       o.order_handeled_date,
       o.payment_type,
       
@@ -166,7 +172,8 @@ export const orderResolvers = {
     LEFT JOIN "Bakerij"."sites" s ON o.sites_id = s.id
     LEFT JOIN "Bakerij"."orders_has_products" ohp ON ohp.orders_id = o.id
     LEFT JOIN "Bakerij"."products" po ON ohp.products_id = po.id
-    ORDER BY o.id WHERE order_date = $1`, [date]
+    WHERE order_date = $1
+    ORDER BY o.id`, [date]
   );
         if (result.rows.length === 0) {
           throw new Error('NO_ORDERS');
@@ -180,8 +187,11 @@ export const orderResolvers = {
               price: row.price,
               payed: row.payed,
               completed: row.completed,
-              order_placed_date: row.order_placed_date,
-              order_handeled_date: row.order_handeled_date,
+              order_placed_date: row.order_placed_date.toISOString(),
+              order_date: row.order_date.toISOString(),
+              order_handeled_date: row.order_handeled_date 
+                ? row.order_handeled_date.toISOString()
+                : null,
               payment_type: row.payment_type,
               people: row.person_id ? {
                 id: row.person_id,
