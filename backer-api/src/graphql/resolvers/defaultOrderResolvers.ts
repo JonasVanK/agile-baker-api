@@ -142,7 +142,7 @@ export const defaultOrderResolvers = {
           throw new Error('No default orders to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_DAY_OF_WEEK') {
-          throw new Error(day_of_week + ' is an invalid id');
+          throw new Error(day_of_week + ' is an invalid day_of_week');
         }
         throw new Error('Failed to fetch default orders');
       }
