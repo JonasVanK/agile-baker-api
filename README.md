@@ -212,7 +212,6 @@ getSite is the "endpoint" for getting data from the Site of the given id
     "query": "{ getSite(id: 1) { id, name } }"
 }
 ```
-
 ## Body Content for `getDefaultOrdersBySite` Request
 
 getDefaultOrdersBySite is the "endpoint" for getting the default orders of a site
@@ -235,6 +234,30 @@ getDefaultOrdersBySite is the "endpoint" for getting the default orders of a sit
 ```json
 {
     "query": "{ getDefaultOrdersBySite(id: 1) { id, products { id, product_name } } }"
+}
+```
+## Body Content for `getDefaultOrdersByDayOfWeek` Request
+
+getDefaultOrdersByDayOfWeek is the "endpoint" for getting the default orders of a day of the week
+
+
+### Possible fields
+- id
+- site_id
+- day_of_week
+- products
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
+
+### Example Body
+
+```json
+{
+    "query": "{ getDefaultOrdersByDayOfWeek(day_of_week: 'monday') { id, products { id, product_name } } }"
 }
 ```
 ## Body Content for `getOrders` Request

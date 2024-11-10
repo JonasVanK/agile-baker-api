@@ -19,5 +19,6 @@ export const defaultOrderShema = buildSchema(`
 
   type Query {
     getDefaultOrdersBySite(id:ID!): [DefaultOrder!]!
+    getDefaultOrdersByDayOfWeek(day_of_week:String!): [DefaultOrder!]!
   }
 `);
