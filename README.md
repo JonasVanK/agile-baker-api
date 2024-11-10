@@ -376,3 +376,49 @@ getOrderByDate is the "endpoint" for getting al the data from al the orders with
   "query": "{ getOrdersByDate (date: \"2024-11-02\"){ id price payed completed order_placed_date order_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
 }
 ```
+## Body Content for `getOrder` Request
+
+getOrder is the "endpoint" for getting al the data from the order with given id
+
+
+### Possible fields
+- id 
+- price 
+- payed 
+- completed 
+- order_placed_date 
+- order_date
+- order_handeled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handeled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
+
+### Example Body
+
+```json
+{
+  "query": "{ getOrder (id: 1) { id price payed completed order_placed_date order_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+}
+```
