@@ -171,6 +171,9 @@ export const defaultOrderResolvers = {
           LEFT JOIN "Bakerij"."products" q ON p.products_id = q.id
           WHERE e.id = $1`,
         [id]);
+        if (result.rows.length === 0) {
+          throw new Error('NO_DEFAULT_ORDER');
+        }
         const ordersMap = new Map<number, any>();
         result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
             const {
@@ -202,21 +205,18 @@ export const defaultOrderResolvers = {
               amount
             });
         });
-        if (ordersMap.size === 0) {
-          throw new Error('NO_DEFAULT_ORDER');
-        }
         return Array.from(ordersMap.values()).at(0)
       } catch (err) {
-        if (err instanceof Error && err.message === 'SITE_ID_NOT_SET') {
+        if (err instanceof Error && err.message === 'ID_NOT_SET') {
           throw new Error('set id to fetch values');
         }
-        if (err instanceof Error && err.message === 'NO_DEFAULT_ORDERS') {
-          throw new Error('No default orders to fetch');
+        if (err instanceof Error && err.message === 'NO_DEFAULT_ORDER') {
+          throw new Error('No default order with id ' + id + ' to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_ID') {
           throw new Error(id + ' is an invalid id');
         }
-        throw new Error('Failed to fetch default orders');
+        throw new Error('Failed to fetch default order');
       }
     },
   }
