@@ -94,6 +94,8 @@ deploy_to_plesk:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
 
+    - cd backer-api/
+
     - npm install
     - npm run build
 
