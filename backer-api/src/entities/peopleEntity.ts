@@ -1,22 +1,13 @@
-import { Entity, Column } from "typeorm"
+import { Entity, Column, PrimaryGeneratedColumn } from "typeorm"
 
 @Entity()
-export class Photo {
-    @Column()
+export class People {
+    @PrimaryGeneratedColumn()
     id: number
 
-    @Column()
-    name: string
+    @Column({ type: "varchar", nullable: false })
+    first_name: string
 
-    @Column()
-    description: string
-
-    @Column()
-    filename: string
-
-    @Column()
-    views: number
-
-    @Column()
-    isPublished: boolean
+    @Column("varchar", { nullable: false })
+    last_name!: string
 }
