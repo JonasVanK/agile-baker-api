@@ -100,6 +100,6 @@ deploy_to_plesk:
     - npm run build
 
     - ssh -o StrictHostKeyChecking=no $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be "rm -rf $PLESK_DIRECTORY*"
-    - scp -o StrictHostKeyChecking=no -r ./build/* $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be:$PLESK_DIRECTORY
+    - scp -o StrictHostKeyChecking=no -r ./dist/* $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be:$PLESK_DIRECTORY
   rules:
     - if: $CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == '107-deploy-to-plesk-backend'
