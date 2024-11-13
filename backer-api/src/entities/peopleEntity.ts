@@ -1,13 +1,17 @@
+import { Field, Int } from "type-graphql"
 import { Entity, Column, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity()
+@Entity({ schema: "Bakerij", name: "people" })
 export class People {
+    @Field(() => Int)
     @PrimaryGeneratedColumn()
     id: number
 
-    @Column({ type: "varchar", nullable: false })
+    @Field()
+    @Column()
     first_name: string
 
-    @Column("varchar", { nullable: false })
+    @Field()
+    @Column()
     last_name!: string
 }
