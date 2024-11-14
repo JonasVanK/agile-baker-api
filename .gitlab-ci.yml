@@ -53,6 +53,7 @@ build_image:
     - dev
     - staging
     - production
+    - 107-deploy-to-plesk-backend
 
 build_db_image:
   stage: build
