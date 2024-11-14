@@ -3,7 +3,18 @@ stages:
   - test
   - build
   - merge-request
-  - deploy-to-plesk
+  - deploy-to-gcp
+
+include:
+  - component: gitlab.com/google-gitlab-components/cloud-run/deploy-cloud-run@0.1.0
+    inputs:
+      stage: deploy-to-gcp
+      image: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
+      project_id: backend-bakkerij2
+      region: europe-west1
+      service: api-bakkerij2
+    rules:
+      - if: $CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == '107-deploy-to-plesk-backend'
 
 linter:
   stage: lint
@@ -81,25 +92,27 @@ merge_request:
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 
-deploy_to_plesk:
-  stage: deploy-to-plesk
-  image: node:23
-  script:
-    - 'command -v ssh-agent >/dev/null || (apt-get update -y && apt-get install openssh-client -y )'
-    - eval $(ssh-agent -s)
-    - echo $PLESK_SSH_KEY > id_ed25519Base64
-    - openssl enc -base64 -d -in id_ed25519Base64 > id_ed25519
-    - chmod 400 id_ed25519
-    - ssh-add id_ed25519
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
+# deploy_to_plesk:
+#   stage: deploy-to-plesk
+#   image: node:23
+#   script:
+#     - 'command -v ssh-agent >/dev/null || (apt-get update -y && apt-get install openssh-client -y )'
+#     - eval $(ssh-agent -s)
+#     - echo $PLESK_SSH_KEY > id_ed25519Base64
+#     - openssl enc -base64 -d -in id_ed25519Base64 > id_ed25519
+#     - chmod 400 id_ed25519
+#     - ssh-add id_ed25519
+#     - mkdir -p ~/.ssh
+#     - chmod 700 ~/.ssh
 
-    - cd backer-api/
+#     - cd backer-api/
 
-    - npm install
-    - npm run build
+#     - npm install
+#     - npm run build
 
-    - ssh -o StrictHostKeyChecking=no $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be "rm -rf $PLESK_DIRECTORY*"
-    - scp -o StrictHostKeyChecking=no -r ./dist/* $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be:$PLESK_DIRECTORY
-  rules:
-    - if: $CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == '107-deploy-to-plesk-backend'
+#     - ssh -o StrictHostKeyChecking=no $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be "rm -rf $PLESK_DIRECTORY*"
+#     - scp -o StrictHostKeyChecking=no package*.json $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be:$PLESK_DIRECTORY
+#     - ssh -o StrictHostKeyChecking=no $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be "apt-get"
+#     - scp -o StrictHostKeyChecking=no -r ./dist/* $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be:$PLESK_DIRECTORY
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == '107-deploy-to-plesk-backend'
