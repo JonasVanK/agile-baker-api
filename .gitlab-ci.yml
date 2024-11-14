@@ -3,13 +3,20 @@ stages:
   - test
   - build
   - merge-request
+  - push-to-gcp
   - deploy-to-gcp
 
 include:
+  - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@0.1.0
+    inputs:
+      stage: push-to-gcp
+      source: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
+      target: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
+
   - component: gitlab.com/google-gitlab-components/cloud-run/deploy-cloud-run@0.1.0
     inputs:
       stage: deploy-to-gcp
-      image: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
+      image: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
       project_id: backend-bakkerij2
       region: europe-west1
       service: api-bakkerij2
