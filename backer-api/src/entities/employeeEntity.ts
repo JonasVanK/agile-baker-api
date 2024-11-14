@@ -1,22 +1,36 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
-import { People } from './peopleEntity';
-import { Field, Int } from 'type-graphql';
+import { Field, Int, ObjectType } from "type-graphql";
+import { Entity, PrimaryColumn, Column, OneToOne, JoinColumn } from "typeorm";
+import { People } from "./peopleEntity";
 
-@Entity({ schema: 'Bakerij', name: 'employees' })
+@ObjectType()
+@Entity({ schema: "Bakerij", name: "employees" })
 export class Employee {
     @Field(() => Int)
-    @PrimaryGeneratedColumn() 
+    @PrimaryColumn()
     peopleId: number;
+
+    @Field()
     @Column()
     isAdmin: boolean;
+
+    @Field()
     @Column()
     password: string;
+
+    @Field()
     @Column()
     image: string;
+
+    @Field()
     @Column()
     active: boolean;
+
+    @Field()
     @Column()
     difficulty: boolean;
-    @Column()
+
+    @Field(() => People)
+    @OneToOne(() => People)
+    @JoinColumn({ name: "people_id" })
     person: People;
 }
