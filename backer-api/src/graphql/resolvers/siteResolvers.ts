@@ -32,7 +32,7 @@ export const siteResolvers = {
           throw new Error('no site to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_ID') {
-          throw new Error(id + ' is an invalid id');
+          throw new Error(`${id  } is an invalid id`);
         }
         throw new Error('Failed to fetch site');
       }

@@ -35,7 +35,7 @@ export const productResolvers = {
           throw new Error('no products to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_DAY') {
-          throw new Error(day_of_week + ' is an invalid day of week');
+          throw new Error(`${day_of_week  } is an invalid day of week`);
         }
         throw new Error('Failed to fetch products');
       }
@@ -56,7 +56,7 @@ export const productResolvers = {
           throw new Error('no product to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_ID') {
-          throw new Error(id + ' is an invalid id');
+          throw new Error(`${id  } is an invalid id`);
         }
         throw new Error('Failed to fetch product');
       }

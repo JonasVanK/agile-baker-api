@@ -29,10 +29,10 @@ export const employeeResolvers = {
         return result.rows[0];
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
-          throw new Error('There is no employee with id ' + id);
+          throw new Error(`There is no employee with id ${  id}`);
         }
         if (err instanceof Error && err.message === 'INVALID_ID') {
-          throw new Error(id + ' is an invalid id');
+          throw new Error(`${id  } is an invalid id`);
         }
         throw new Error('Failed to fetch employee');
       }
