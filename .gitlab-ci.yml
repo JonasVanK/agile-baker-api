@@ -25,11 +25,17 @@ include:
 
 linter:
   stage: lint
-  image: ubuntu
+  image: node:23
   tags:
     - "bakkerijRunner"
+  before_script:
+    - cd backer-api
   script:
-    - exit 0
+    - npm install
+    - npm run lint
+  artifacts:
+    reports:
+      codequality: gl-codequality.json
 
 
 build_image:

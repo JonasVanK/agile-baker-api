@@ -229,10 +229,10 @@ describe('getOrdersByDate', () => {
   
     query.mockResolvedValue({ rows: mockRows });
   
-    const result = await orderResolvers.Query.getOrdersByDate(null, { date: '2024-11-08' });
+    const result = await orderResolvers.Query.getOrdersByDate(null, { date: '2024-11-08' }),
   
     // Check if the order's products array contains the product
-    const order = result.find(order => order.id === 1);
+     order = result.find(order => order.id === 1);
     expect(order.products).toHaveLength(1); // Check that the products array has 1 product
     expect(order.products[0]).toEqual({
       id: 101,

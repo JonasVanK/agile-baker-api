@@ -229,10 +229,10 @@ describe('getOrders', () => {
   
     query.mockResolvedValue({ rows: mockRows });
   
-    const result = await orderResolvers.Query.getOrders();
+    const result = await orderResolvers.Query.getOrders(),
   
     // Check if the order's products array contains the product
-    const order = result.find(order => order.id === 1);
+     order = result.find(order => order.id === 1);
     expect(order.products).toHaveLength(1); // Check that the products array has 1 product
     expect(order.products[0]).toEqual({
       id: 101,
