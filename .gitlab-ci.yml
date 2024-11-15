@@ -1,5 +1,11 @@
+variables:
+  NODE_IMAGE: node:23
+  DOCKER_IMAGE: docker:27.1
+  RUNNER_TAG: "bakkerijRunner"
+  IMAGE_NAME: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
+  EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
+
 stages:
-  - lint
   - test
   - build
   - merge-request
@@ -10,22 +16,24 @@ include:
   - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@0.1.0
     inputs:
       stage: push-to-gcp
-      source: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
-      target: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
+      source: $IMAGE_NAME
+      target: $EXTERNAL_IMAGE_NAME
+    rules:
+      - if: $CI_COMMIT_BRANCH == 'dev'
 
   - component: gitlab.com/google-gitlab-components/cloud-run/deploy-cloud-run@0.1.0
     inputs:
       stage: deploy-to-gcp
-      image: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
+      image: $EXTERNAL_IMAGE_NAME
       project_id: backend-bakkerij2
       region: europe-west1
       service: api-bakkerij2
     rules:
-      - if: $CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == '107-deploy-to-plesk-backend'
+      - if: $CI_COMMIT_BRANCH == 'dev'
 
 linter:
   stage: lint
-  image: node:23
+  image: $NODE_IMAGE
   tags:
     - "bakkerijRunner"
   before_script:
@@ -36,15 +44,17 @@ linter:
   artifacts:
     reports:
       codequality: gl-codequality.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_COMMIT_BRANCH ~= /\d+.*/
 
 
 build_image:
   stage: build
-  image: docker:27.1
+  image: $DOCKER_IMAGE
   tags:
     - "bakkerijRunner"
   services:
-    - docker:27.1-dind
+    - $DOCKER_IMAGE-dind
   before_script:
     - cd backer-api
   script:
@@ -59,15 +69,14 @@ build_image:
     - dev
     - staging
     - production
-    - 107-deploy-to-plesk-backend
 
 build_db_image:
   stage: build
-  image: docker:27.1
+  image: $DOCKER_IMAGE
   tags:
     - "bakkerijRunner"
   services:
-    - docker:27.1-dind
+    - $DOCKER_IMAGE-dind
   before_script:
     - cd database
   script:
@@ -82,7 +91,7 @@ build_db_image:
 
 code_tests:
   stage: test
-  image: node:latest
+  image: $NODE_IMAGE
   tags:
     - "bakkerijRunner"
   before_script:
@@ -105,28 +114,3 @@ merge_request:
     - exit 0
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-
-# deploy_to_plesk:
-#   stage: deploy-to-plesk
-#   image: node:23
-#   script:
-#     - 'command -v ssh-agent >/dev/null || (apt-get update -y && apt-get install openssh-client -y )'
-#     - eval $(ssh-agent -s)
-#     - echo $PLESK_SSH_KEY > id_ed25519Base64
-#     - openssl enc -base64 -d -in id_ed25519Base64 > id_ed25519
-#     - chmod 400 id_ed25519
-#     - ssh-add id_ed25519
-#     - mkdir -p ~/.ssh
-#     - chmod 700 ~/.ssh
-
-#     - cd backer-api/
-
-#     - npm install
-#     - npm run build
-
-#     - ssh -o StrictHostKeyChecking=no $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be "rm -rf $PLESK_DIRECTORY*"
-#     - scp -o StrictHostKeyChecking=no package*.json $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be:$PLESK_DIRECTORY
-#     - ssh -o StrictHostKeyChecking=no $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be "apt-get"
-#     - scp -o StrictHostKeyChecking=no -r ./dist/* $PLESK_SSH_USERNAME@cloudplesk02.ikdoeict.be:$PLESK_DIRECTORY
-#   rules:
-#     - if: $CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == '107-deploy-to-plesk-backend'
