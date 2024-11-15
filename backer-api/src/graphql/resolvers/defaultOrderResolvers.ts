@@ -25,8 +25,8 @@ export const defaultOrderResolvers = {
           LEFT JOIN "Bakerij"."default_orders_has_products" p ON e.id = p.default_orders_id 
           LEFT JOIN "Bakerij"."products" q ON p.products_id = q.id
           WHERE e.sites_id = $1`,
-        [id]);
-        const ordersMap = new Map();
+        [id]),
+         ordersMap = new Map();
         result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
             const {
                 default_order_id, 
@@ -69,7 +69,7 @@ export const defaultOrderResolvers = {
           throw new Error('No default orders to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_ID') {
-          throw new Error(id + ' is an invalid id');
+          throw new Error(`${id  } is an invalid id`);
         }
         throw new Error('Failed to fetch default orders');
       }
@@ -98,8 +98,8 @@ export const defaultOrderResolvers = {
           LEFT JOIN "Bakerij"."default_orders_has_products" p ON e.id = p.default_orders_id 
           LEFT JOIN "Bakerij"."products" q ON p.products_id = q.id
           WHERE e.day_of_week = $1`,
-        [day_of_week]);
-        const ordersMap = new Map();
+        [day_of_week]),
+         ordersMap = new Map();
         result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
             const {
                 default_order_id, 
@@ -142,7 +142,7 @@ export const defaultOrderResolvers = {
           throw new Error('No default orders to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_DAY_OF_WEEK') {
-          throw new Error(day_of_week + ' is an invalid day_of_week');
+          throw new Error(`${day_of_week  } is an invalid day_of_week`);
         }
         throw new Error('Failed to fetch default orders');
       }
@@ -211,10 +211,10 @@ export const defaultOrderResolvers = {
           throw new Error('set id to fetch values');
         }
         if (err instanceof Error && err.message === 'NO_DEFAULT_ORDER') {
-          throw new Error('No default order with id ' + id + ' to fetch');
+          throw new Error(`No default order with id ${  id  } to fetch`);
         }
         if (err instanceof Error && err.message === 'INVALID_ID') {
-          throw new Error(id + ' is an invalid id');
+          throw new Error(`${id  } is an invalid id`);
         }
         throw new Error('Failed to fetch default order');
       }

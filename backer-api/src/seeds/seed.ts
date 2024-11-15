@@ -14,9 +14,9 @@ async function seedPeople() {
             { firstname: 'David', lastname: 'Goliath' },
             { firstname: 'Emma', lastname: 'Stone' },
             { firstname: 'Frank', lastname: 'Castle' }
-        ];
+        ],
 
-        const insertQuery = `INSERT INTO "Bakerij"."people" (first_name, last_name) VALUES ($1, $2)`;
+         insertQuery = `INSERT INTO "Bakerij"."people" (first_name, last_name) VALUES ($1, $2)`;
         for (const person of peopleData) {
             await query(insertQuery, [person.firstname, person.lastname]);
         }
@@ -35,9 +35,9 @@ async function seedProducts() {
             { name: 'Baguette', price: 1.8, image: 'baguette.png', day: 'monday' },
             { name: 'Muffin', price: 2.0, image: 'muffin.png', day: 'monday' },
             { name: 'Cake', price: 10.0, image: 'cake.png', day: 'monday' }
-        ];
+        ],
 
-        const insertQuery = `INSERT INTO "Bakerij"."products" (product_name, price, image, day_of_week) VALUES ($1, $2, $3, $4)`;
+         insertQuery = `INSERT INTO "Bakerij"."products" (product_name, price, image, day_of_week) VALUES ($1, $2, $3, $4)`;
         for (const product of productsData) {
             await query(insertQuery, [product.name, product.price, product.image, product.day]);
         }
@@ -50,8 +50,8 @@ async function seedProducts() {
 
 async function seedEmployees() {
     try {
-        const insertQuery = `INSERT INTO "Bakerij"."employees" (people_id, is_admin, password, image, active, difficulty) VALUES ($1, $2, $3, $4, $5, $6)`;
-        const data = [
+        const insertQuery = `INSERT INTO "Bakerij"."employees" (people_id, is_admin, password, image, active, difficulty) VALUES ($1, $2, $3, $4, $5, $6)`,
+         data = [
             [1, true, 'password123', 'employee1.png', true, false],
             [2, false, 'password456', 'employee2.png', true, true],
             [3, false, 'password789', 'employee3.png', true, false]
@@ -69,8 +69,8 @@ async function seedEmployees() {
 
 async function seedSites() {
     try {
-        const insertQuery = `INSERT INTO "Bakerij"."sites" (name) VALUES ($1)`;
-        const data = [
+        const insertQuery = `INSERT INTO "Bakerij"."sites" (name) VALUES ($1)`,
+         data = [
             ['Main Bakery'],
             ['Downtown Branch'],
             ['Uptown Branch']
@@ -90,8 +90,8 @@ async function seedOrders() {
     try {
         const insertQuery = `
             INSERT INTO "Bakerij"."orders" (price, payed, completed, order_date, order_placed_date, order_handeled_date, payment_type, people_id, employees_created_order_id, sites_id, employees_handeled_order_id) 
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`;
-        const ordersData = [
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+         ordersData = [
             [15.00, true, false, new Date(), new Date(), null, 'cash', 1, 2, null, null],
             [20.00, false, false, new Date(), new Date(), null, null, 2, 1, null, null],
             [30.00, true, true, new Date(), new Date(), new Date(), 'payconic', null, 2, 1, 2],
@@ -110,8 +110,8 @@ async function seedOrders() {
 
 async function seedDefaultOrders() {
     try {
-        const insertQuery = `INSERT INTO "Bakerij"."default_orders" (sites_id, day_of_week) VALUES ($1, $2)`;
-        const data = [
+        const insertQuery = `INSERT INTO "Bakerij"."default_orders" (sites_id, day_of_week) VALUES ($1, $2)`,
+         data = [
             [1, 'monday'],
             [2, 'tuesday'],
             [3, 'wednesday']
@@ -129,8 +129,8 @@ async function seedDefaultOrders() {
 
 async function seedDefaultOrdersHasProducts() {
     try {
-        const insertQuery = `INSERT INTO "Bakerij"."default_orders_has_products" (default_orders_id, products_id, amount) VALUES ($1, $2, $3)`;
-        const data = [
+        const insertQuery = `INSERT INTO "Bakerij"."default_orders_has_products" (default_orders_id, products_id, amount) VALUES ($1, $2, $3)`,
+         data = [
             [1, 1, 10],
             [1, 2, 15],
             [2, 3, 8],
@@ -149,8 +149,8 @@ async function seedDefaultOrdersHasProducts() {
 
 async function seedOrderHasProducts() {
     try {
-        const insertQuery = `INSERT INTO "Bakerij"."orders_has_products" (orders_id, products_id, amount) VALUES ($1, $2, $3)`;
-        const data = [
+        const insertQuery = `INSERT INTO "Bakerij"."orders_has_products" (orders_id, products_id, amount) VALUES ($1, $2, $3)`,
+         data = [
             [1, 1, 3],
             [1, 2, 2],
             [2, 3, 5],

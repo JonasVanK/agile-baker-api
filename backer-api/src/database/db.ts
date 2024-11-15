@@ -4,7 +4,7 @@ const pool = new Pool({
   user: 'postgres', //Zet hier jouw user
   password: 'admin',//Zet hier jouw wachtwoord
   host: 'localhost',
-  port: 5432, // default Postgres port
+  port: 5432, // Default Postgres port
   database: 'Bakerij'
 });
 
