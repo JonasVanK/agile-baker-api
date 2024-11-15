@@ -1,5 +1,8 @@
 import app from "./app"
-
+import AppDataSource from "./ormconfig"
+import dotenv from "dotenv";
 const port = process.env.PORT || 3000;
-
-app.listen(port,() => console.log("Running a GraphQL API server at http://localhost:"+port+"/graphql"));
+dotenv.config()
+AppDataSource.initialize().then(async () => {
+    app.listen(port,() => console.log("Running a GraphQL API server at http://localhost:"+port+"/graphql"));
+})
