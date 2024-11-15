@@ -1,10 +1,12 @@
 import express from "express";
-import { graphqlHTTP } from "express-graphql";
 import { schema } from './graphql';
+import 'reflect-metadata';
+import { graphqlHTTP } from "express-graphql";
 
   const app = express();
   app.use(
-    '/graphql',
+    
+    '/graphql', 
     graphqlHTTP({
       schema,
       graphiql: true,
