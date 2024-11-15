@@ -6,8 +6,8 @@ variables:
   EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
 
 stages:
-  - test
   - lint
+  - test
   - build
   - push-to-gcp
   - deploy-to-gcp
