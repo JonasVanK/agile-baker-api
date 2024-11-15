@@ -8,7 +8,6 @@ variables:
 stages:
   - test
   - build
-  - merge-request
   - push-to-gcp
   - deploy-to-gcp
 
@@ -39,7 +38,7 @@ linter:
   script:
     - exit 0
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_COMMIT_BRANCH ~= /\d+.*/
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_COMMIT_BRANCH ~= /[0-9]+.*/
 
 
 build_image:
@@ -59,10 +58,8 @@ build_image:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH --build-arg BRANCH=$CI_COMMIT_BRANCH .
     - docker push registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
-  only:
-    - dev
-    - staging
-    - production
+  rules:
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
 
 build_db_image:
   stage: build
@@ -101,10 +98,5 @@ code_tests:
     reports:
       junit:
         - backer-api/junit.xml
-
-merge_request:
-  stage: merge-request
-  script:
-    - exit 0
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_COMMIT_BRANCH ~= /[0-9]+.*/
