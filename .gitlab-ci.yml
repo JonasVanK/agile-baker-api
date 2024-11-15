@@ -9,8 +9,14 @@ linter:
   image: ubuntu
   tags:
     - "bakkerijRunner"
+  before_script:
+    - cd backer-api
   script:
-    - exit 0
+    - npm ci
+    - npm run lint
+  artifacts:
+    reports:
+      codequality: gl-codequality.json
 
 
 build_image:
