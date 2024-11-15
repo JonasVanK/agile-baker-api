@@ -38,7 +38,7 @@ linter:
   script:
     - exit 0
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_COMMIT_BRANCH ~= /[0-9]+.*/
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
 
 
 build_image:
@@ -99,4 +99,4 @@ code_tests:
       junit:
         - backer-api/junit.xml
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_COMMIT_BRANCH ~= /[0-9]+.*/
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_COMMIT_BRANCH =~ /[0-9]+.*/
