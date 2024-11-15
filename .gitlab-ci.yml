@@ -6,13 +6,13 @@ stages:
 
 linter:
   stage: lint
-  image: ubuntu
+  image: node:23
   tags:
     - "bakkerijRunner"
   before_script:
     - cd backer-api
   script:
-    - npm ci
+    - npm install
     - npm run lint
   artifacts:
     reports:
