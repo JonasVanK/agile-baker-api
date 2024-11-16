@@ -11,6 +11,53 @@ To run the seeder, use the command:
   npm run seed
  ```
 This command will execute the seeder script seed.ts and run all the seeder functions that insert the data.
+# Authentication and authorization
+
+## Authentication
+
+For authentication JWT is being used.
+
+### what is JWT
+
+JWT (JSON Web Token) is a compact, URL-safe token format used for authentication and authorization in web applications.
+
+### JWT structure
+
+A JWT consists of three parts:
+
+  - Header: Type (JWT) and signing algorithm.
+  - Payload: Claims, in this case the user data .
+  - Signature: Verifies token integrity.
+
+### Example usage
+
+Generate a Token
+```js
+function generateAccessToken(user: User, isRefresh: boolean) {
+    if (isRefresh) {
+        return jwt.sign(user, process.env.REFRESH_TOKEN_SECRET as string, { expiresIn: '7d'})
+    }
+    return jwt.sign(user, process.env.TOKEN_SECRET as string, { expiresIn: '900s'})
+}
+```
+Verifying a Token (Middelware)
+```js
+function authenticateToken(req: Request, res: Response, next: NextFunction): void {
+    const authHeader = req.headers['authorization']
+    const token = authHeader && authHeader.split(' ')[1]
+    
+    if (token == null || token.length === 0) {
+        res.sendStatus(401)
+        return
+    }
+    jwt.verify(token, process.env.TOKEN_SECRET as string, (err: VerifyErrors | null, user: JwtPayload | string | undefined) => {
+        if (err) return res.sendStatus(403)
+        req.body = user
+        next()
+    })
+}
+```
+
 # Documentation of the GraphQL endpoints
 
 ## What is GraphQL?

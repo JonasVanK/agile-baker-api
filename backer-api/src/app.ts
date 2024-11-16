@@ -7,6 +7,6 @@ import { createHandler } from "graphql-http/lib/use/express";
   const app = express();
   app.use(coockieParser())
   app.use('/', authRoute)
-  app.use('/graph2', createHandler({schema}))
+  app.use('/graphql', createHandler({schema}))
 
 export default app;
