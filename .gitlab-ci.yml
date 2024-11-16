@@ -10,8 +10,8 @@ variables:
 stages:
   - lint
   - code-test
-  - test
   - build
+  - test
   - push-to-gcp
   - deploy-to-gcp
 
