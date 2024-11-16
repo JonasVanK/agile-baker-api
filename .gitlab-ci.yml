@@ -9,9 +9,8 @@ variables:
 
 stages:
   - lint
-  - code-test
-  - test
   - build
+  - test
   - push-to-gcp
   - deploy-to-gcp
 
@@ -37,6 +36,8 @@ include:
   - template: Jobs/SAST.latest.gitlab-ci.yml
     rules:
       - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
+  
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
 
 linter:
   stage: lint
@@ -75,6 +76,12 @@ build_image:
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
 
+container_scanning:
+  variables:
+    CS_IMAGE: $IMAGE_NAME
+  rules:
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
+
 build_db_image:
   stage: build
   image: $DOCKER_IMAGE
@@ -95,7 +102,7 @@ build_db_image:
 
 
 code_tests:
-  stage: code-test
+  stage: test
   image: $NODE_IMAGE
   tags:
     - "bakkerijRunner"
