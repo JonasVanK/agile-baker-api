@@ -76,13 +76,14 @@ build_image:
     - docker push $IMAGE_NAME
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
-    - if: 1 == 1
+    - if: $CI_COMMIT_BRANCH == '108-add-container-scanning-to-the-pipeline'
 
 container_scanning:
   variables:
     CS_IMAGE: $IMAGE_NAME
   rules:
-    - !reference [build_image, rules]
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
+    - if: $CI_COMMIT_BRANCH == '108-add-container-scanning-to-the-pipeline'
 
 build_db_image:
   stage: build
