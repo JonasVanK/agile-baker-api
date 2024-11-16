@@ -71,7 +71,7 @@ describe('authenticateToken middleware', () => {
 
     authenticateToken(req, res, next);
 
-    expect(req.body).toEqual(mockUser);
+    expect(req.user).toEqual(mockUser);
   });
   it('should generate a refresh token with 7d expiration', () => {
     jwt.sign.mockReturnValue('mockedRefreshToken');

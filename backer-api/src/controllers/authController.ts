@@ -18,8 +18,8 @@ export function GetRefreshToken(req: Request, res: Response): void {
     const refreshtoken = req.cookies?.refreshToken;
     
     if (!refreshtoken) { 
-        res.sendStatus(401)
-        return
+      res.status(401).json({ error: 'Invalid refresh token' })
+      return
     }
     jwt.verify(refreshtoken, process.env.REFRESH_TOKEN_SECRET as string, verifyOptions, (err: VerifyErrors | null, user: JwtPayload | string | undefined ) => {
         if (err) {

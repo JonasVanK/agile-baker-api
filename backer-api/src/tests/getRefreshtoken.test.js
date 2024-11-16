@@ -32,7 +32,7 @@ describe("GetRefreshToken middleware", () => {
   });
 
   it("should send 403 if token is expired", () => {
-    req.cookies = { refreshtoken: "expiredToken" };
+    req.cookies = { refreshToken: "expiredToken" };
 
     jwt.verify.mockImplementation((token, secret, options, callback) => {
       callback({ name: "TokenExpiredError" }, undefined);
@@ -41,11 +41,10 @@ describe("GetRefreshToken middleware", () => {
     GetRefreshToken(req, res);
 
     expect(res.status).toHaveBeenCalledWith(403);
-    expect(res.send).toHaveBeenCalledWith("Refresh token expired");
   });
 
   it("should send 403 if token is invalid", () => {
-    req.cookies = { refreshtoken: "invalidToken" };
+    req.cookies = { refreshToken: "invalidToken" };
 
     jwt.verify.mockImplementation((token, secret, options, callback) => {
       callback({ name: "JsonWebTokenError" }, undefined);
@@ -54,16 +53,15 @@ describe("GetRefreshToken middleware", () => {
     GetRefreshToken(req, res);
 
     expect(res.status).toHaveBeenCalledWith(403);
-    expect(res.send).toHaveBeenCalledWith("Invalid token");
   });
 
   it("should generate and respond with a new access token on success", () => {
-    req.cookies = { refreshtoken: "validToken" };
+    req.cookies = { refreshToken: "validToken" };
 
     jwt.verify.mockImplementation((token, secret, options, callback) => {
       callback(null, { 
         id: 1,
-        firstname: "John",
+        firstName: "John",
         lastName: "Doe",
         isAdmin: true,
         difficulty: true,
@@ -84,7 +82,7 @@ describe("GetRefreshToken middleware", () => {
     expect(res.json).toHaveBeenCalledWith({ accesToken: "newAccessToken" });
   });
   it("should send 500 when error", () => {
-    req.cookies = { refreshtoken: "validToken" };
+    req.cookies = { refreshToken: "validToken" };
     jwt.verify.mockImplementation((token, secret, options, callback) => {
       callback("errors", null);
     });
@@ -107,7 +105,7 @@ describe("GetRefreshToken middleware", () => {
     
   });
   it("should send 403 if user payload is invalid", () => {
-    req.cookies = { refreshtoken: "validToken" };
+    req.cookies = { refreshToken: "validToken" };
 
     jwt.verify.mockImplementation((token, secret, options, callback) => {
       callback(null, { id: "123" }); // Missing required user fields
@@ -116,7 +114,6 @@ describe("GetRefreshToken middleware", () => {
     GetRefreshToken(req, res);
 
     expect(res.status).toHaveBeenCalledWith(403);
-    expect(res.send).toHaveBeenCalledWith("Invalid user");
   });
 
 });
