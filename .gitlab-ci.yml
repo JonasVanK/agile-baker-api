@@ -9,7 +9,6 @@ variables:
 
 stages:
   - lint
-  - code-test
   - build
   - test
   - push-to-gcp
@@ -105,7 +104,7 @@ build_db_image:
 
 
 code_tests:
-  stage: code-test
+  stage: test
   image: $NODE_IMAGE
   tags:
     - "bakkerijRunner"
