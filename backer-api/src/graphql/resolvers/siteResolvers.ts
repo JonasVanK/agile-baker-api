@@ -16,13 +16,13 @@ export const siteResolvers = {
         throw new Error('Failed to fetch sites');
       }
     },
-    getSite: async (_parent: any, args: { id: number; }) => {
+    getSite: async (_parent: unknown, args: { id: number; }) => {
       const {id} = args
       try {
         if (id<1) {
           throw new Error('INVALID_ID');
         }
-        const result = await query('SELECT * FROM "Bakerij"."sites" WHERE id = $1', [id]);
+        const result = await query('SELECT * FROM "Bakerij"."sites" WHERE id = $1', [id.toString()]);
         if (result.rows.length === 0) {
           throw new Error('NO_SITES');
         }

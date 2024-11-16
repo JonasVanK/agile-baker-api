@@ -16,13 +16,13 @@ export const employeeResolvers = {
         throw new Error('Failed to fetch employees');
       }
     },
-    getEmployee: async (_parent: any, args: { id: number; }) => {
+    getEmployee: async (_parent: unknown, args: { id: number; }) => {
       const { id } = args
       try {
         if (id<1) {
           throw new Error('INVALID_ID');
         }
-        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Bakerij"."employees" e JOIN "Bakerij"."people" p ON e.people_id = p.id WHERE id = $1', [id]);
+        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Bakerij"."employees" e JOIN "Bakerij"."people" p ON e.people_id = p.id WHERE id = $1', [id.toString()]);
         if (result.rows.length === 0) {
           throw new Error('NO_EMPLOYEES');
         }
