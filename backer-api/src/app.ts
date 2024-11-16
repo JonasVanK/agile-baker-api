@@ -1,16 +1,12 @@
-import express from "express";
+import express, { RequestHandler } from "express";
 import { schema } from './graphql';
-import 'reflect-metadata';
-import { graphqlHTTP } from "express-graphql";
+import authRoute from './router/authRouter'
+import coockieParser from 'cookie-parser'
+import { createHandler } from "graphql-http/lib/use/express";
 
   const app = express();
-  app.use(
-    
-    '/graphql', 
-    graphqlHTTP({
-      schema,
-      graphiql: true,
-    })
-  );
+  app.use(coockieParser())
+  app.use('/', authRoute)
+  app.use('/graph2', createHandler({schema}))
 
 export default app;
