@@ -7,11 +7,11 @@ import { People } from "./peopleEntity";
 export class Employee {
     @Field(() => Int)
     @PrimaryColumn()
-    peopleId: number;
+    people_id: number;
 
     @Field()
     @Column()
-    isAdmin: boolean;
+    is_admin: boolean;
 
     @Field()
     @Column()

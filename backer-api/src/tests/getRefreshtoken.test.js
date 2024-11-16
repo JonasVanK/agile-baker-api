@@ -10,7 +10,6 @@ jest.mock("../services/JwtHandler");
 describe("GetRefreshToken middleware", () => {
   let req
   let res
-  let next
 
   beforeEach(() => {
     req = {
@@ -24,15 +23,12 @@ describe("GetRefreshToken middleware", () => {
       sendStatus: jest.fn(),
       cookie: jest.fn()
     };
-
-    next = jest.fn();
   });
 
   it("should send 401 if no refreshtoken is provided", () => {
-    GetRefreshToken(req, res, next);
+    GetRefreshToken(req, res);
 
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(next).not.toHaveBeenCalled();
   });
 
   it("should send 403 if token is expired", () => {
@@ -42,11 +38,10 @@ describe("GetRefreshToken middleware", () => {
       callback({ name: "TokenExpiredError" }, undefined);
     });
 
-    GetRefreshToken(req, res, next);
+    GetRefreshToken(req, res);
 
     expect(res.status).toHaveBeenCalledWith(403);
     expect(res.send).toHaveBeenCalledWith("Refresh token expired");
-    expect(next).not.toHaveBeenCalled();
   });
 
   it("should send 403 if token is invalid", () => {
@@ -56,11 +51,10 @@ describe("GetRefreshToken middleware", () => {
       callback({ name: "JsonWebTokenError" }, undefined);
     });
 
-    GetRefreshToken(req, res, next);
+    GetRefreshToken(req, res);
 
     expect(res.status).toHaveBeenCalledWith(403);
     expect(res.send).toHaveBeenCalledWith("Invalid token");
-    expect(next).not.toHaveBeenCalled();
   });
 
   it("should generate and respond with a new access token on success", () => {
@@ -81,14 +75,13 @@ describe("GetRefreshToken middleware", () => {
       .mockReturnValueOnce("newAccessToken")
       .mockReturnValueOnce("newRefreshToken")
 
-    GetRefreshToken(req, res, next);
+    GetRefreshToken(req, res);
 
     expect(res.cookie).toHaveBeenCalledWith("refreshToken", "newRefreshToken", {
       httpOnly: true,
       secure: true
     });
     expect(res.json).toHaveBeenCalledWith({ accesToken: "newAccessToken" });
-    expect(next).toHaveBeenCalled();
   });
   it("should send 500 when error", () => {
     req.cookies = { refreshtoken: "validToken" };
@@ -98,21 +91,19 @@ describe("GetRefreshToken middleware", () => {
 
     generateAccessToken.mockReturnValueOnce("newAccessToken");
 
-    GetRefreshToken(req, res, next);
+    GetRefreshToken(req, res);
     expect(res.status).toHaveBeenCalledWith(500);
     
   });
   it("should send 401 if cookies are undefined or no refreshtoken is provided", () => {
     req.cookies = undefined
-    GetRefreshToken(req, res, next);
+    GetRefreshToken(req, res);
     expect(res.status).toHaveBeenCalledWith(401);
     expect(res.send).not.toHaveBeenCalled();
-    expect(next).not.toHaveBeenCalled();
     req.cookies = {}
-    GetRefreshToken(req, res, next);
+    GetRefreshToken(req, res);
     expect(res.status).toHaveBeenCalledWith(401);
     expect(res.send).not.toHaveBeenCalled();
-    expect(next).not.toHaveBeenCalled();
     
   });
   it("should send 403 if user payload is invalid", () => {
@@ -122,11 +113,10 @@ describe("GetRefreshToken middleware", () => {
       callback(null, { id: "123" }); // Missing required user fields
     });
 
-    GetRefreshToken(req, res, next);
+    GetRefreshToken(req, res);
 
     expect(res.status).toHaveBeenCalledWith(403);
     expect(res.send).toHaveBeenCalledWith("Invalid user");
-    expect(next).not.toHaveBeenCalled();
   });
 
 });

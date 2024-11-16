@@ -1,3 +1,4 @@
+import { Request } from 'express';
 export interface User{
     id: number
     firstName: string
@@ -34,3 +35,6 @@ export interface Row {
     image: string;
     amount: number;
 }
+export interface AuthenticatedRequest extends Request {
+    user?: User; // You can replace `any` with the specific type of your user object
+  }

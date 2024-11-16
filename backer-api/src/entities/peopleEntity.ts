@@ -9,7 +9,7 @@ export class People {
 
     @Field()
     @Column()
-    first_name: string
+    first_name!: string
 
     @Field()
     @Column()
