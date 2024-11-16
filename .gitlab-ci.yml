@@ -5,6 +5,7 @@ variables:
   IMAGE_NAME: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
   DB_IMAGE_NAME: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/postgres
   EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
+  GITLAB_ADVANCED_SAST_ENABLED: 'true'
 
 stages:
   - lint
