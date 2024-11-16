@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import jwt, { JwtPayload, VerifyErrors, VerifyOptions } from "jsonwebtoken"
 import { generateAccessToken } from "../services/JwtHandler"
+import { User } from '../types/index'
 
 interface UserPayload {
     id: string;
@@ -14,7 +15,7 @@ export function GetRefreshToken(req: Request, res: Response, next: NextFunction)
     const refreshtoken = req.cookies?.refreshtoken;
     
     if (!refreshtoken) { 
-        res.sendStatus(401)
+        res.status(401)
         return
     }
     jwt.verify(refreshtoken, process.env.REFRESH_TOKEN_SECRET as string, verifyOptions, (err: VerifyErrors | null, user: JwtPayload | string | undefined ) => {
@@ -26,10 +27,13 @@ export function GetRefreshToken(req: Request, res: Response, next: NextFunction)
             } else {
               return res.status(500).send('Internal Server Error');
             }
-          }
-
-        const accesToken = generateAccessToken("test", false)
-        const resetRefreshtoken = generateAccessToken("user.username", true)
+        }
+        if (!user || typeof user !== 'object' || !('firstname' in user)) {
+          return res.status(403).send('Invalid user');
+        }
+        const userType: User = {id: user.id, firstName: user.firstname, lastName: user.lastName, isAdmin: user.isAdmin, difficulty: user.difficulty, active: user.active, image: user.image} as User
+        const accesToken = generateAccessToken(userType, false)
+        const resetRefreshtoken = generateAccessToken(userType, true)
 
         res.cookie('refreshToken', refreshtoken,{httpOnly: true, secure: true})
 
