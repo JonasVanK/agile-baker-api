@@ -2,12 +2,6 @@ import { NextFunction, Request, Response } from "express";
 import jwt, { JwtPayload, VerifyErrors, VerifyOptions } from "jsonwebtoken"
 import { generateAccessToken } from "../services/JwtHandler"
 import { User } from '../types/index'
-
-interface UserPayload {
-    id: string;
-    username: string;
-    email: string;
-  }
   const verifyOptions: VerifyOptions = {
     algorithms: ['HS256']
   };
@@ -35,7 +29,7 @@ export function GetRefreshToken(req: Request, res: Response, next: NextFunction)
         const accesToken = generateAccessToken(userType, false)
         const resetRefreshtoken = generateAccessToken(userType, true)
 
-        res.cookie('refreshToken', refreshtoken,{httpOnly: true, secure: true})
+        res.cookie('refreshToken', resetRefreshtoken,{httpOnly: true, secure: true})
 
         
         res.json({ accesToken })

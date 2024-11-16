@@ -1,7 +1,6 @@
 import { GetRefreshToken } from "../controllers/authController";
-import { Request, Response, NextFunction } from "express";
 import { generateAccessToken } from "../services/JwtHandler";
-import jwt, { verify } from "jsonwebtoken"
+import jwt from "jsonwebtoken"
 
 jest.mock("jsonwebtoken", () => ({
   verify: jest.fn()
@@ -78,11 +77,13 @@ describe("GetRefreshToken middleware", () => {
         image: "profile.jpg" });
     });
 
-    generateAccessToken.mockReturnValueOnce("newAccessToken");
+    generateAccessToken
+      .mockReturnValueOnce("newAccessToken")
+      .mockReturnValueOnce("newRefreshToken")
 
     GetRefreshToken(req, res, next);
 
-    expect(res.cookie).toHaveBeenCalledWith("refreshToken", "validToken", {
+    expect(res.cookie).toHaveBeenCalledWith("refreshToken", "newRefreshToken", {
       httpOnly: true,
       secure: true
     });

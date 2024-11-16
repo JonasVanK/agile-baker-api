@@ -8,4 +8,4 @@ const pool = new Pool({
   database: 'Bakerij'
 });
 
-export const query = (text: string, params?: String[]) => pool.query(text, params);
+export const query = (text: string, params?: string[]) => pool.query(text, params);

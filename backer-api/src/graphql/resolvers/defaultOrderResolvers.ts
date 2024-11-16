@@ -1,4 +1,5 @@
 import { query } from '../../database/db';
+import { Order } from '../../types';
 
 export const defaultOrderResolvers = {
   Query:{
@@ -174,7 +175,7 @@ export const defaultOrderResolvers = {
         if (result.rows.length === 0) {
           throw new Error('NO_DEFAULT_ORDER');
         }
-        const ordersMap = new Map<number, any>();
+        const ordersMap = new Map<number, Order>();
         result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
             const {
                 default_order_id, 
@@ -195,8 +196,9 @@ export const defaultOrderResolvers = {
                 products: []
               });
             }
-        
-            ordersMap.get(default_order_id).products.push({
+            const order = ordersMap.get(default_order_id);
+            if (order) {
+              order.products.push({
               id: product_id,
               product_name,
               price,
@@ -204,6 +206,8 @@ export const defaultOrderResolvers = {
               day_of_week,
               amount
             });
+            }
+            
         });
         return Array.from(ordersMap.values()).at(0)
       } catch (err) {

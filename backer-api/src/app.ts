@@ -1,4 +1,4 @@
-import express, { RequestHandler } from "express";
+import express from "express";
 import { schema } from './graphql';
 import authRoute from './router/authRouter'
 import coockieParser from 'cookie-parser'
