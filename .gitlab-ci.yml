@@ -8,6 +8,7 @@ variables:
 
 stages:
   - lint
+  - code-test
   - test
   - build
   - push-to-gcp
@@ -31,6 +32,10 @@ include:
       service: api-bakkerij2
     rules:
       - if: $CI_COMMIT_BRANCH == 'dev'
+
+  - template: Jobs/SAST.latest.gitlab-ci.yml
+    rules:
+      - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
 
 linter:
   stage: lint
@@ -89,7 +94,7 @@ build_db_image:
 
 
 code_tests:
-  stage: test
+  stage: code-test
   image: $NODE_IMAGE
   tags:
     - "bakkerijRunner"
