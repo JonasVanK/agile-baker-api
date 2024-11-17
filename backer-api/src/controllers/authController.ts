@@ -48,19 +48,20 @@ export function GetRefreshToken(req: Request, res: Response): void {
     })
 }
 export async function Login(req: Request, res: Response): Promise<void> {
-  
   try {
-    console.log(req.body)
     const { username, password } = req.body;
     const usernamePattern = /^[a-zA-Z]+(?:\.[a-zA-Z]+)+$/;
     if (!username || !usernamePattern.test(username)) {
       res.status(400).json({ message: 'Invalid username format. Use firstname.lastname.' });
       return
     }
+    
     if (!password) {
       res.status(400).json({ message: 'No password given.' });
       return
     }
+
+    console.log("laaste test")
     const [firstName, lastName] = username.split('.');
     const userRepo = AppDataSource.getRepository(Employee)
     const user = await userRepo.findOne({where: {person: {first_name:firstName, last_name:lastName}}, relations: ['person']})
@@ -68,11 +69,9 @@ export async function Login(req: Request, res: Response): Promise<void> {
       res.status(404).json({ message: 'User not found' });
       return
     }
-    
+    console.log("shit")
     const hashedPassword = hashPassword(password, user.people_id + "_" + user.person.first_name);
-
     if (hashedPassword !== user.password) {
-      console.log(user.password)
       res.status(401).json({ message: 'Invalid credentials' });
       return
     }
@@ -93,10 +92,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
   } catch(err) {
     if (err instanceof Error) {
       res.status(500).json({ message: err.message });
-    }
-    
+    }    
     return
-  }
-  
- 
+  } 
 }
