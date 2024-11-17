@@ -75,7 +75,6 @@ export async function Login(req: Request, res: Response): Promise<void> {
       active: user.active,
       image: user.image
     } as User
-    console.log("test")
     const accesToken = generateAccessToken(userType, false)
     const resetRefreshtoken = generateAccessToken(userType, true)
     res.cookie('refreshToken', resetRefreshtoken,{httpOnly: true, secure: true})

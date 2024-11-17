@@ -22,7 +22,6 @@ describe('Login Controller', () => {
   let res;
 
 beforeEach(() => {
-    // Mock request en response objecten
     req = {
       body: {
         username: 'john.doe',
@@ -53,7 +52,6 @@ beforeEach(() => {
   });
 
   it('Should return 404 if user is not found', async () => {
-    // Mock de getRepository en findOne methoden
     const mockFindOne = jest.fn().mockResolvedValue(null);
     AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
 
@@ -68,7 +66,6 @@ beforeEach(() => {
   });
 
   it('Should find user and continue if user exists', async () => {
-    // Mock user object
     const mockUser = {
       people_id: 1,
       person: { first_name: 'john', last_name: 'doe' },
@@ -103,7 +100,6 @@ beforeEach(() => {
     expect(res.status).toHaveBeenCalledWith(401);
     expect(res.json).toHaveBeenCalledWith({ message: 'Invalid credentials' });
   });
-  
   
   it('Should generate access and refresh tokens, set refresh token cookie and respond with access token', async () => {
     const mockUser = {
