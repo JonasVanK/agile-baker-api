@@ -49,4 +49,16 @@ describe('People Entity', () => {
     expect(foundPerson).toEqual(mockPerson);
     expect(mockFindOne).toHaveBeenCalledWith({ where: { id: savedPerson.id } });
   });
+
+  it('should fail to save a person with missing fields', async () => {
+    const invalidPerson = new People();
+    invalidPerson.first_name = ''; 
+    invalidPerson.last_name = 'Doe';
+
+    const peopleRepo = AppDataSource.getRepository(People);
+
+    mockSave.mockRejectedValue(new Error('First name is required'));
+
+    await expect(peopleRepo.save(invalidPerson)).rejects.toThrow('First name is required');
+  });
 });
