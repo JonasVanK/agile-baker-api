@@ -60,8 +60,6 @@ export async function Login(req: Request, res: Response): Promise<void> {
       res.status(400).json({ message: 'No password given.' });
       return
     }
-
-    console.log("laaste test")
     const [firstName, lastName] = username.split('.');
     const userRepo = AppDataSource.getRepository(Employee)
     const user = await userRepo.findOne({where: {person: {first_name:firstName, last_name:lastName}}, relations: ['person']})
@@ -69,13 +67,11 @@ export async function Login(req: Request, res: Response): Promise<void> {
       res.status(404).json({ message: 'User not found' });
       return
     }
-    console.log("shit")
     const hashedPassword = hashPassword(password, user.people_id + "_" + user.person.first_name);
     if (hashedPassword !== user.password) {
       res.status(401).json({ message: 'Invalid credentials' });
       return
     }
-
     const userType: User = {
       id: user.people_id,
       firstName: user.person.first_name,
