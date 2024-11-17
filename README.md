@@ -106,6 +106,7 @@ fetch("/graphql", {
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
+    Authorization: "Bearer hier_dan_jouw_token"
   },
   body: JSON.stringify({ query: "{ getPeople { id first_name last_name } }" }),
 })

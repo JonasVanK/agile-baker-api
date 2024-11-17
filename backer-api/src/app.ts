@@ -3,12 +3,12 @@ import { schema } from './graphql';
 import authRoute from './router/authRouter'
 import coockieParser from 'cookie-parser'
 import { createHandler } from "graphql-http/lib/use/express";
-//import { authenticateToken } from "./services/JwtHandler";
+import { authenticateToken } from "./services/JwtHandler";
 
   const app = express();
   app.use(coockieParser())
   app.use(express.json())
   app.use('/', authRoute)
-  app.use('/graphql', createHandler({schema}))
+  app.use('/graphql', authenticateToken, createHandler({schema}))
 
 export default app;
