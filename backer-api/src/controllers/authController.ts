@@ -1,5 +1,6 @@
 import {  Request, Response } from "express";
 import jwt, { JwtPayload, VerifyErrors, VerifyOptions } from "jsonwebtoken"
+import crypto from 'crypto'
 import { generateAccessToken } from "../services/JwtHandler"
 import { User } from '../types/index'
 import { Employee } from "../entities/employeeEntity";
@@ -45,28 +46,42 @@ export function GetRefreshToken(req: Request, res: Response): void {
 export async function Login(req: Request, res: Response): Promise<void> {
   try {
     const { username, password } = req.body;
-    const usernamePattern = /^[a-zA-Z]+(?:\.[a-zA-Z]+)+$/;
+    if (!username || typeof username !== 'string' || username.length > 100) {
+      res.status(400).json({ message: 'Invalid username format. Username cannot exceed 100 characters.' });
+      return;
+    }
+    const usernamePattern = /^[a-zA-Z\s-]+\.[a-zA-Z\s-]+$/;
     if (!username || !usernamePattern.test(username)) {
       res.status(400).json({ message: 'Invalid username format. Use firstname.lastname.' });
       return
     }
     
-    if (!password) {
+    if (!password || typeof password !== 'string') {
       res.status(400).json({ message: 'No password given.' });
       return
     }
-    const [firstName, lastName] = username.split('.',2);
+    const [firstName, lastName] = username.split('.',2).map((name) => name.trim());
+    if (!firstName || !lastName) {
+      res.status(400).json({ message: 'Invalid username format. First and last name are required.' });
+      return;
+    }
     const userRepo = AppDataSource.getRepository(Employee)
     const user = await userRepo.findOne({where: {person: {first_name:firstName, last_name:lastName}}, relations: ['person']})
+    
     if (!user) {
       res.status(404).json({ message: 'User not found' });
       return
     }
+    
     const hashedPassword = hashPassword(password, user.people_id + "_" + user.person.first_name);
-    if (hashedPassword !== user.password) {
+    const hashPasswordBuffer = Buffer.from(hashedPassword, 'utf8');
+    const storedPasswordHashBuffer = Buffer.from(user.password, 'utf8'); 
+    if (hashPasswordBuffer.length !== storedPasswordHashBuffer.length || !crypto.timingSafeEqual(hashPasswordBuffer, storedPasswordHashBuffer)) {
+      
       res.status(401).json({ message: 'Invalid credentials' });
       return
     }
+    
     const userType: User = {
       id: user.people_id,
       firstName: user.person.first_name,
@@ -82,7 +97,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
   } catch(err) {
     if (err instanceof Error) {
       res.status(500).json({ message: err.message });
-    }    
+    }  
     return
   } 
 }

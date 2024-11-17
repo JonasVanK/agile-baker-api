@@ -34,13 +34,39 @@ beforeEach(() => {
       cookie: jest.fn()
     };
   });
-
+afterEach(() => {
+  jest.clearAllMocks();
+})
   it('Should return 400 if invalid username format', async () => {
     req.body.username = "";
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid username format. Username cannot exceed 100 characters.' });
+  });
+
+  it('Should return 400 if username to long', async () => {
+    req.body.username = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    await Login(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid username format. Username cannot exceed 100 characters.' });
+  });
+
+  it('Should return 400 if username has special signs', async () => {
+    req.body.username = "papa.fr+et";
+    await Login(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ message: 'Invalid username format. Use firstname.lastname.' });
+  });
+
+  it('Should return 400 if username has no last name', async () => {
+    req.body.username = "papa. ";
+    await Login(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid username format. First and last name are required.' });
   });
 
   it('Should return 400 if password not given', async () => {
@@ -92,7 +118,23 @@ beforeEach(() => {
         person: { first_name: 'john', last_name: 'doe' },
         password: 'hashedPassword'
       };
-  
+      hashPassword.mockReturnValue("fuuuuck")
+      const mockFindOne = jest.fn().mockResolvedValue(mockUser);
+      AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+    await Login(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid credentials' });
+  });
+
+  it('Should return 401 if invalid credentials with the same length', async () => {
+    req.body.password = "hashedPasswor2";
+    const mockUser = {
+        people_id: 1,
+        person: { first_name: 'john', last_name: 'doe' },
+        password: 'hashedPassword'
+      };
+      hashPassword.mockReturnValue("hashedPasswor2")
       const mockFindOne = jest.fn().mockResolvedValue(mockUser);
       AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
     await Login(req, res);

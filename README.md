@@ -57,7 +57,6 @@ function authenticateToken(req: Request, res: Response, next: NextFunction): voi
     })
 }
 ```
-# Documentation of the Login endpoint
 ## Body Content for `/login` Request
 ### Required fields
 - username
