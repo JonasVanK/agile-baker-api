@@ -57,7 +57,28 @@ function authenticateToken(req: Request, res: Response, next: NextFunction): voi
     })
 }
 ```
+# Documentation of the Login endpoint
+## Body Content for `/login` Request
+### Required fields
+- username
+- password
 
+**username** is the first_name + . + last_name
+
+### Example Body
+
+```json
+{
+    "username": "Jane.Van Steenberge",
+    "password": "Azerty123"
+}
+```
+### Response
+```json
+{
+    "accesToken": "HierDanEenAccesToken"
+}
+```
 # Documentation of the GraphQL endpoints
 
 ## What is GraphQL?
