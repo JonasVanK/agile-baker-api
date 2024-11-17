@@ -1,8 +1,9 @@
 import { query } from '../../database/db';
+import { Order } from '../../types';
 
 export const defaultOrderResolvers = {
   Query:{
-    getDefaultOrdersBySite: async (_parent: any, args: { id: number; }) => {
+    getDefaultOrdersBySite: async (_parent: unknown, args: { id: number; }) => {
       const { id } = args
       try {
         if (!id) {
@@ -25,8 +26,8 @@ export const defaultOrderResolvers = {
           LEFT JOIN "Bakerij"."default_orders_has_products" p ON e.id = p.default_orders_id 
           LEFT JOIN "Bakerij"."products" q ON p.products_id = q.id
           WHERE e.sites_id = $1`,
-        [id]),
-         ordersMap = new Map();
+        [id.toString()]);
+        const ordersMap = new Map();
         result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
             const {
                 default_order_id, 
@@ -74,7 +75,7 @@ export const defaultOrderResolvers = {
         throw new Error('Failed to fetch default orders');
       }
     },
-    getDefaultOrdersByDayOfWeek: async (_parent: any, args: { day_of_week: string; }) => {
+    getDefaultOrdersByDayOfWeek: async (_parent: unknown, args: { day_of_week: string; }) => {
       const { day_of_week } = args
       try {
         const dayOfWeeks = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday']
@@ -147,7 +148,7 @@ export const defaultOrderResolvers = {
         throw new Error('Failed to fetch default orders');
       }
     },
-    getDefaultOrder: async (_parent: any, args: { id: number; }) => {
+    getDefaultOrder: async (_parent: unknown, args: { id: number; }) => {
       const { id } = args
       try {
         if (!id) {
@@ -170,11 +171,11 @@ export const defaultOrderResolvers = {
           LEFT JOIN "Bakerij"."default_orders_has_products" p ON e.id = p.default_orders_id 
           LEFT JOIN "Bakerij"."products" q ON p.products_id = q.id
           WHERE e.id = $1`,
-        [id]);
+        [id.toString()]);
         if (result.rows.length === 0) {
           throw new Error('NO_DEFAULT_ORDER');
         }
-        const ordersMap = new Map<number, any>();
+        const ordersMap = new Map<number, Order>();
         result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
             const {
                 default_order_id, 
@@ -195,8 +196,9 @@ export const defaultOrderResolvers = {
                 products: []
               });
             }
-        
-            ordersMap.get(default_order_id).products.push({
+            const order = ordersMap.get(default_order_id);
+            if (order) {
+              order.products.push({
               id: product_id,
               product_name,
               price,
@@ -204,6 +206,8 @@ export const defaultOrderResolvers = {
               day_of_week,
               amount
             });
+            }
+            
         });
         return Array.from(ordersMap.values()).at(0)
       } catch (err) {

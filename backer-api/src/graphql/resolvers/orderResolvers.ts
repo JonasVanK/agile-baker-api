@@ -119,7 +119,7 @@ export const orderResolvers = {
         throw new Error('Failed to fetch orders');
       }
     },
-    getOrdersByDate: async (_parent: any, args: { date: string; }) => {
+    getOrdersByDate: async (_parent: unknown, args: { date: string; }) => {
       const { date } = args;
       try {
         const result = await query(`
@@ -237,7 +237,7 @@ export const orderResolvers = {
         throw new Error('Failed to fetch orders');
       }
     },
-    getOrder: async (_parent: any, args: { id: number; }) => {
+    getOrder: async (_parent: unknown, args: { id: number; }) => {
       const { id } = args;
       try {
         const result = await query(`
@@ -290,7 +290,7 @@ export const orderResolvers = {
     LEFT JOIN "Bakerij"."orders_has_products" ohp ON ohp.orders_id = o.id
     LEFT JOIN "Bakerij"."products" po ON ohp.products_id = po.id
     WHERE o.id = $1
-    `, [id]
+    `, [id.toString()]
   );
         if (result.rows.length === 0) {
           throw new Error('NO_ORDER');
