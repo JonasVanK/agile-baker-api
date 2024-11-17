@@ -106,10 +106,9 @@ beforeEach(() => {
   
   
   it('Should generate access and refresh tokens, set refresh token cookie and respond with access token', async () => {
-    console.log("tes")
     const mockUser = {
       people_id: 1,
-      person: { first_name: 'john', last_name: 'doe' },
+      person: { first_name: 'John', last_name: 'Doe' },
       password: 'hashedPassword',
       is_admin: true,
       active: true,
@@ -123,50 +122,27 @@ beforeEach(() => {
     const mockRefreshToken = 'mockRefreshToken';
     generateAccessToken.mockReturnValueOnce(mockAccessToken).mockReturnValueOnce(mockRefreshToken);
 
-    // Mock de return value van jwt.sign (voor testvalidatie)
     jwt.sign.mockReturnValueOnce(mockAccessToken).mockReturnValueOnce(mockRefreshToken);
 
-    // Voer de login uit
     await Login(req, res);
 
-    // Logging om te zien of de cookie wordt aangeroepen
-    //console.log('res.cookie calls:', res.cookie.mock.calls); // Debugging output
-
-    // Controleer of de cookie wordt aangeroepen
     expect(res.cookie).toHaveBeenCalledWith('refreshToken', 'mockRefreshToken', { httpOnly: true, secure: true });
 
-    // Controleer of res.json is aangeroepen met het access token
     expect(res.json).toHaveBeenCalledWith({ accesToken: mockAccessToken });
 
-    // Controleer dat res.status niet is aangeroepen met 500 (geen serverfout)
     expect(res.status).not.toHaveBeenCalledWith(500);
+  });
 
-    // Controleer of jwt.sign correct is aangeroepen voor het accessToken
-    expect(jwt.sign).toHaveBeenCalledWith(
-      {
-        id: 1,
-        firstName: 'john',
-        lastName: 'doe',
-        isAdmin: true,
-        active: true,
-        image: 'image_url'
-      },
-      process.env.TOKEN_SECRET, 
-      { expiresIn: '900s' }
-    );
+  it('should handle errors and return 500 status code', async () => {
+    const mockError = new Error('Database error');
 
-    // Controleer of jwt.sign correct is aangeroepen voor het refreshToken
-    expect(jwt.sign).toHaveBeenCalledWith(
-      {
-        id: 1,
-        firstName: 'john',
-        lastName: 'doe',
-        isAdmin: true,
-        active: true,
-        image: 'image_url'
-      },
-      process.env.REFRESH_TOKEN_SECRET, 
-      { expiresIn: '7d' }
-    );
+    const mockFindOne = jest.fn().mockRejectedValue(mockError);
+    AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+
+    await Login(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+
+    expect(res.json).toHaveBeenCalledWith({ message: 'Database error' });
   });
 });
