@@ -4,16 +4,11 @@ import { generateAccessToken } from "../services/JwtHandler"
 import { User } from '../types/index'
 import { Employee } from "../entities/employeeEntity";
 import AppDataSource from "../ormconfig";
-import { createHmac } from "node:crypto";
+import { hashPassword } from "../utils/hashPassword"
   const verifyOptions: VerifyOptions = {
     algorithms: ['HS256']
   };
 
-  const hashPassword = (password: string, salt: string) =>{
-    return createHmac('sha256', salt)
-      .update(password)
-      .digest('hex');
-  }
 export function GetRefreshToken(req: Request, res: Response): void {
     const refreshtoken = req.cookies?.refreshToken;
     
@@ -80,7 +75,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
       active: user.active,
       image: user.image
     } as User
-
+    console.log("test")
     const accesToken = generateAccessToken(userType, false)
     const resetRefreshtoken = generateAccessToken(userType, true)
     res.cookie('refreshToken', resetRefreshtoken,{httpOnly: true, secure: true})

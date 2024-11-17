@@ -2,6 +2,7 @@ import { Login } from '../controllers/authController';
 import AppDataSource from '../ormconfig';
 import { generateAccessToken } from '../services/JwtHandler';
 import jwt from 'jsonwebtoken';
+import { hashPassword } from '../utils/hashPassword'
 
 jest.mock('../ormconfig', () => ({
     getRepository: jest.fn(),
@@ -13,6 +14,9 @@ jest.mock('jsonwebtoken', () => ({
     sign: jest.fn(),
     verify: jest.fn(),
   }));
+  jest.mock('../utils/hashPassword', () => ({
+    hashPassword: jest.fn()
+  }))
 describe('Login Controller', () => {
   let req;
   let res;
@@ -102,6 +106,7 @@ beforeEach(() => {
   
   
   it('Should generate access and refresh tokens, set refresh token cookie and respond with access token', async () => {
+    console.log("tes")
     const mockUser = {
       people_id: 1,
       person: { first_name: 'john', last_name: 'doe' },
@@ -110,7 +115,7 @@ beforeEach(() => {
       active: true,
       image: 'image_url'
     };
-
+    hashPassword.mockReturnValue('hashedPassword')
     const mockFindOne = jest.fn().mockResolvedValue(mockUser);
     AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
 
@@ -125,10 +130,10 @@ beforeEach(() => {
     await Login(req, res);
 
     // Logging om te zien of de cookie wordt aangeroepen
-    console.log('res.cookie calls:', res.cookie.mock.calls); // Debugging output
+    //console.log('res.cookie calls:', res.cookie.mock.calls); // Debugging output
 
     // Controleer of de cookie wordt aangeroepen
-    expect(res.cookie).toHaveBeenCalledWith('refreshToken', mockRefreshToken, { httpOnly: true, secure: true });
+    expect(res.cookie).toHaveBeenCalledWith('refreshToken', 'mockRefreshToken', { httpOnly: true, secure: true });
 
     // Controleer of res.json is aangeroepen met het access token
     expect(res.json).toHaveBeenCalledWith({ accesToken: mockAccessToken });
