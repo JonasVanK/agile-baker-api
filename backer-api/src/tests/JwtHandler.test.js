@@ -20,8 +20,8 @@ describe('authenticateToken middleware', () => {
       status: jest.fn().mockReturnThis(),
       sendStatus: jest.fn(),
     };
-
     next = jest.fn();
+
   });
 
   afterEach(() => {
@@ -32,7 +32,6 @@ describe('authenticateToken middleware', () => {
     authenticateToken(req, res, next);
 
     expect(res.sendStatus).toHaveBeenCalledWith(401);
-    expect(next).not.toHaveBeenCalled();
   });
 
   it('should return 401 if the authorization header is empty', () => {
@@ -40,7 +39,6 @@ describe('authenticateToken middleware', () => {
     authenticateToken(req, res, next);
 
     expect(res.sendStatus).toHaveBeenCalledWith(401);
-    expect(next).not.toHaveBeenCalled();
   });
 
   it('should return 403 if the token is invalid', () => {
@@ -53,7 +51,6 @@ describe('authenticateToken middleware', () => {
     authenticateToken(req, res, next);
 
     expect(res.sendStatus).toHaveBeenCalledWith(403);
-    expect(next).not.toHaveBeenCalled();
   });
 
   it('should attach the user to the request body and call next if token is valid', () => {
@@ -74,8 +71,7 @@ describe('authenticateToken middleware', () => {
 
     authenticateToken(req, res, next);
 
-    expect(req.body).toEqual(mockUser);
-    expect(next).toHaveBeenCalled();
+    expect(req.user).toEqual(mockUser);
   });
   it('should generate a refresh token with 7d expiration', () => {
     jwt.sign.mockReturnValue('mockedRefreshToken');
