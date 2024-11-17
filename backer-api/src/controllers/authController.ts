@@ -55,7 +55,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
       res.status(400).json({ message: 'No password given.' });
       return
     }
-    const [firstName, lastName] = username.split('.');
+    const [firstName, lastName] = username.split('.',2);
     const userRepo = AppDataSource.getRepository(Employee)
     const user = await userRepo.findOne({where: {person: {first_name:firstName, last_name:lastName}}, relations: ['person']})
     if (!user) {
