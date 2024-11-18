@@ -31,9 +31,6 @@ include:
       project_id: backend-bakkerij2
       region: europe-west1
       service: api-bakkerij2
-      environment:
-        name: dev
-        url: https://api-bakkerij2-543769217451.europe-west1.run.app
     rules:
       - if: $CI_COMMIT_BRANCH == 'dev'
 
