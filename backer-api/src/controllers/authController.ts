@@ -50,7 +50,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
       res.status(400).json({ message: 'Invalid username format. Username cannot exceed 100 characters.' });
       return;
     }
-    const usernamePattern = /^[a-zA-Z\s-]+\.[a-zA-Z\s-]+$/;
+    const usernamePattern = /^[a-zA-Z\s-]{1,30}\.[a-zA-Z\s-]{1,30}$/;
     if (!username || !usernamePattern.test(username)) {
       res.status(400).json({ message: 'Invalid username format. Use firstname.lastname.' });
       return
@@ -61,7 +61,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
       return
     }
     const [firstName, lastName] = username.split('.',2);
-    if (!firstName || !lastName) {
+    if (!firstName || !lastName || firstName.trim().length === 0 || lastName.trim().length === 0) {
       res.status(400).json({ message: 'Invalid username format. First and last name are required.' });
       return;
     }
