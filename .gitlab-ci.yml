@@ -114,8 +114,8 @@ build_db_image:
 code_tests:
   stage: test
   image: $NODE_IMAGE
-#  tags:
-#   - "bakkerijRunner"
+  tags:
+    - "bakkerijRunner"
   before_script:
     - cd backer-api
     - npm install
