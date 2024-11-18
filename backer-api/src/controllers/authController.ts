@@ -67,7 +67,6 @@ export async function Login(req: Request, res: Response): Promise<void> {
     const userRepo = AppDataSource.getRepository(Employee)
     
     const user = await userRepo.findOne({where: {person: {first_name:firstName, last_name:lastName}}, relations: ['person']})
-    console.log(lastName)
     if (!user) {
       res.status(404).json({ message: 'User not found' });
       return
