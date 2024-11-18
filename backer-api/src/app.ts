@@ -4,11 +4,14 @@ import authRoute from './router/authRouter'
 import coockieParser from 'cookie-parser'
 import { createHandler } from "graphql-http/lib/use/express";
 import { authenticateToken } from "./services/JwtHandler";
+import { corsOptions } from "./corseConfig"
+import cors from "cors"
 
-  const app = express();
-  app.use(coockieParser())
-  app.use(express.json())
-  app.use('/', authRoute)
-  app.use('/graphql', authenticateToken, createHandler({schema}))
+const app = express();
+app.use(cors(corsOptions))
+app.use(coockieParser())
+app.use(express.json())
+app.use('/', authRoute)
+app.use('/graphql', authenticateToken, createHandler({schema}))
 
 export default app;
