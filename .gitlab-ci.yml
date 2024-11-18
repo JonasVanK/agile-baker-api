@@ -31,6 +31,9 @@ include:
       project_id: backend-bakkerij2
       region: europe-west1
       service: api-bakkerij2
+      environment:
+        name: dev
+        url: https://api-bakkerij2-543769217451.europe-west1.run.app
     rules:
       - if: $CI_COMMIT_BRANCH == 'dev'
 
@@ -84,14 +87,12 @@ build_image:
     - docker push $IMAGE_NAME
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
-    - if: $CI_COMMIT_BRANCH == '109-setup-dev-environment-connection-to-db'
 
 container_scanning:
   variables:
     CS_IMAGE: $IMAGE_NAME
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
-    - if: $CI_COMMIT_BRANCH == '109-setup-dev-environment-connection-to-db'
 
 build_db_image:
   stage: build
