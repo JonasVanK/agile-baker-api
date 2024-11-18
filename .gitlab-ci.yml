@@ -7,6 +7,7 @@ variables:
   EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
   GITLAB_ADVANCED_SAST_ENABLED: 'true'
 
+
 stages:
   - lint
   - build
@@ -30,6 +31,9 @@ include:
       project_id: backend-bakkerij2
       region: europe-west1
       service: api-bakkerij2
+      environment:
+        name: dev
+        url: https://api-bakkerij2-543769217451.europe-west1.run.app
     rules:
       - if: $CI_COMMIT_BRANCH == 'dev'
 
@@ -66,10 +70,18 @@ build_image:
   before_script:
     - cd backer-api
   script:
-    - sed -i "s/postgres/$DB_USER/" src/database/db.ts
-    - sed -i "s/admin/$DB_PASS/" src/database/db.ts
-    - sed -i "s/localhost/$DB_HOST_DEV/" src/database/db.ts
-    - sed -i "s/Bakerij/$DB_NAME/" src/database/db.ts
+    - cp .env.example .env
+    - echo $DB_PASS > pass.txt
+    - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
+    - sed -i "/^DB_NAME=/ s/\$/$DB_NAME/" .env
+    - sed -i "/^DB_USER=/ s/\$/$DB_USER/" .env
+    - sed -i "/^DB_PASSWORD=/ s/\$/$DB_PASSWORD/" .env
+    - sed -i "/^DB_HOST=/ s/\$/$DB_HOST_DEV/" .env
+    - sed -i "/^DB_PORT=/ s/\$/$DB_PORT/" .env
+    - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
+    - cat .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
