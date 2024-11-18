@@ -50,8 +50,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
       res.status(400).json({ message: 'Invalid username format. Username cannot exceed 100 characters.' });
       return;
     }
-    const usernamePattern = /^[a-zA-Z\s-]+\.[a-zA-Z\s-]+$/;
-    if (!username || !usernamePattern.test(username)) {
+    if (!username || !username.includes('.') ) {
       res.status(400).json({ message: 'Invalid username format. Use firstname.lastname.' });
       return
     }
@@ -60,14 +59,15 @@ export async function Login(req: Request, res: Response): Promise<void> {
       res.status(400).json({ message: 'No password given.' });
       return
     }
-    const [firstName, lastName] = username.split('.',2).map((name) => name.trim());
-    if (!firstName || !lastName) {
+    const [firstName, lastName] = username.split('.',2);
+    if (!firstName || !lastName || firstName.trim().length === 0 || lastName.trim().length === 0) {
       res.status(400).json({ message: 'Invalid username format. First and last name are required.' });
       return;
     }
     const userRepo = AppDataSource.getRepository(Employee)
-    const user = await userRepo.findOne({where: {person: {first_name:firstName, last_name:lastName}}, relations: ['person']})
     
+    const user = await userRepo.findOne({where: {person: {first_name:firstName, last_name:lastName}}, relations: ['person']})
+    console.log(lastName)
     if (!user) {
       res.status(404).json({ message: 'User not found' });
       return

@@ -53,8 +53,8 @@ afterEach(() => {
     expect(res.json).toHaveBeenCalledWith({ message: 'Invalid username format. Username cannot exceed 100 characters.' });
   });
 
-  it('Should return 400 if username has special signs', async () => {
-    req.body.username = "papa.fr+et";
+  it('Should return 400 if username has no . sign', async () => {
+    req.body.username = "papa";
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
