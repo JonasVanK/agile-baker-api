@@ -71,7 +71,7 @@ build_image:
     - sed -i "/DB_NAME=/ s/\$/ $DB_NAME/" .env
     - sed -i "/DB_USER=/ s/\$/ $DB_USER/" .env
     - sed -i "/DB_PASSWORD=/ s/\$/ $DB_PASSWORD/" .env
-    - sed -i "/DB_HOST=/ s/\$/ $DB_HOST_$CI_COMMIT_BRANCH/" .env
+    - sed -i "/DB_HOST=/ s/\$/ $DB_HOST_DEV/" .env
     - sed -i "/DB_PORT=/ s/\$/ $DB_PORT/" .env
     - sed -i "/TOKEN_SECRET=/ s/\$/ $(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/REFRESH_TOKEN_SECRET=/ s/\$/ $(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
