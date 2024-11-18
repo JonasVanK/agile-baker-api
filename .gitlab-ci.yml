@@ -78,8 +78,7 @@ build_image:
     - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
-    - sed -i "/^ORIGIN=/ s/\$/$FRONTEND_ORIGIN/" .env
-    - cat .env
+    - sed -i "s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|" .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
