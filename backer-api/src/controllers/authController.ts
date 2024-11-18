@@ -60,7 +60,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
       res.status(400).json({ message: 'No password given.' });
       return
     }
-    const [firstName, lastName] = username.split('.',2).map((name) => name.trim());
+    const [firstName, lastName] = username.split('.',2);
     if (!firstName || !lastName) {
       res.status(400).json({ message: 'Invalid username format. First and last name are required.' });
       return;
