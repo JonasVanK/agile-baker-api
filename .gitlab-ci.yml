@@ -79,13 +79,11 @@ build_image:
     - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
     - sed -i "s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|" .env
-    - cat .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
-    - if: $CI_COMMIT_BRANCH == '116-problem-with-sed-command-for-origin-as-it-contains'
 
 container_scanning:
   variables:
