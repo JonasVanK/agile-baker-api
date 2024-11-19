@@ -1,4 +1,4 @@
-import { Field, Int, ObjectType } from "type-graphql";
+import { ObjectType } from "type-graphql";
 import { Entity, PrimaryColumn, Column, OneToOne, JoinColumn } from "typeorm";
 import { people } from "./peopleEntity";
 
