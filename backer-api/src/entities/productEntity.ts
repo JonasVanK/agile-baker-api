@@ -1,4 +1,4 @@
-import { Float, ObjectType } from "type-graphql";
+import { ObjectType } from "type-graphql";
 import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
 
 @ObjectType()
