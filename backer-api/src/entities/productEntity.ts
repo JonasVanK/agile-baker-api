@@ -1,4 +1,4 @@
-import { ObjectType } from "type-graphql";
+import { Float, ObjectType } from "type-graphql";
 import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
 
 @ObjectType()
@@ -13,7 +13,7 @@ export class products {
     product_name: string;
 
     
-    @Column()
+    @Column('float')
     price: number;
 
     

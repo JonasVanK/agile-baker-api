@@ -14,4 +14,16 @@ export const productShema = buildSchema(`
         getProductsByDayOfWeek(day_of_week: String!):[Product!]!
         getProduct(id: ID!): Product!
     }
+        
+    input ProductInput {
+        product_name: String!
+        price: Float!
+        image: String!
+        day_of_week: String!
+    }
+
+    type Mutation {
+        createProduct(product: ProductInput!): Product!
+    }
+}
 `);
