@@ -8,6 +8,7 @@ import { products } from './entities/productEntity';
 import { order_has_product } from './entities/orderHasProductEntity';
 import { default_orders } from './entities/defaultOrderEntity';
 import { default_order_has_product } from './entities/defaultOrderHasProductEntity';
+import {InitialDatabase1732093521830} from './database/migrations/1732093521830-initial_database'
 
 
 dotenv.config();
@@ -22,7 +23,7 @@ const AppDataSource = new DataSource({
   synchronize: false, // Zet dit op true voor dev om automatisch tabellen aan te maken, maar zet het op false in productie
   logging: true,
   entities: [people, employees, sites, orders, products,order_has_product, default_orders, default_order_has_product ],
-  migrations: [__dirname + '/migrations/*.ts']
+  migrations: [ InitialDatabase1732093521830]
 });
 
 export default AppDataSource;
