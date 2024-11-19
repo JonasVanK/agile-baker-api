@@ -36,7 +36,7 @@ export function GetRefreshToken(req: Request, res: Response): void {
         const userType: User = {id: user.id, firstName: user.firstName, lastName: user.lastName, isAdmin: user.isAdmin, difficulty: user.difficulty, active: user.active, image: user.image} as User
         const accessToken = generateAccessToken(userType, false)
         const resetRefreshtoken = generateAccessToken(userType, true)
-        res.cookie('refreshToken', resetRefreshtoken,{httpOnly: true, secure: true})
+        res.cookie('refreshToken', resetRefreshtoken,{httpOnly: true, secure: true, sameSite: "none"})
 
         
         res.json({ accessToken })
