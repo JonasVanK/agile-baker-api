@@ -11,9 +11,9 @@
     "test1": "jest",
     "seed": "ts-node ./src/seeds/seed.ts",
     "typeorm": "typeorm-ts-node-commonjs",
-    "migration:generate": "npm run typeorm migration:generate -d src/database/migrations",
-    "migration:run": "npm run typeorm migration:run",
-    "migration:revert": "npm run typeorm migration:revert",
+    "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/ormconfig.ts",
+    "migration:run": "typeorm-ts-node-commonjs migration:run -d src/ormconfig.ts",
+    "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/ormconfig.ts",
     "lint": "eslint src/**/*.{js,mjs,cjs,ts} --format gitlab"
   },
   "dependencies": {
