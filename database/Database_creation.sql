@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS "Bakerij"."orders" (
   "payed" BOOLEAN NOT NULL DEFAULT FALSE,
   "completed" BOOLEAN NOT NULL,
   "order_placed_date" TIMESTAMP NOT NULL,
+  "order_date" TIMESTAMP NOT NULL,
   "order_handeled_date" TIMESTAMP NULL,
   "payment_type" VARCHAR(10) CHECK ("payment_type" IN ('cash', 'payconic')) NULL,
   "people_id" INT NULL,

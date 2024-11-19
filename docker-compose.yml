@@ -1,0 +1,19 @@
+# Before this docker-compose can be used you need to login.
+# docker login registry.gitlab.com
+version: "3.8"
+
+services:
+  frontend:
+    image: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/frontend/dev
+    ports:
+      - "8080:80"
+  backend:
+    image: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/dev
+    ports:
+      - "3000:3000"
+  postgres:
+    image: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/postgres
+    ports:
+      - "5432:5432"
+
+   

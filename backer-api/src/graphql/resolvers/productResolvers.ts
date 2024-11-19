@@ -18,7 +18,7 @@ export const productResolvers = {
         throw new Error('Failed to fetch products');
       }
     },
-    getProductsByDayOfWeek: async (_parent: any, args: { day_of_week: string; }) => {
+    getProductsByDayOfWeek: async (_parent: unknown, args: { day_of_week: string; }) => {
       const { day_of_week } = args;
       try {
         const dayOfWeeks = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday']
@@ -35,18 +35,18 @@ export const productResolvers = {
           throw new Error('no products to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_DAY') {
-          throw new Error(day_of_week + ' is an invalid day of week');
+          throw new Error(`${day_of_week  } is an invalid day of week`);
         }
         throw new Error('Failed to fetch products');
       }
     },
-    getProduct: async (_parent: any, args: { id: number; }) => {
+    getProduct: async (_parent: unknown, args: { id: number; }) => {
       const {id} = args
       try {
         if (id<1) {
           throw new Error('INVALID_ID');
         }
-        const result = await query('SELECT * FROM "Bakerij"."products" WHERE id = $1', [id]);
+        const result = await query('SELECT * FROM "Bakerij"."products" WHERE id = $1', [id.toString()]);
         if (result.rows.length === 0) {
           throw new Error('NO_PRODUCTS');
         }
@@ -56,7 +56,7 @@ export const productResolvers = {
           throw new Error('no product to fetch');
         }
         if (err instanceof Error && err.message === 'INVALID_ID') {
-          throw new Error(id + ' is an invalid id');
+          throw new Error(`${id  } is an invalid id`);
         }
         throw new Error('Failed to fetch product');
       }

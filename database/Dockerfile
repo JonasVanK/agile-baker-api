@@ -1,0 +1,17 @@
+FROM postgres:17.0
+
+ARG DB_NAME
+
+ARG DB_USER
+
+ARG DB_PASS
+
+ENV POSTGRES_DB=${DB_NAME}
+
+ENV POSTGRES_USER=${DB_USER}
+
+ENV POSTGRES_PASSWORD=${DB_PASS}
+
+COPY Database_creation.sql /docker-entrypoint-initdb.d/
+
+EXPOSE 5432

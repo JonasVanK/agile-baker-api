@@ -1,3 +1,83 @@
+# how to run the migrations and seeders
+
+## What is a seeder?
+
+A database seeder is a script used to initialize data in the database. This script populates the tables with dummy data to help test the application with data.
+
+## Running the seeder
+
+To run the seeder, use the command:
+ ```json
+  npm run seed
+ ```
+This command will execute the seeder script seed.ts and run all the seeder functions that insert the data.
+# Authentication and authorization
+
+## Authentication
+
+For authentication JWT is being used.
+
+### what is JWT
+
+JWT (JSON Web Token) is a compact, URL-safe token format used for authentication and authorization in web applications.
+
+### JWT structure
+
+A JWT consists of three parts:
+
+  - Header: Type (JWT) and signing algorithm.
+  - Payload: Claims, in this case the user data .
+  - Signature: Verifies token integrity.
+
+### Example usage
+
+Generate a Token
+```js
+function generateAccessToken(user: User, isRefresh: boolean) {
+    if (isRefresh) {
+        return jwt.sign(user, process.env.REFRESH_TOKEN_SECRET as string, { expiresIn: '7d'})
+    }
+    return jwt.sign(user, process.env.TOKEN_SECRET as string, { expiresIn: '900s'})
+}
+```
+Verifying a Token (Middelware)
+```js
+function authenticateToken(req: Request, res: Response, next: NextFunction): void {
+    const authHeader = req.headers['authorization']
+    const token = authHeader && authHeader.split(' ')[1]
+    
+    if (token == null || token.length === 0) {
+        res.sendStatus(401)
+        return
+    }
+    jwt.verify(token, process.env.TOKEN_SECRET as string, (err: VerifyErrors | null, user: JwtPayload | string | undefined) => {
+        if (err) return res.sendStatus(403)
+        req.body = user
+        next()
+    })
+}
+```
+## Body Content for `/login` Request
+### Required fields
+- username
+- password
+
+**username** is the first_name + . + last_name
+
+### Example Body
+
+```json
+{
+    "username": "Jane.Van Steenberge",
+    "password": "Azerty123"
+}
+```
+### Response
+```json
+{
+    "accesToken": "HierDanEenAccesToken"
+}
+```
 # Documentation of the GraphQL endpoints
 
 ## What is GraphQL?
@@ -26,6 +106,7 @@ fetch("/graphql", {
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
+    Authorization: "Bearer hier_dan_jouw_token"
   },
   body: JSON.stringify({ query: "{ getPeople { id first_name last_name } }" }),
 })
@@ -111,10 +192,6 @@ getProduct is the "endpoint" for getting data from the Product of the given id
 
 getEmployees is the "endpoint" for getting data from al the Employees
 
-## Body Content for `getEmployees` Request
-
-getEmployees is the "endpoint" for getting data from al the Employees
-
 
 ### Possible fields
 - id
@@ -131,17 +208,285 @@ getEmployees is the "endpoint" for getting data from al the Employees
     "query": "{ getEmployees { id, first_name, last_name, difficulty, active, image } }"
 }
 ```
+## Body Content for `getActiveEmployees` Request
 
-# Documentation of database seeder
+getActiveEmployees is the "endpoint" for getting data from al active Employees
 
-## What is a seeder?
 
-A database seeder is a script used to initialize data in the database. This script populates the tables with dummy data to help test the application with data.
+### Possible fields
+- id
+- first_name
+- last_name
+- difficulty
+- active
+- image
 
-## Running the seeder
+### Example Body
 
-To run the seeder, use the command:
- ```json
-  npm run seed
- ```
-This command will execute the seeder script seed.ts and run all the seeder functions that insert the data.
+```json
+{
+    "query": "{ getActiveEmployees { id, first_name, last_name, difficulty, active, image } }"
+}
+```
+## Body Content for `getEmployee` Request
+
+getEmployee is the "endpoint" for getting data from an Employee
+
+
+### Possible fields
+- id
+- first_name
+- last_name
+- difficulty
+- active
+- image
+
+### Example Body
+
+```json
+{
+    "query": "{ getEmployee(id: 1) { id, first_name, last_name, difficulty, active, image } }"
+}
+```
+## Body Content for `getSites` Request
+
+getSites is the "endpoint" for getting data from al the Sites
+
+
+### Possible fields
+- id
+- name
+
+### Example Body
+
+```json
+{
+  "query": "{ getSites { id name } }"
+}
+```
+## Body Content for `getSite` Request
+
+getSite is the "endpoint" for getting data from the Site of the given id
+
+
+### Possible fields
+- id
+- name
+
+### Example Body
+
+```json
+{
+    "query": "{ getSite(id: 1) { id, name } }"
+}
+```
+## Body Content for `getDefaultOrdersBySite` Request
+
+getDefaultOrdersBySite is the "endpoint" for getting the default orders of a site
+
+
+### Possible fields
+- id
+- site_id
+- day_of_week
+- products
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
+
+### Example Body
+
+```json
+{
+    "query": "{ getDefaultOrdersBySite(id: 1) { id, products { id, product_name } } }"
+}
+```
+## Body Content for `getDefaultOrdersByDayOfWeek` Request
+
+getDefaultOrdersByDayOfWeek is the "endpoint" for getting the default orders of a day of the week
+
+
+### Possible fields
+- id
+- site_id
+- day_of_week
+- products
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
+
+### Example Body
+
+```json
+{
+    "query": "{ getDefaultOrdersByDayOfWeek(day_of_week: 'monday') { id, products { id, product_name } } }"
+}
+```
+## Body Content for `getDefaultOrder` Request
+
+getDefaultOrder is the "endpoint" for getting the default order with a certain id
+
+
+### Possible fields
+- id
+- site_id
+- day_of_week
+- products
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
+
+### Example Body
+
+```json
+{
+    "query": "{ getDefaultOrder(id: 1) { id, products { id, product_name } } }"
+}
+```
+## Body Content for `getOrders` Request
+
+getOrders is the "endpoint" for getting al the data from al the orders
+
+
+### Possible fields
+- id 
+- price 
+- payed 
+- completed 
+- order_placed_date 
+- order_date
+- order_handeled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handeled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
+
+### Example Body
+
+```json
+{
+  "query": "{ getOrders { id price payed completed order_placed_date order_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+}
+```
+## Body Content for `getOrderByDate` Request
+
+getOrderByDate is the "endpoint" for getting al the data from al the orders with given date
+
+
+### Possible fields
+- id 
+- price 
+- payed 
+- completed 
+- order_placed_date 
+- order_date
+- order_handeled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handeled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
+
+### Example Body
+
+```json
+{
+  "query": "{ getOrdersByDate (date: \"2024-11-02\"){ id price payed completed order_placed_date order_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+}
+```
+## Body Content for `getOrder` Request
+
+getOrder is the "endpoint" for getting al the data from the order with given id
+
+
+### Possible fields
+- id 
+- price 
+- payed 
+- completed 
+- order_placed_date 
+- order_date
+- order_handeled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handeled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
+
+### Example Body
+
+```json
+{
+  "query": "{ getOrder (id: 1) { id price payed completed order_placed_date order_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+}
+```

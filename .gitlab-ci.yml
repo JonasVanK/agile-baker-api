@@ -1,41 +1,120 @@
+variables:
+  NODE_IMAGE: node:23
+  DOCKER_IMAGE: docker:27.1
+  RUNNER_TAG: "bakkerijRunner"
+  IMAGE_NAME: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
+  DB_IMAGE_NAME: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/postgres
+  EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
+  GITLAB_ADVANCED_SAST_ENABLED: 'true'
+
+
 stages:
   - lint
-  - test
   - build
-  - merge-request
+  - test
+  - push-to-gcp
+  - deploy-to-gcp
+
+include:
+  - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@0.1.0
+    inputs:
+      stage: push-to-gcp
+      source: $IMAGE_NAME
+      target: $EXTERNAL_IMAGE_NAME
+    rules:
+      - if: $CI_COMMIT_BRANCH == 'dev'
+
+  - component: gitlab.com/google-gitlab-components/cloud-run/deploy-cloud-run@0.1.0
+    inputs:
+      stage: deploy-to-gcp
+      image: $EXTERNAL_IMAGE_NAME
+      project_id: backend-bakkerij2
+      region: europe-west1
+      service: api-bakkerij2
+    rules:
+      - if: $CI_COMMIT_BRANCH == 'dev'
+
+  - template: Jobs/SAST.latest.gitlab-ci.yml
+    rules:
+      - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
+  
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
 
 linter:
   stage: lint
-  image: ubuntu
-  # tags:
-  #   - "bakkerijRunnerStaging"
-  script:
-    - exit 0
-
-build_image:
-  stage: build
-  image: docker:27.1
+  image: $NODE_IMAGE
   tags:
-    - "bakkerijRunnerStaging"
-  services:
-    - docker:27.1-dind
+    - "bakkerijRunner"
   before_script:
     - cd backer-api
   script:
+    - npm install
+    - npm run lint
+  artifacts:
+    reports:
+      codequality: gl-codequality.json
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
+
+
+build_image:
+  stage: build
+  image: $DOCKER_IMAGE
+  tags:
+    - "bakkerijRunner"
+  services:
+    - $DOCKER_IMAGE-dind
+  before_script:
+    - cd backer-api
+  script:
+    - cp .env.example .env
+    - echo $DB_PASS > pass.txt
+    - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
+    - sed -i "/^DB_NAME=/ s/\$/$DB_NAME/" .env
+    - sed -i "/^DB_USER=/ s/\$/$DB_USER/" .env
+    - sed -i "/^DB_PASSWORD=/ s/\$/$DB_PASSWORD/" .env
+    - sed -i "/^DB_HOST=/ s/\$/$DB_HOST_DEV/" .env
+    - sed -i "/^DB_PORT=/ s/\$/$DB_PORT/" .env
+    - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
+    - sed -i "s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|" .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH --build-arg BRANCH=$CI_COMMIT_BRANCH .
-    - docker push registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
-  only:
-    - dev
-    - staging
-    - production
-    - 35-codebuild-backend
+    - docker build -t $IMAGE_NAME .
+    - docker push $IMAGE_NAME
+  rules:
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
+
+container_scanning:
+  variables:
+    CS_IMAGE: $IMAGE_NAME
+  rules:
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
+
+build_db_image:
+  stage: build
+  image: $DOCKER_IMAGE
+  tags:
+    - "bakkerijRunner"
+  services:
+    - $DOCKER_IMAGE-dind
+  before_script:
+    - cd database
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build --build-arg DB_NAME=$DB_NAME --build-arg DB_USER=$DB_USER --build-arg DB_PASS=$DB_PASS -t $DB_IMAGE_NAME .
+    - docker push $DB_IMAGE_NAME
+  rules:
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_COMMIT_BRANCH == 'dev'
+      changes: 
+        - Database_creation.sql
+
 
 code_tests:
   stage: test
-  image: node:latest
-  # tags:
-  #   - "bakkerijRunnerStaging"
+  image: $NODE_IMAGE
+  tags:
+    - "bakkerijRunner"
   before_script:
     - cd backer-api
     - npm install
@@ -49,10 +128,5 @@ code_tests:
     reports:
       junit:
         - backer-api/junit.xml
-
-merge_request:
-  stage: merge-request
-  script:
-    - exit 0
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'

@@ -1,14 +1,17 @@
 import express from "express";
-import { graphqlHTTP } from "express-graphql";
 import { schema } from './graphql';
+import authRoute from './router/authRouter'
+import coockieParser from 'cookie-parser'
+import { createHandler } from "graphql-http/lib/use/express";
+import { authenticateToken } from "./services/JwtHandler";
+import { corsOptions } from "./corseConfig"
+import cors from "cors"
 
-  const app = express();
-  app.use(
-    '/graphql',
-    graphqlHTTP({
-      schema,
-      graphiql: true,
-    })
-  );
+const app = express();
+app.use(cors(corsOptions))
+app.use(coockieParser())
+app.use(express.json())
+app.use('/', authRoute)
+app.use('/graphql', authenticateToken, createHandler({schema}))
 
 export default app;

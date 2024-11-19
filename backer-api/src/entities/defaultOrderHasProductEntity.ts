@@ -6,15 +6,15 @@ import { default_orders } from "./defaultOrderEntity";
 @ObjectType()
 @Entity({ schema: "Bakerij", name: "default_orders_has_products" })
 export class default_order_has_product {
-    @Field(() => Int)
+    
     @PrimaryColumn()
     default_orders_id!: number;
 
-    @Field(() => Int)
+   
     @PrimaryColumn()
     products_id!: number;
 
-    @Field(() => Int)
+    
     @Column()
     amount!: number;
 
