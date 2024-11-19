@@ -3,19 +3,24 @@ import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
 
 @ObjectType()
 @Entity({ schema: "Bakerij", name: "products" })
-export class Product {
+export class products {
+    
     @PrimaryGeneratedColumn()
     id: number;
 
+   
     @Column()
-    productName: string;
+    product_name: string;
 
+    
     @Column()
     price: number;
 
+    
     @Column()
     image: string;
 
+   
     @Column()
-    dayOfWeek: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+    day_of_week: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 }

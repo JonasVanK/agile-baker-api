@@ -1,27 +1,30 @@
 import { ObjectType } from "type-graphql";
 import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from "typeorm";
-import { Product } from "./productEntity";
-import { DefaultOrder } from "./defaultOrderEntity";
+import { products } from "./productEntity";
+import { default_orders } from "./defaultOrderEntity";
 
 @ObjectType()
 @Entity({ schema: "Bakerij", name: "default_orders_has_products" })
-export class DefaultOrderHasProduct {
+export class default_order_has_product {
+    
     @PrimaryColumn()
-    defaultOrdersId: number;
+    default_orders_id: number;
 
-
+   
     @PrimaryColumn()
-    productsId: number;
+    products_id: number;
 
-
+    
     @Column()
     amount: number;
 
-    @ManyToOne(() => Product)
+    
+    @ManyToOne(() => products)
     @JoinColumn({ name: "products_id" })
-    product: Product;
+    product: number;
 
-    @ManyToOne(() => DefaultOrder)
+    
+    @ManyToOne(() => default_orders)
     @JoinColumn({ name: "default_orders_id" })
-    defaultOrder: DefaultOrder;
+    defaultOrder: number;
 }

@@ -1,25 +1,30 @@
-import { ObjectType } from "type-graphql";
+import {  ObjectType } from "type-graphql";
 import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from "typeorm";
-import { Order } from "./orderEntity";
-import { Product } from "./productEntity";
+import { orders } from "./orderEntity";
+import { products } from "./productEntity";
 
 @ObjectType()
 @Entity({ schema: "Bakerij", name: "orders_has_products" })
-export class OrderHasProduct {
+export class order_has_product {
+   
     @PrimaryColumn()
-    ordersId: number;
+    orders_id: number;
 
+   
     @PrimaryColumn()
-    productsId: number;
+    products_id: number;
 
+    
     @Column()
     amount: number;
 
-    @ManyToOne(() => Order, order => order.id)
+    
+    @ManyToOne(() => orders, order => order.id)
     @JoinColumn({ name: "orders_id" })
-    order: Order;
+    order: orders;
 
-    @ManyToOne(() => Product, product => product.id)
+   
+    @ManyToOne(() => products, product => product.id)
     @JoinColumn({ name: "products_id" })
-    product: Product;
+    product: products;
 }

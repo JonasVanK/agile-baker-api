@@ -1,51 +1,60 @@
-import { Field, ObjectType } from "type-graphql";
+import { Field,  ObjectType } from "type-graphql";
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
-import { People } from "./peopleEntity";
-import { Employee } from "./employeeEntity";
-import { Site } from "./siteEntity";
+import { people } from "./peopleEntity";
+import { sites } from "./siteEntity";
+import { employees } from "./employeeEntity";
 
 @ObjectType()
 @Entity({ schema: "Bakerij", name: "orders" })
-export class Order {
+export class orders {
+    
     @PrimaryGeneratedColumn()
     id: number;
 
+    
     @Column()
     price: number;
 
+    
     @Column()
     payed: boolean;
 
+    
     @Column()
     completed: boolean;
 
+   
     @Column()
-    orderPlacedDate: Date;
+    order_placed_date: Date;
 
-    @Field({ nullable: true })
+    
     @Column()
-    orderHandeledDate: Date;
+    order_date: Date;
 
-    @Field({ nullable: true })
-    @Column()
-    paymentType: 'cash' | 'payconic';
+   
+    @Column({ nullable: true })
+    order_handeled_date: Date;
 
-    @Field({ nullable: true })
-    @ManyToOne(() => People)
+    
+    @Column({ nullable: true })
+    payment_type: 'cash' | 'payconic';
+
+   
+    @ManyToOne(() => people)
     @JoinColumn({ name: "people_id" })
-    person: People;
+    person: number;
 
-    @Field({ nullable: true })
-    @ManyToOne(() => Employee)
-    @JoinColumn({ name: "employees_created_order_id" })
-    createdByEmployee: Employee;
+    @ManyToOne(() => employees)
+    @JoinColumn({ name: "employees_created_order_id"})
+    created_by_employee: number;
 
-    @ManyToOne(() => Site)
-    @JoinColumn({ name: "sites_id" })
-    site: Site;
-
-    @Field({ nullable: true })
-    @ManyToOne(() => Employee)
+    @Field( { nullable: true })
+    @ManyToOne(() => employees)
     @JoinColumn({ name: "employees_handeled_order_id" })
-    handeledByEmployee: Employee;
+    handeled_by_employee: number;
+
+    @Field( { nullable: true })
+    @ManyToOne(() => sites)
+    @JoinColumn({ name: "sites_id" })
+    site: number;
 }

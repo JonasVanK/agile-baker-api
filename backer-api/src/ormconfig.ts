@@ -1,13 +1,13 @@
 import { DataSource } from 'typeorm';
 import dotenv from 'dotenv';
-import { People } from './entities/peopleEntity';
-import { Employee } from './entities/employeeEntity';
-import { Site } from './entities/siteEntity';
-import { Order } from './entities/orderEntity';
-import { Product } from './entities/productEntity';
-import { OrderHasProduct } from './entities/orderHasProductEntity';
-import { DefaultOrder } from './entities/defaultOrderEntity';
-import { DefaultOrderHasProduct } from './entities/defaultOrderHasProductEntity';
+import { people } from './entities/peopleEntity';
+import { employees } from './entities/employeeEntity';
+import { sites } from './entities/siteEntity';
+import { orders } from './entities/orderEntity';
+import { products } from './entities/productEntity';
+import { order_has_product } from './entities/orderHasProductEntity';
+import { default_orders } from './entities/defaultOrderEntity';
+import { default_order_has_product } from './entities/defaultOrderHasProductEntity';
 
 
 dotenv.config();
@@ -21,9 +21,8 @@ const AppDataSource = new DataSource({
   database: process.env.DB_NAME,
   synchronize: false, // Zet dit op true voor dev om automatisch tabellen aan te maken, maar zet het op false in productie
   logging: true,
-  entities: [People, Employee, Site, Order, Product,OrderHasProduct, DefaultOrder, DefaultOrderHasProduct ],
-  migrations: [__dirname + '/migrations/*.ts'],
-  subscribers: [__dirname + '/subscriber/*.ts'],
+  entities: [people, employees, sites, orders, products,order_has_product, default_orders, default_order_has_product ],
+  migrations: [__dirname + '/migrations/*.ts']
 });
 
 export default AppDataSource;

@@ -3,7 +3,7 @@ import jwt, { JwtPayload, VerifyErrors, VerifyOptions } from "jsonwebtoken"
 import crypto from 'crypto'
 import { generateAccessToken } from "../services/JwtHandler"
 import { User } from '../types/index'
-import { Employee } from "../entities/employeeEntity";
+import { employees } from "../entities/employeeEntity";
 import AppDataSource from "../ormconfig";
 import { hashPassword } from "../utils/hashPassword"
   const verifyOptions: VerifyOptions = {
@@ -64,7 +64,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
       res.status(400).json({ message: 'Invalid username format. First and last name are required.' });
       return;
     }
-    const userRepo = AppDataSource.getRepository(Employee)
+    const userRepo = AppDataSource.getRepository(employees)
     
     const user = await userRepo.findOne({where: {person: {first_name:firstName, last_name:lastName}}, relations: ['person']})
     if (!user) {

@@ -1,20 +1,24 @@
 import { ObjectType } from "type-graphql";
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
-import { Order } from "./orderEntity";
-import { DefaultOrder } from "./defaultOrderEntity";
+import { orders } from "./orderEntity";
+import { default_orders } from "./defaultOrderEntity";
 
 @ObjectType()
 @Entity({ schema: "Bakerij", name: "sites" })
-export class Site {
+export class sites {
+   
     @PrimaryGeneratedColumn()
     id: number;
 
+   
     @Column()
     name: string;
 
-    @OneToMany(() => Order, order => order.site)
-    orders: Order[];
+   
+    @OneToMany(() => orders, order => order.site)
+    orders: orders;
 
-    @OneToMany(() => DefaultOrder, defaultOrder => defaultOrder.site)
-    defaultOrders: DefaultOrder[];
+    
+    @OneToMany(() => default_orders, defaultOrder => defaultOrder.site)
+    defaultOrders: default_orders;
 }
