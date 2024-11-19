@@ -17,6 +17,13 @@ export interface Product {
     day_of_week: string;
     amount: number;
 }
+export interface ProductInput {
+    product_name: string;
+    price: number;
+    image: string;
+    day_of_week: string;
+    amount: number;
+}
   
 export interface Order {
     id: number;

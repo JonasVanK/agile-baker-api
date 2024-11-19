@@ -1,4 +1,7 @@
 import { query } from '../../database/db';
+import { ProductInput } from '../../types';
+import { products } from '../../entities/productEntity';
+import { getRepository } from 'typeorm';
 
 
 
@@ -61,5 +64,17 @@ export const productResolvers = {
         throw new Error('Failed to fetch product');
       }
     },
-  }
+  },
+  Mutation: {
+    createProduct: async (_: unknown, args: { product: ProductInput }) => {
+      const productRepository = getRepository(products);
+      const newProduct = productRepository.create({
+        product_name: args.product.product_name,
+        price: args.product.price,
+        image: args.product.image,
+        day_of_week: args.product.day_of_week,
+      } as Partial<products>);
+      return productRepository.save(newProduct);
+    },
+},
 };
