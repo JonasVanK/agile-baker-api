@@ -1,189 +1,222 @@
-import { query } from '../database/db'; 
-
+import AppDataSource from '../ormconfig';
+import { people } from '../entities/peopleEntity';
+import { employees } from '../entities/employeeEntity';
+import { products } from '../entities/productEntity';
+import { sites } from '../entities/siteEntity';
+import { orders } from '../entities/orderEntity';
+import { default_orders } from '../entities/defaultOrderEntity';
+import { order_has_product } from '../entities/orderHasProductEntity';
+import { default_order_has_product } from '../entities/defaultOrderHasProductEntity';
 
 async function seedPeople() {
-    try {
-        const peopleData = [
-            { firstname: 'John', lastname: 'Doe' },
-            { firstname: 'Jane', lastname: 'Smith' },
-            { firstname: 'Jim', lastname: 'Beam' },
-            { firstname: 'Jack', lastname: 'Daniels' },
-            { firstname: 'Alice', lastname: 'Johnson' },
-            { firstname: 'Bob', lastname: 'Brown' },
-            { firstname: 'Charlie', lastname: 'Chaplin' },
-            { firstname: 'David', lastname: 'Goliath' },
-            { firstname: 'Emma', lastname: 'Stone' },
-            { firstname: 'Frank', lastname: 'Castle' }
-        ];
-
-        const insertQuery = `INSERT INTO "Bakerij"."people" (first_name, last_name) VALUES ($1, $2)`;
-        for (const person of peopleData) {
-            await query(insertQuery, [person.firstname, person.lastname]);
-        }
-        console.log('People seeded successfully.');
-    } catch (error) {
-        console.error('Error seeding people:', error);
-        throw error;
-    }
+    const peopleRepository = AppDataSource.getRepository(people);
+    const peopleData = [
+        { first_name: 'John', last_name: 'Doe' },
+        { first_name: 'Jane', last_name: 'Smith' },
+        { first_name: 'Jim', last_name: 'Beam' },
+        { first_name: 'Jack', last_name: 'Daniels' },
+        { first_name: 'Alice', last_name: 'Johnson' },
+        { first_name: 'Bob', last_name: 'Brown' },
+        { first_name: 'Charlie', last_name: 'Chaplin' },
+        { first_name: 'David', last_name: 'Goliath' },
+        { first_name: 'Emma', last_name: 'Stone' },
+        { first_name: 'Frank', last_name: 'Castle' }
+    ];
+    const peopleEntities = peopleData.map(data => peopleRepository.create(data));
+    await peopleRepository.save(peopleEntities);
+    console.log('People seeded successfully.');
 }
 
 async function seedProducts() {
-    try {
-        const productsData = [
-            { name: 'Bread', price: 2.5, image: 'bread.png', day: 'monday' },
-            { name: 'Croissant', price: 1.2, image: 'croissant.png', day: 'monday' },
-            { name: 'Baguette', price: 1.8, image: 'baguette.png', day: 'monday' },
-            { name: 'Muffin', price: 2.0, image: 'muffin.png', day: 'monday' },
-            { name: 'Cake', price: 10.0, image: 'cake.png', day: 'monday' }
-        ];
-
-        const insertQuery = `INSERT INTO "Bakerij"."products" (product_name, price, image, day_of_week) VALUES ($1, $2, $3, $4)`;
-        for (const product of productsData) {
-            await query(insertQuery, [product.name, product.price, product.image, product.day]);
-        }
-        console.log('Products seeded successfully.');
-    } catch (error) {
-        console.error('Error seeding products:', error);
-        throw error;
-    }
+    const productRepository = AppDataSource.getRepository(products);
+    const productsData = [
+        { product_name: 'Bread', price: 2.5, image: 'bread.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
+        { product_name: 'Croissant', price: 1.2, image: 'croissant.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
+        { product_name: 'Baguette', price: 1.8, image: 'baguette.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
+        { product_name: 'Muffin', price: 2.0, image: 'muffin.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'},
+        { product_name: 'Cake', price: 10.0, image: 'cake.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'}
+    ];
+    const productsEntities = productsData.map(data => productRepository.create(data));
+    await productRepository.save(productsEntities);
+    console.log('Products seeded successfully.');
 }
 
 async function seedEmployees() {
-    try {
-        const insertQuery = `INSERT INTO "Bakerij"."employees" (people_id, is_admin, password, image, active, difficulty) VALUES ($1, $2, $3, $4, $5, $6)`;
-        const data = [
-            [1, true, 'password123', 'employee1.png', true, false],
-            [2, false, 'password456', 'employee2.png', true, true],
-            [3, false, 'password789', 'employee3.png', true, false]
-        ];
+    const employeeRepository = AppDataSource.getRepository(employees);
+    const peopleRepository = AppDataSource.getRepository(people);
 
-        for (const entry of data) {
-            await query(insertQuery, entry);
-        }
-        console.log('Employees seeded successfully.');
-    } catch (error) {
-        console.error('Error seeding employees:', error);
-        throw error;
-    }
+    // Fetch the corresponding People objects
+    const john = await peopleRepository.findOneBy({ first_name: "John"});
+    const jane = await peopleRepository.findOneBy({ first_name: "Jane" });
+    const jim = await peopleRepository.findOneBy({ first_name: "Jim" });
+
+    if (!john || !jane || !jim) throw new Error("Required People not found.");
+
+    const employeesData = [
+        { person: john, is_admin: true, password: 'password123', image: 'employee1.png', active: true, difficulty: false },
+        { person: jane, is_admin: false, password: 'password456', image: 'employee2.png', active: true, difficulty: true },
+        { person: jim, is_admin: false, password: 'password789', image: 'employee3.png', active: true, difficulty: false }
+    ];
+    const employeeEntities = employeesData.map(data => employeeRepository.create(data));
+    await employeeRepository.save(employeeEntities);
+    console.log('Employees seeded successfully.');
 }
 
 async function seedSites() {
-    try {
-        const insertQuery = `INSERT INTO "Bakerij"."sites" (name) VALUES ($1)`;
-        const data = [
-            ['Main Bakery'],
-            ['Downtown Branch'],
-            ['Uptown Branch']
-        ];
-
-        for (const entry of data) {
-            await query(insertQuery, entry);
-        }
-        console.log('Sites seeded successfully.');
-    } catch (error) {
-        console.error('Error seeding sites:', error);
-        throw error;
-    }
+    const siteRepository = AppDataSource.getRepository(sites);
+    const sitesData = [
+        { name: 'Main Bakery' },
+        { name: 'Downtown Branch' },
+        { name: 'Uptown Branch' }
+    ];
+    const siteEntities = sitesData.map(data => siteRepository.create(data));
+    await siteRepository.save(siteEntities);
+    console.log('Sites seeded successfully.');
 }
 
 async function seedOrders() {
-    try {
-        const insertQuery = `
-            INSERT INTO "Bakerij"."orders" (price, payed, completed, order_date, order_placed_date, order_handeled_date, payment_type, people_id, employees_created_order_id, sites_id, employees_handeled_order_id) 
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`;
-        const ordersData = [
-            [15.00, true, false, new Date(), new Date(), null, 'cash', 1, 2, null, null],
-            [20.00, false, false, new Date(), new Date(), null, null, 2, 1, null, null],
-            [30.00, true, true, new Date(), new Date(), new Date(), 'payconic', null, 2, 1, 2],
-            [0, true, true, new Date(), new Date(), new Date(), 'payconic', null, 1, 1, 1]
-        ];
+    const orderRepository = AppDataSource.getRepository(orders);
+    const peopleRepository = AppDataSource.getRepository(people);
+    const employeeRepository = AppDataSource.getRepository(employees);
+    const siteRepository = AppDataSource.getRepository(sites);
 
-        for (const order of ordersData) {
-            await query(insertQuery, order);
-        }
-        console.log('Orders seeded successfully.');
-    } catch (error) {
-        console.error('Error seeding orders:', error);
-        throw error;
-    }
+    const john = await peopleRepository.findOneBy({ first_name: "John"});
+    const jane = await peopleRepository.findOneBy({ first_name: "Jane" });
+    const employee1 = await employeeRepository.findOneBy({ people_id: john?.id });
+    const employee2 = await employeeRepository.findOneBy({ people_id: jane?.id });
+    const site1 = await siteRepository.findOneBy({ name: 'Main Bakery' });
+
+    if (!john || !jane || !employee1 || !employee2 || !site1) throw new Error("Required objects not found.");
+
+    const ordersData = [
+        { price: 15.00, payed: true, completed: false, order_placed_date: new Date(), order_date: new Date(), payment_type: 'cash' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id },
+        { price: 20.00, payed: false, completed: false, order_placed_date: new Date(), order_date: new Date(), person: jane.id, created_by_employee: employee1.people_id },
+        { price: 30.00, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id, site: site1.id },
+        { price: 0, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: jane.id, created_by_employee: employee1.people_id, site: site1.id }
+    ];
+
+    const orderEntities = ordersData.map(data => orderRepository.create(data));
+    await orderRepository.save(orderEntities);
+    console.log('Orders seeded successfully.');
 }
 
 async function seedDefaultOrders() {
-    try {
-        const insertQuery = `INSERT INTO "Bakerij"."default_orders" (sites_id, day_of_week) VALUES ($1, $2)`;
-        const data = [
-            [1, 'monday'],
-            [2, 'tuesday'],
-            [3, 'wednesday']
-        ];
+    const defaultOrderRepository = AppDataSource.getRepository(default_orders);
+    const siteRepository = AppDataSource.getRepository(sites);
 
-        for (const entry of data) {
-            await query(insertQuery, entry);
-        }
-        console.log('Default orders seeded successfully.');
-    } catch (error) {
-        console.error('Error seeding default orders:', error);
-        throw error;
+    // Fetch the corresponding sites
+    const mainBakery = await siteRepository.findOneBy({ name: "Main Bakery" });
+    const downtownBranch = await siteRepository.findOneBy({ name: "Downtown Branch" });
+    const uptownBranch = await siteRepository.findOneBy({ name: "Uptown Branch" });
+
+    if (!mainBakery || !downtownBranch || !uptownBranch) {
+        throw new Error("Required sites not found.");
     }
+
+    const defaultOrdersData = [
+        { site: mainBakery, day_of_week: "monday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
+        { site: downtownBranch, day_of_week: "tuesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'},
+        { site: uptownBranch, day_of_week: "wednesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'},
+    ];
+
+    const defaultOrderEntities = defaultOrdersData.map(data => defaultOrderRepository.create(data));
+    await defaultOrderRepository.save(defaultOrderEntities);
+
+    console.log("Default orders seeded successfully.");
 }
 
 async function seedDefaultOrdersHasProducts() {
-    try {
-        const insertQuery = `INSERT INTO "Bakerij"."default_orders_has_products" (default_orders_id, products_id, amount) VALUES ($1, $2, $3)`;
-        const data = [
-            [1, 1, 10],
-            [1, 2, 15],
-            [2, 3, 8],
-            [3, 4, 20]
-        ];
+    const defaultOrderHasProductRepository = AppDataSource.getRepository(default_order_has_product);
+    const defaultOrderRepository = AppDataSource.getRepository(default_orders);
+    const productRepository = AppDataSource.getRepository(products);
+    const siteRepository = AppDataSource.getRepository(sites);
 
-        for (const entry of data) {
-            await query(insertQuery, entry);
-        }
-        console.log('Default orders has products seeded successfully.');
-    } catch (error) {
-        console.error('Error seeding default orders has products:', error);
-        throw error;
+    const site1 = await siteRepository.findOneBy({name: "Main Bakery"})
+    const site2 = await siteRepository.findOneBy({name: "Downtown Branch"})
+    const site3 = await siteRepository.findOneBy({name: "Uptown Branch" })
+    // Fetch required default orders and products
+    const defaultOrder1 = await defaultOrderRepository.findOneBy({ id: site1?.id });
+    const defaultOrder2 = await defaultOrderRepository.findOneBy({ id: site2?.id });
+    const defaultOrder3 = await defaultOrderRepository.findOneBy({ id: site3?.id });
+
+    const product1 = await productRepository.findOneBy({ product_name: "Bread" });
+    const product2 = await productRepository.findOneBy({ product_name: "Croissant" });
+    const product3 = await productRepository.findOneBy({ product_name: "Baguette" });
+    const product4 = await productRepository.findOneBy({ product_name: "Muffin" });
+
+    if (!defaultOrder1 || !defaultOrder2 || !defaultOrder3 || !product1 || !product2 || !product3 || !product4) {
+        throw new Error("Required default orders or products not found.");
     }
+
+    const defaultOrdersHasProductsData = [
+        { default_orders_id: defaultOrder1.id, products_id: product1.id, amount: 10 },
+        { default_orders_id: defaultOrder1.id, products_id: product2.id, amount: 15 },
+        { default_orders_id: defaultOrder2.id, products_id: product3.id, amount: 8 },
+        { default_orders_id: defaultOrder3.id, products_id: product4.id, amount: 20 },
+    ];
+
+    const defaultOrderHasProductEntities = defaultOrdersHasProductsData.map(data =>
+        defaultOrderHasProductRepository.create(data)
+    );
+    await defaultOrderHasProductRepository.save(defaultOrderHasProductEntities);
+
+    console.log("Default orders has products seeded successfully.");
 }
 
 async function seedOrderHasProducts() {
-    try {
-        const insertQuery = `INSERT INTO "Bakerij"."orders_has_products" (orders_id, products_id, amount) VALUES ($1, $2, $3)`;
-        const data = [
-            [1, 1, 3],
-            [1, 2, 2],
-            [2, 3, 5],
-            [3, 4, 1]
-        ];
+    const orderHasProductRepository = AppDataSource.getRepository(order_has_product);
+    const orderRepository = AppDataSource.getRepository(orders);
+    const productRepository = AppDataSource.getRepository(products);
 
-        for (const entry of data) {
-            await query(insertQuery, entry);
-        }
-        console.log('Orders has products seeded successfully.');
-    } catch (error) {
-        console.error('Error seeding orders has products:', error);
-        throw error;
+    // Fetch required orders and products
+    const order1 = await orderRepository.findOneBy({ price: 15 });
+    const order2 = await orderRepository.findOneBy({ price: 20 });
+    const order3 = await orderRepository.findOneBy({ price: 30 });
+
+    const product1 = await productRepository.findOneBy({ product_name: "Bread" });
+    const product2 = await productRepository.findOneBy({ product_name: "Croissant" });
+    const product3 = await productRepository.findOneBy({ product_name: "Baguette" });
+    const product4 = await productRepository.findOneBy({ product_name: "Muffin" });
+
+    if (!order1 || !order2 || !order3 || !product1 || !product2 || !product3 || !product4) {
+        throw new Error("Required orders or products not found.");
     }
+
+    const orderHasProductsData = [
+        { order: order1, product: product1, amount: 3 },
+        { order: order1, product: product2, amount: 2 },
+        { order: order2, product: product3, amount: 5 },
+        { order: order3, product: product4, amount: 1 },
+    ];
+
+    const orderHasProductEntities = orderHasProductsData.map(data =>
+        orderHasProductRepository.create(data)
+    );
+    await orderHasProductRepository.save(orderHasProductEntities);
+
+    console.log("Orders has products seeded successfully.");
 }
 
-// Main seeding functie om alle tabellen te seeden
+
+// Main seeding functie
 async function runSeeders() {
     try {
         console.log('Starting seeding process...');
+        await AppDataSource.initialize();
+        console.log("Database connected.");
         await seedPeople();
         await seedProducts();
         await seedEmployees();
         await seedSites();
         await seedOrders();
         await seedDefaultOrders();
-        await seedOrderHasProducts();
         await seedDefaultOrdersHasProducts();
+        await seedOrderHasProducts();
         console.log('All seeders have been executed successfully.');
     } catch (error) {
         console.error('Error executing seeders:', error);
     }
 }
 
-
 runSeeders();
+
