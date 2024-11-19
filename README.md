@@ -11,6 +11,31 @@ To run the seeder, use the command:
   npm run seed
  ```
 This command will execute the seeder script seed.ts and run all the seeder functions that insert the data.
+
+## What are migrations?
+
+Migrations allow you to make controlled changes to the database schema, using TypeORM you can generate and execute migrations to ensure the database schema remains consistent with the code.
+
+## using the Migrations
+
+### Generate a Migration
+Generate a new migration based on changes in your entities:
+```json
+npm run migration:generate src/database/migrations/<migration-name>
+```
+Replace <migration-name> with the name of the migration. This will create a migration file with the specified name.
+
+### Run Migrations
+Execute all pending migrations to update the database schema:
+```json
+npm run migration:run
+```
+## Revert Migrations
+Revert the most recently applied migration:
+```json
+npm run migration:revert 
+```
+
 # Authentication and authorization
 
 ## Authentication
