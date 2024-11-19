@@ -7,30 +7,30 @@ import { people } from "./peopleEntity";
 export class employees {
    
     @PrimaryColumn()
-    people_id!: number;
+    people_id: number;
 
    
     @Column()
-    is_admin!: boolean;
+    is_admin: boolean;
 
     
     @Column()
-    password!: string;
+    password: string;
 
     
     @Column()
-    image!: string;
+    image: string;
 
     
     @Column()
-    active!: boolean;
+    active: boolean;
 
    
     @Column()
-    difficulty!: boolean;
+    difficulty: boolean;
 
     
     @OneToOne(() => people)
     @JoinColumn({ name: "people_id" })
-    person!: people;
+    person: people;
 }

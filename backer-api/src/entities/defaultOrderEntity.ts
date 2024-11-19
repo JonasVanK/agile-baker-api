@@ -4,14 +4,14 @@ import { sites } from "./siteEntity";
 
 @ObjectType()
 @Entity({ schema: "Bakerij", name: "default_orders" })
-export class DefaultOrder {
+export class default_orders {
     @PrimaryGeneratedColumn()
-    id!: number;
+    id: number;
 
     @Column()
-    day_of_week!: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+    day_of_week: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 
     @ManyToOne(() => sites)
     @JoinColumn({ name: "sites_id" })
-    site!: sites;
+    site: sites;
 }

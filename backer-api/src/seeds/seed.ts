@@ -7,6 +7,7 @@ import { orders } from '../entities/orderEntity';
 import { default_orders } from '../entities/defaultOrderEntity';
 import { order_has_product } from '../entities/orderHasProductEntity';
 import { default_order_has_product } from '../entities/defaultOrderHasProductEntity';
+import { hashPassword} from '../utils/hashPassword'
 
 async function seedPeople() {
     const peopleRepository = AppDataSource.getRepository(people);
@@ -53,9 +54,9 @@ async function seedEmployees() {
     if (!john || !jane || !jim) throw new Error("Required People not found.");
 
     const employeesData = [
-        { person: john, is_admin: true, password: 'password123', image: 'employee1.png', active: true, difficulty: false },
-        { person: jane, is_admin: false, password: 'password456', image: 'employee2.png', active: true, difficulty: true },
-        { person: jim, is_admin: false, password: 'password789', image: 'employee3.png', active: true, difficulty: false }
+        { person: john, is_admin: true, password:  hashPassword('password123', john.id + "_" + john.first_name), image: 'employee1.png', active: true, difficulty: false },
+        { person: jane, is_admin: false, password: hashPassword('password456', jane.id + "_" + jane.first_name), image: 'employee2.png', active: true, difficulty: true },
+        { person: jim, is_admin: false, password: hashPassword('password789', jim.id + "_" + jim.first_name), image: 'employee3.png', active: true, difficulty: false }
     ];
     const employeeEntities = employeesData.map(data => employeeRepository.create(data));
     await employeeRepository.save(employeeEntities);

@@ -9,51 +9,51 @@ import { employees } from "./employeeEntity";
 export class orders {
     
     @PrimaryGeneratedColumn()
-    id!: number;
+    id: number;
 
     
     @Column()
-    price!: number;
+    price: number;
 
     
     @Column()
-    payed!: boolean;
+    payed: boolean;
 
     
     @Column()
-    completed!: boolean;
+    completed: boolean;
 
    
     @Column()
-    order_placed_date!: Date;
+    order_placed_date: Date;
 
     
     @Column()
-    order_date!: Date;
+    order_date: Date;
 
    
     @Column({ nullable: true })
-    order_handeled_date!: Date;
+    order_handeled_date: Date;
 
     
     @Column({ nullable: true })
-    payment_type!: 'cash' | 'payconic';
+    payment_type: 'cash' | 'payconic';
 
    
     @ManyToOne(() => people)
     @JoinColumn({ name: "people_id" })
-    person!: number;
+    person: number;
 
    
     @Column({ name: "employees_created_order_id", nullable: true })
-    created_by_employee!: number;
+    created_by_employee: number;
 
     @Field( { nullable: true })
     @Column({ name: "employees_handeled_order_id", nullable: true })
-    handeled_by_employee!: number;
+    handeled_by_employee: number;
 
     @Field( { nullable: true })
     @ManyToOne(() => sites)
     @JoinColumn({ name: "sites_id" })
-    site!: number;
+    site: number;
 }

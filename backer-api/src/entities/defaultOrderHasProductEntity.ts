@@ -8,23 +8,23 @@ import { default_orders } from "./defaultOrderEntity";
 export class default_order_has_product {
     
     @PrimaryColumn()
-    default_orders_id!: number;
+    default_orders_id: number;
 
    
     @PrimaryColumn()
-    products_id!: number;
+    products_id: number;
 
     
     @Column()
-    amount!: number;
+    amount: number;
 
     
     @ManyToOne(() => products)
     @JoinColumn({ name: "products_id" })
-    product!: number;
+    product: number;
 
     
     @ManyToOne(() => default_orders)
     @JoinColumn({ name: "default_orders_id" })
-    defaultOrder!: number;
+    defaultOrder: number;
 }

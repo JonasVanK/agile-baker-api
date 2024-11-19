@@ -6,21 +6,21 @@ import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
 export class products {
     
     @PrimaryGeneratedColumn()
-    id!: number;
+    id: number;
 
    
     @Column()
-    product_name!: string;
+    product_name: string;
 
     
     @Column()
-    price!: number;
+    price: number;
 
     
     @Column()
-    image!: string;
+    image: string;
 
    
     @Column()
-    day_of_week!: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+    day_of_week: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 }

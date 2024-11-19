@@ -8,17 +8,17 @@ import { default_orders } from "./defaultOrderEntity";
 export class sites {
    
     @PrimaryGeneratedColumn()
-    id!: number;
+    id: number;
 
    
     @Column()
-    name!: string;
+    name: string;
 
    
     @OneToMany(() => orders, order => order.site)
-    orders!: orders;
+    orders: orders;
 
     
     @OneToMany(() => default_orders, defaultOrder => defaultOrder.site)
-    defaultOrders!: default_orders;
+    defaultOrders: default_orders;
 }
