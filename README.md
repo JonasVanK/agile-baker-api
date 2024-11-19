@@ -75,7 +75,7 @@ function authenticateToken(req: Request, res: Response, next: NextFunction): voi
 ### Response
 ```json
 {
-    "accesToken": "HierDanEenAccesToken"
+    "accessToken": "HierDanEenAccesToken"
 }
 ```
 # Documentation of the GraphQL endpoints

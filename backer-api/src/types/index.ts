@@ -8,7 +8,9 @@ export interface User{
     difficulty: boolean
     image: string
 }
-
+export interface AuthenticatedRequest extends Request {
+    user?: User; // You can replace `any` with the specific type of your user object
+  }
 export interface Product {
     id: number;
     product_name: string;

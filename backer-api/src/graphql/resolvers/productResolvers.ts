@@ -1,7 +1,7 @@
 import { query } from '../../database/db';
-import { ProductInput } from '../../types';
 import { products } from '../../entities/productEntity';
-import { getRepository } from 'typeorm';
+import AppDataSource from '../../ormconfig';
+import { AuthenticatedRequest } from '../../types';
 
 
 
@@ -66,15 +66,33 @@ export const productResolvers = {
     },
   },
   Mutation: {
-    createProduct: async (_: unknown, args: { product: ProductInput }) => {
-      const productRepository = getRepository(products);
+    createProduct: async (_: unknown, { product }: { product: { product_name: string; price: number; image: string; day_of_week: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" } }
+      ,context : {raw: AuthenticatedRequest}) => {
+      try{
+        if (context.raw && context.raw.user) {
+          const user = context.raw.user;     
+          if(!user.isAdmin)    
+            throw new Error('NO_ADMIN')
+        }
+
+        const productRepository = AppDataSource.getRepository(products);
+        const validDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+      if (!validDays.includes(product.day_of_week)) {
+        throw new Error("INVALID_DAY_OF_WEEK");
+      }
       const newProduct = productRepository.create({
-        product_name: args.product.product_name,
-        price: args.product.price,
-        image: args.product.image,
-        day_of_week: args.product.day_of_week,
-      } as Partial<products>);
+        product_name: product.product_name,
+        price: product.price,
+        image: product.image,
+        day_of_week: product.day_of_week,
+      });
       return productRepository.save(newProduct);
-    },
-},
+    }catch(err){
+      if(err instanceof Error && err.message === 'INVALID_DAY_OF_WEEK')
+        throw new Error('Failed to create product, Invalid day of week');
+      else if(err instanceof Error && err.message === 'NO_ADMIN')
+        throw new Error('Failed to create product, You need to be admin ore higher');
+    }
+  },
+  },
 };

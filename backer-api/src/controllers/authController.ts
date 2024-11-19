@@ -89,10 +89,10 @@ export async function Login(req: Request, res: Response): Promise<void> {
       active: user.active,
       image: user.image
     } as User
-    const accesToken = generateAccessToken(userType, false)
+    const accessToken = generateAccessToken(userType, false)
     const resetRefreshtoken = generateAccessToken(userType, true)
     res.cookie('refreshToken', resetRefreshtoken,{httpOnly: true, secure: true})
-    res.json({accesToken: accesToken})
+    res.json({accessToken: accessToken})
   } catch(err) {
     if (err instanceof Error) {
       res.status(500).json({ message: err.message });
