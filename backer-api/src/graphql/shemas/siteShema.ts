@@ -10,4 +10,12 @@ export const siteShema = buildSchema(`
         getSites: [Site!]!
         getSite(id: ID!): Site!
     }
+    
+    input SiteInput{
+        name: String!
+    }
+    
+    type Mutation{
+        createSite(site: SiteInput!): Site!
+    }
 `);
