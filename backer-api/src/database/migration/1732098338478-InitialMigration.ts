@@ -1,10 +1,16 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class InitialDatabase1732093521830 implements MigrationInterface {
-    name = 'InitialDatabase1732093521830'
+export class InitialMigration1732098338478 implements MigrationInterface {
+    name = 'InitialMigration1732098338478'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
+        // Drop existing schema (if any)
+        await queryRunner.query(`DROP SCHEMA IF EXISTS "Bakerij" CASCADE`);
+
+        // Create new schema
         await queryRunner.query(`CREATE SCHEMA IF NOT EXISTS "Bakerij"`);
+        
+        //create tables
         await queryRunner.query(`CREATE TABLE "Bakerij"."people" ("id" SERIAL NOT NULL, "first_name" character varying NOT NULL, "last_name" character varying NOT NULL, CONSTRAINT "PK_aa866e71353ee94c6cc51059c5b" PRIMARY KEY ("id"))`);
         await queryRunner.query(`CREATE TABLE "Bakerij"."employees" ("people_id" integer NOT NULL, "is_admin" boolean NOT NULL, "password" character varying NOT NULL, "image" character varying NOT NULL, "active" boolean NOT NULL, "difficulty" boolean NOT NULL, CONSTRAINT "PK_f7365b9fb1856b3a9dcd697df50" PRIMARY KEY ("people_id"))`);
         await queryRunner.query(`CREATE TABLE "Bakerij"."orders" ("id" SERIAL NOT NULL, "price" integer NOT NULL, "payed" boolean NOT NULL, "completed" boolean NOT NULL, "order_placed_date" TIMESTAMP NOT NULL, "order_date" TIMESTAMP NOT NULL, "order_handeled_date" TIMESTAMP, "payment_type" character varying, "people_id" integer, "employees_created_order_id" integer, "employees_handeled_order_id" integer, "sites_id" integer, CONSTRAINT "PK_710e2d4957aa5878dfe94e4ac2f" PRIMARY KEY ("id"))`);
@@ -44,6 +50,7 @@ export class InitialDatabase1732093521830 implements MigrationInterface {
         await queryRunner.query(`DROP TABLE "Bakerij"."orders"`);
         await queryRunner.query(`DROP TABLE "Bakerij"."employees"`);
         await queryRunner.query(`DROP TABLE "Bakerij"."people"`);
+        await queryRunner.query(`DROP SCHEMA IF EXISTS "Bakerij" CASCADE`);
     }
 
 }
