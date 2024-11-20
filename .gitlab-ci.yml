@@ -3,7 +3,7 @@ variables:
   DOCKER_IMAGE: docker:27.1
   RUNNER_TAG: "bakkerijRunner"
   IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH
-  IMAGE_NAME_LOCAL: $CI_REGISTRY_IMAGE/local:$CI_COMMIT_SHORT_SHA
+  IMAGE_NAME_LOCAL: $CI_REGISTRY_IMAGE/local
   DB_IMAGE_NAME: $CI_REGISTRY_IMAGE/postgres
   EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:$CI_COMMIT_SHORT_SHA
   GITLAB_ADVANCED_SAST_ENABLED: 'true'
@@ -145,7 +145,8 @@ build_image_local:
     - sed -i "s|^ORIGIN=.*|ORIGIN=*|" .env
     - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t $IMAGE_NAME_LOCAL .
+    - docker build -t $IMAGE_NAME_LOCAL:$CI_COMMIT_SHORT_SHA .
+    - docker image tag $IMAGE_NAME_LOCAL:$CI_COMMIT_SHORT_SHA $IMAGE_NAME_LOCAL:latest
     - docker push $IMAGE_NAME_LOCAL
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == '118-add-env-var-for-the-secure-coockie')
