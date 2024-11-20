@@ -526,7 +526,14 @@ fetch("/graphql", {
 
 `createProduct` is the endpoint for adding a new product to the system.
 
-### Possible Fields
+### Required Input Fields
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Possible outputfields
+- id
 - product_name 
 - price 
 - image 
@@ -538,5 +545,23 @@ fetch("/graphql", {
 {
   "query": "mutation { createProduct(product: { product_name: \"Brood\", price: 3.5, image: \"brood.jpg\", day_of_week: \"monday\" }) { id product_name price image day_of_week } }"
 }
+```
 
+## Body Content for `createSite` Mutation
+
+`createSite` is the endpoint for adding a new product to the system.
+
+### Required Input Fields
+- name 
+
+### Possible outputfields
+- id
+- name
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createSite(site: {name: \"My New azertgSite\"}) { id name } }"
+}
 ```
