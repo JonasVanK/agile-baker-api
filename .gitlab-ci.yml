@@ -145,9 +145,8 @@ build_image_local:
     - sed -i "s|^ORIGIN=.*|ORIGIN=*|" .env
     - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t $IMAGE_NAME_LOCAL:$CI_COMMIT_SHORT_SHA .
-    - docker image tag $IMAGE_NAME_LOCAL:$CI_COMMIT_SHORT_SHA $IMAGE_NAME_LOCAL:latest
-    - docker push $IMAGE_NAME_LOCAL:$CI_COMMIT_SHORT_SHA
+    - docker build -t $IMAGE_NAME_LOCAL .
+    - docker push $IMAGE_NAME_LOCAL
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == '118-add-env-var-for-the-secure-coockie')
 
