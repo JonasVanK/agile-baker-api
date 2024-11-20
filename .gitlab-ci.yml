@@ -5,7 +5,7 @@ variables:
   IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH
   IMAGE_NAME_LOCAL: $CI_REGISTRY_IMAGE/local:$CI_COMMIT_SHORT_SHA
   DB_IMAGE_NAME: $CI_REGISTRY/postgres
-  EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
+  EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:$CI_COMMIT_SHORT_SHA
   GITLAB_ADVANCED_SAST_ENABLED: 'true'
   DB_NAME_LOCAL: Bakerij
   DB_USER_LOCAL: postgres
@@ -48,6 +48,7 @@ workflow:
         DB_PORT: $DB_PORT_PRODUCTION
         BACKEND_PORT: $BACKEND_PORT_PRODUCTION
         FRONTEND_ORIGIN: $FRONTEND_ORIGIN_PRODUCTION
+    - if: $CI_COMMIT_BRANCH
 
 include:
   - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@0.1.0
