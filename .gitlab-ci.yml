@@ -148,7 +148,7 @@ build_image_local:
     - docker build -t $IMAGE_NAME_LOCAL .
     - docker push $IMAGE_NAME_LOCAL
   rules:
-    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == '118-add-env-var-for-the-secure-coockie')
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev')
 
 container_scanning:
   variables:
@@ -173,7 +173,6 @@ build_db_image:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_COMMIT_BRANCH == 'dev'
       changes: 
         - Database_creation.sql
-    - if: $CI_COMMIT_BRANCH == '118-add-env-var-for-the-secure-coockie'
 
 
 code_tests:
