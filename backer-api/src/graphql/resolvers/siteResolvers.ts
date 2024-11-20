@@ -48,22 +48,21 @@ export const siteResolvers = {
           if (!user.isAdmin)
             throw new Error('NO_ADMIN')
         }
-
         const siteRepository = AppDataSource.getRepository(sites);
-        const existingSite = await siteRepository.findOneBy({ name: site.name })
-        console.log(existingSite)
-        if (existingSite !== null)
+        const existingSite = await siteRepository.findOneBy({ name: site.name });
+        if (existingSite) 
           throw new Error('DUBBLE');
         const newSite = siteRepository.create({
           name: site.name
         });
+        console.log(newSite)
         return siteRepository.save(newSite);
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_ADMIN')
           throw new Error('Failed to create site, you need to be admin or higher');
-        else if (err instanceof Error && err.message === 'DUBBLE')
+        else if (err instanceof Error && err.message === 'DUBBLE'){
           throw new Error('Failed to create site, site already exists');
-
+        }
       }
     },
   }
