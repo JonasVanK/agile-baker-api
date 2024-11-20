@@ -78,7 +78,7 @@ describe("GetRefreshToken middleware", () => {
       httpOnly: true,
       secure: false 
     });
-    expect(res.json).toHaveBeenCalledWith({ accesToken: "newAccessToken" });
+    expect(res.json).toHaveBeenCalledWith({ accessToken: "newAccessToken" });
   });
  
   it("should send 500 when error", () => {
