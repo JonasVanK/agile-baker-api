@@ -184,6 +184,8 @@ code_tests:
   before_script:
     - cd backer-api
     - npm install
+    - cp .env.example .env
+    - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
   script:
     - npm run test:ci
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
