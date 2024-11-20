@@ -13,7 +13,7 @@ export class products {
     product_name: string;
 
     
-    @Column()
+    @Column('float')
     price: number;
 
     

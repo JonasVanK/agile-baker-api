@@ -26,6 +26,7 @@ export function authenticateToken(req: AuthenticatedRequest, res: Response, next
             }
             return res.status(500).json({ message: 'Internal server error' });
           }
+
         req.user = user as User
         next()
     })

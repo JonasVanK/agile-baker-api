@@ -34,12 +34,12 @@ export function GetRefreshToken(req: Request, res: Response): void {
           
         }
         const userType: User = {id: user.id, firstName: user.firstName, lastName: user.lastName, isAdmin: user.isAdmin, difficulty: user.difficulty, active: user.active, image: user.image} as User
-        const accesToken = generateAccessToken(userType, false)
+        const accessToken = generateAccessToken(userType, false)
         const resetRefreshtoken = generateAccessToken(userType, true)
         res.cookie('refreshToken', resetRefreshtoken,{httpOnly: true, secure: true, sameSite: "none"})
 
         
-        res.json({ accesToken })
+        res.json({ accessToken })
         
     })
 }
@@ -89,10 +89,10 @@ export async function Login(req: Request, res: Response): Promise<void> {
       active: user.active,
       image: user.image
     } as User
-    const accesToken = generateAccessToken(userType, false)
+    const accessToken = generateAccessToken(userType, false)
     const resetRefreshtoken = generateAccessToken(userType, true)
     res.cookie('refreshToken', resetRefreshtoken,{httpOnly: true, secure: true, sameSite: "none"})
-    res.json({accesToken: accesToken})
+    res.json({accessToken})
   } catch(err) {
     if (err instanceof Error) {
       res.status(500).json({ message: err.message });
