@@ -15,3 +15,4 @@ export class default_orders {
     @JoinColumn({ name: "sites_id" })
     site: sites;
 }
+

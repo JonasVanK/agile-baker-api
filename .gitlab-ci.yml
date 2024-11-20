@@ -2,10 +2,14 @@ variables:
   NODE_IMAGE: node:23
   DOCKER_IMAGE: docker:27.1
   RUNNER_TAG: "bakkerijRunner"
-  IMAGE_NAME: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/$CI_COMMIT_BRANCH
-  DB_IMAGE_NAME: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/backend/postgres
-  EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:latest
+  IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH
+  IMAGE_NAME_LOCAL: $CI_REGISTRY_IMAGE/local
+  DB_IMAGE_NAME: $CI_REGISTRY_IMAGE/postgres
+  EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:$CI_COMMIT_SHORT_SHA
   GITLAB_ADVANCED_SAST_ENABLED: 'true'
+  DB_NAME_LOCAL: Bakerij
+  DB_USER_LOCAL: postgres
+  DB_PASS_LOCAL: Azerty123!
 
 
 stages:
@@ -14,6 +18,37 @@ stages:
   - test
   - push-to-gcp
   - deploy-to-gcp
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'dev'
+      variables:
+        DB_NAME: $DB_NAME_DEV
+        DB_PASS: $DB_PASS_DEV
+        DB_USER: $DB_USER_DEV
+        DB_HOST: $DB_HOST_DEV
+        DB_PORT: $DB_PORT_DEV
+        BACKEND_PORT: $BACKEND_PORT_DEV
+        FRONTEND_ORIGIN: $FRONTEND_ORIGIN_DEV
+    - if: $CI_COMMIT_BRANCH == 'staging'
+      variables:
+        DB_NAME: $DB_NAME_STAGING
+        DB_PASS: $DB_PASS_STAGING
+        DB_USER: $DB_USER_STAGING
+        DB_HOST: $DB_HOST_STAGING
+        DB_PORT: $DB_PORT_STAGING
+        BACKEND_PORT: $BACKEND_PORT_STAGING
+        FRONTEND_ORIGIN: $FRONTEND_ORIGIN_STAGING
+    - if: $CI_COMMIT_BRANCH == 'production'
+      variables:
+        DB_NAME: $DB_NAME_PRODUCTION
+        DB_PASS: $DB_PASS_PRODUCTION
+        DB_USER: $DB_USER_PRODUCTION
+        DB_HOST: $DB_HOST_PRODUCTION
+        DB_PORT: $DB_PORT_PRODUCTION
+        BACKEND_PORT: $BACKEND_PORT_PRODUCTION
+        FRONTEND_ORIGIN: $FRONTEND_ORIGIN_PRODUCTION
+    - when: always
 
 include:
   - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@0.1.0
@@ -73,17 +108,47 @@ build_image:
     - sed -i "/^DB_NAME=/ s/\$/$DB_NAME/" .env
     - sed -i "/^DB_USER=/ s/\$/$DB_USER/" .env
     - sed -i "/^DB_PASSWORD=/ s/\$/$DB_PASSWORD/" .env
-    - sed -i "/^DB_HOST=/ s/\$/$DB_HOST_DEV/" .env
+    - sed -i "/^DB_HOST=/ s/\$/$DB_HOST/" .env
     - sed -i "/^DB_PORT=/ s/\$/$DB_PORT/" .env
     - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
     - sed -i "s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|" .env
+    - sed -i "/^DEV_ENV=/ s/\$/$CI_COMMIT_BRANCH/" .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
+
+build_image_local:
+  stage: build
+  image: $DOCKER_IMAGE
+  tags:
+    - "bakkerijRunner"
+  services:
+    - $DOCKER_IMAGE-dind
+  before_script:
+    - cd backer-api
+  script:
+    - cp .env.example .env
+    - echo $DB_PASS > pass.txt
+    - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
+    - sed -i "/^DB_NAME=/ s/\$/$DB_NAME_LOCAL/" .env
+    - sed -i "/^DB_USER=/ s/\$/$DB_USER_LOCAL/" .env
+    - sed -i "/^DB_PASSWORD=/ s/\$/$DB_PASS_LOCAL/" .env
+    - sed -i "/^DB_HOST=/ s/\$/postgres/" .env
+    - sed -i "/^DB_PORT=/ s/\$/5432/" .env
+    - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
+    - sed -i "s|^ORIGIN=.*|ORIGIN=*|" .env
+    - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $IMAGE_NAME_LOCAL .
+    - docker push $IMAGE_NAME_LOCAL
+  rules:
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev')
 
 container_scanning:
   variables:
@@ -102,7 +167,7 @@ build_db_image:
     - cd database
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build --build-arg DB_NAME=$DB_NAME --build-arg DB_USER=$DB_USER --build-arg DB_PASS=$DB_PASS -t $DB_IMAGE_NAME .
+    - docker build --build-arg DB_NAME=$DB_NAME_LOCAL --build-arg DB_USER=$DB_USER_LOCAL --build-arg DB_PASS=$DB_PASS_LOCAL -t $DB_IMAGE_NAME .
     - docker push $DB_IMAGE_NAME
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_COMMIT_BRANCH == 'dev'
@@ -118,6 +183,8 @@ code_tests:
   before_script:
     - cd backer-api
     - npm install
+    - cp .env.example .env
+    - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
   script:
     - npm run test:ci
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/

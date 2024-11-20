@@ -1,4 +1,4 @@
-import { Field, Float, Int, ObjectType } from "type-graphql";
+import { Field,  ObjectType } from "type-graphql";
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
 import { people } from "./peopleEntity";
 import { sites } from "./siteEntity";
@@ -44,12 +44,13 @@ export class orders {
     @JoinColumn({ name: "people_id" })
     person: number;
 
-   
-    @Column({ name: "employees_created_order_id", nullable: true })
+    @ManyToOne(() => employees)
+    @JoinColumn({ name: "employees_created_order_id"})
     created_by_employee: number;
 
     @Field( { nullable: true })
-    @Column({ name: "employees_handeled_order_id", nullable: true })
+    @ManyToOne(() => employees)
+    @JoinColumn({ name: "employees_handeled_order_id" })
     handeled_by_employee: number;
 
     @Field( { nullable: true })

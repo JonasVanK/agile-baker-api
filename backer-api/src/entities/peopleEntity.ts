@@ -1,4 +1,3 @@
-import { Field, Int } from "type-graphql"
 import { Entity, Column, PrimaryGeneratedColumn } from "typeorm"
 
 @Entity({ schema: "Bakerij", name: "people" })

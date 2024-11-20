@@ -12,6 +12,11 @@ app.use(cors(corsOptions))
 app.use(coockieParser())
 app.use(express.json())
 app.use('/', authRoute)
-app.use('/graphql', authenticateToken, createHandler({schema}))
+app.use('/graphql',authenticateToken, createHandler({
+    schema,
+    context: req => ({
+        raw: req.raw
+    })
+}));
 
 export default app;
