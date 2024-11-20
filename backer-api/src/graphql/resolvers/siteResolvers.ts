@@ -55,7 +55,6 @@ export const siteResolvers = {
         const newSite = siteRepository.create({
           name: site.name
         });
-        console.log(newSite)
         return siteRepository.save(newSite);
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_ADMIN')
