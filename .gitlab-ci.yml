@@ -48,7 +48,7 @@ workflow:
         DB_PORT: $DB_PORT_PRODUCTION
         BACKEND_PORT: $BACKEND_PORT_PRODUCTION
         FRONTEND_ORIGIN: $FRONTEND_ORIGIN_PRODUCTION
-    - if: 'true'
+    - when: always
 
 include:
   - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@0.1.0
