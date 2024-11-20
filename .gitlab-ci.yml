@@ -137,7 +137,7 @@ build_image_local:
     - sed -i "/^DB_NAME=/ s/\$/$DB_NAME_LOCAL/" .env
     - sed -i "/^DB_USER=/ s/\$/$DB_USER_LOCAL/" .env
     - sed -i "/^DB_PASSWORD=/ s/\$/$DB_PASS_LOCAL/" .env
-    - sed -i "/^DB_HOST=/ s/\$/localhost/" .env
+    - sed -i "/^DB_HOST=/ s/\$/postgres/" .env
     - sed -i "/^DB_PORT=/ s/\$/5432/" .env
     - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
