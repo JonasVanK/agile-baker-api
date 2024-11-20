@@ -91,7 +91,7 @@ export const productResolvers = {
         if (err instanceof Error && err.message === 'INVALID_DAY_OF_WEEK')
           throw new Error('Failed to create product, Invalid day of week');
         else if (err instanceof Error && err.message === 'NO_ADMIN')
-          throw new Error('Failed to create product, You need to be admin ore higher');
+          throw new Error('Failed to create product, you need to be admin or higher');
       }
     },
   },
