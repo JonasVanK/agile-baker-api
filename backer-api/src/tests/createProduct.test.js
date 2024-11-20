@@ -107,6 +107,6 @@ describe('createProduct Mutation', () => {
         },
         mockContext
       )
-    ).rejects.toThrow('Failed to create product, You need to be admin ore higher');
+    ).rejects.toThrow('Failed to create product, you need to be admin or higher');
   });
 });
