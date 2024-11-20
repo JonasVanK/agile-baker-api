@@ -164,9 +164,9 @@ afterEach(() => {
 
     await Login(req, res);
 
-    expect(res.cookie).toHaveBeenCalledWith('refreshToken', 'mockRefreshToken', { httpOnly: true, secure: true });
+    expect(res.cookie).toHaveBeenCalledWith('refreshToken', 'mockRefreshToken', { httpOnly: true, secure: true, sameSite: "none" });
 
-    expect(res.json).toHaveBeenCalledWith({ accesToken: mockAccessToken });
+    expect(res.json).toHaveBeenCalledWith({ accessToken: mockAccessToken });
 
     expect(res.status).not.toHaveBeenCalledWith(500);
   });

@@ -77,9 +77,10 @@ describe("GetRefreshToken middleware", () => {
 
     expect(res.cookie).toHaveBeenCalledWith("refreshToken", "newRefreshToken", {
       httpOnly: true,
-      secure: true
+      secure: true, 
+      sameSite: "none"
     });
-    expect(res.json).toHaveBeenCalledWith({ accesToken: "newAccessToken" });
+    expect(res.json).toHaveBeenCalledWith({ accessToken: "newAccessToken" });
   });
   it("should send 500 when error", () => {
     req.cookies = { refreshToken: "validToken" };
