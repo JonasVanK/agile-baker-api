@@ -8,7 +8,6 @@ import { default_orders } from '../entities/defaultOrderEntity';
 import { order_has_product } from '../entities/orderHasProductEntity';
 import { default_order_has_product } from '../entities/defaultOrderHasProductEntity';
 import { hashPassword} from '../utils/hashPassword'
-import { Not, IsNull } from 'typeorm';
 
 async function seedPeople() {
     const peopleRepository = AppDataSource.getRepository(people);
