@@ -13,8 +13,8 @@ export class products {
     product_name: string;
 
     
-    @Column('float')
-    price: number;
+    @Column({type: "decimal"})
+    price: number; 
 
     
     @Column()
