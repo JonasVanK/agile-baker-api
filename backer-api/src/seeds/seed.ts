@@ -175,17 +175,18 @@ async function seedOrderHasProducts() {
     const productRepository = AppDataSource.getRepository(products);
 
     const order = await orderRepository.find({
-        where: {
-            price: Not(IsNull()), // Fetch orders where price is not null
+        order: {
+            id: "DESC", 
         },
-        take: 3, // Limit the result to 3 orders
+        take: 3, 
     });
     
-    if (orders.length < 3) {
+    
+    if (order.length < 3) {
         throw new Error("Not enough orders found with a non-null price.");
     }
     
-    const [order1, order2, order3] = order; // Extract the three orders
+    const [order1, order2, order3] = order; 
     
 
     const product1 = await productRepository.findOneBy({ product_name: "Bread" });
