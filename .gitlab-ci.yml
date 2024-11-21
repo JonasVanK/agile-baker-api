@@ -1,5 +1,5 @@
 variables:
-  NODE_IMAGE: node:23
+  NODE_IMAGE: node:23.1.0
   DOCKER_IMAGE: docker:27.1
   RUNNER_TAG: "bakkerijRunner"
   IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH
@@ -181,7 +181,7 @@ build_db_image:
     - docker build --build-arg DB_NAME=$DB_NAME_LOCAL --build-arg DB_USER=$DB_USER_LOCAL --build-arg DB_PASS=$DB_PASS_LOCAL -t $DB_IMAGE_NAME .
     - docker push $DB_IMAGE_NAME
   rules:
-    - if: $CI_PIPELINE_SOURCE != 'schedule'
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
       when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_COMMIT_BRANCH == 'dev'
       changes: 
