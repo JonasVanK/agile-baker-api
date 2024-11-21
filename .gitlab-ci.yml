@@ -58,7 +58,9 @@ include:
       source: $IMAGE_NAME
       target: $EXTERNAL_IMAGE_NAME
     rules:
-      - if: $CI_COMMIT_BRANCH == 'dev' && $CI_PIPELINE_SOURCE != 'schedule'
+      - if: $CI_PIPELINE_SOURCE == 'schedule'
+        when: never
+      - if: $CI_COMMIT_BRANCH == 'dev'
 
   - component: gitlab.com/google-gitlab-components/cloud-run/deploy-cloud-run@0.1.0
     inputs:
@@ -68,6 +70,8 @@ include:
       region: europe-west1
       service: api-bakkerij2
     rules:
+      - if: $CI_PIPELINE_SOURCE == 'schedule'
+        when: never
       - if: $CI_COMMIT_BRANCH == 'dev' && $CI_PIPELINE_SOURCE != 'schedule'
 
   - template: Jobs/SAST.latest.gitlab-ci.yml
@@ -120,6 +124,8 @@ build_image:
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
   rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
+      when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
 
 build_image_local:
@@ -149,12 +155,16 @@ build_image_local:
     - docker build -t $IMAGE_NAME_LOCAL .
     - docker push $IMAGE_NAME_LOCAL
   rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
+      when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev')
 
 container_scanning:
   variables:
     CS_IMAGE: $IMAGE_NAME
   rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
+      when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
 
 build_db_image:
@@ -171,6 +181,8 @@ build_db_image:
     - docker build --build-arg DB_NAME=$DB_NAME_LOCAL --build-arg DB_USER=$DB_USER_LOCAL --build-arg DB_PASS=$DB_PASS_LOCAL -t $DB_IMAGE_NAME .
     - docker push $DB_IMAGE_NAME
   rules:
+    - if: $CI_PIPELINE_SOURCE != 'schedule'
+      when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_COMMIT_BRANCH == 'dev'
       changes: 
         - Database_creation.sql
