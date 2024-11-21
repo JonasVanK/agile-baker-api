@@ -565,3 +565,35 @@ fetch("/graphql", {
   "query": "mutation { createSite(site: {name: \"My New azertgSite\"}) { id name } }"
 }
 ```
+
+
+
+## Body Content for `createEmployee` Mutation
+
+`createEmployee` is the endpoint for adding a new employee to the system.
+
+### Required Input Fields
+- first_name
+- last_name
+- password
+- is_admin
+- image
+- active
+- difficulty
+
+### Possible outputfields
+- id
+- first_name
+- last_name
+- is_admin
+- image
+- active
+- difficulty
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createEmployee(employee: { first_name: \"o\", last_name: \"o\", password: \"password123\", is_admin: true, image: \"https://example.com/image.jpg\", active: true, difficulty: false }) { id first_name last_name is_admin image active difficulty } }"
+}
+```
