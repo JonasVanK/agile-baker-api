@@ -58,7 +58,7 @@ include:
       source: $IMAGE_NAME
       target: $EXTERNAL_IMAGE_NAME
     rules:
-      - if: $CI_COMMIT_BRANCH == 'dev'
+      - if: $CI_COMMIT_BRANCH == 'dev' && $CI_PIPELINE_SOURCE != 'schedule'
 
   - component: gitlab.com/google-gitlab-components/cloud-run/deploy-cloud-run@0.1.0
     inputs:
@@ -68,7 +68,7 @@ include:
       region: europe-west1
       service: api-bakkerij2
     rules:
-      - if: $CI_COMMIT_BRANCH == 'dev'
+      - if: $CI_COMMIT_BRANCH == 'dev' && $CI_PIPELINE_SOURCE != 'schedule'
 
   - template: Jobs/SAST.latest.gitlab-ci.yml
     rules:
