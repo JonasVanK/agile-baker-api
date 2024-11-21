@@ -549,7 +549,7 @@ fetch("/graphql", {
 
 ## Body Content for `createSite` Mutation
 
-`createSite` is the endpoint for adding a new product to the system.
+`createSite` is the endpoint for adding a new site to the system.
 
 ### Required Input Fields
 - name 
@@ -563,5 +563,23 @@ fetch("/graphql", {
 ```json
 {
   "query": "mutation { createSite(site: {name: \"My New azertgSite\"}) { id name } }"
+}
+```
+## Body Content for `deleteSite` Mutation
+
+`deleteSite` is the endpoint for deleting a site from the system.
+
+### Required Input Fields
+- id 
+
+### Possible outputfields
+- id
+- name
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteSite(id: \"1\") { id name }}"
 }
 ```
