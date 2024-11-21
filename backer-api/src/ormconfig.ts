@@ -9,7 +9,6 @@ import { products } from './entities/productEntity';
 import { order_has_product } from './entities/orderHasProductEntity';
 import { default_orders } from './entities/defaultOrderEntity';
 import { default_order_has_product } from './entities/defaultOrderHasProductEntity';
-//import {} from './database/migration/1732098338478-InitialMigration';
 
 dotenv.config();
 
