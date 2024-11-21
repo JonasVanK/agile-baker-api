@@ -56,5 +56,5 @@ export class orders {
     @Field(() => sites, { nullable: true })
     @ManyToOne(() => sites, { nullable: true })
     @JoinColumn({ name: "sites_id" })
-    site: sites | null ;
+    site: sites ;
 }

@@ -2,10 +2,7 @@ import { query } from '../../database/db';
 import { AuthenticatedRequest } from '../../types';
 import AppDataSource from '../../ormconfig';
 import { sites } from '../../entities/siteEntity'
-import { orders } from '../../entities/orderEntity';
 import { default_orders } from '../../entities/defaultOrderEntity';
-import { default_order_has_product } from '../../entities/defaultOrderHasProductEntity';
-import { In } from 'typeorm';
 export const siteResolvers = {
   Query: {
     getSites: async () => {
@@ -69,67 +66,50 @@ export const siteResolvers = {
       }
     },
     deleteSite: async (_: unknown, { id }: { id: number }, context: { raw: AuthenticatedRequest }) => {
-      const queryRunner = AppDataSource.createQueryRunner();
-
       try {
-        // Check if user is admin
-        if (context.raw && context.raw.user && !context.raw.user.isAdmin) {
-          throw new Error('NO_ADMIN');
+        if (context.raw && context.raw.user) {
+          const user = context.raw.user;
+          if (!user.isAdmin)
+            throw new Error('NO_ADMIN');
         }
 
-        const siteRepository = AppDataSource.getRepository(sites);
+        const entityManager = AppDataSource.manager;
 
-        // Start a transaction
-        await queryRunner.startTransaction();
+        return await entityManager.transaction(async (transactionalEntityManager) => {
+          const site = await transactionalEntityManager.findOne(sites, { where: { id } });
+          if (!site)
+            throw new Error('NOT_FOUND');
 
-        // Find the site by ID
-        const siteToDelete = await siteRepository.findOneBy({ id });
-
-        if (!siteToDelete) {
-          throw new Error('SITE_NOT_FOUND');
-        }
-
-        // Update all orders related to the site, set siteId to 0
-        await queryRunner.manager.update(orders, { site: id }, { site: null });
-
-
-        const defaultOrders = await queryRunner.manager.find(default_orders, {
-          where: { site: { id: id } },
-        });
-
-        if (defaultOrders.length > 0) {
-          const defaultOrderIds = defaultOrders.map((order) => order.id);
-
-          // Delete associated default_order_has_product entries
-          await queryRunner.manager.delete(default_order_has_product, {
-            defaultOrder: In(defaultOrderIds),
+          // Verwijder gerelateerde default_orders_has_products
+          const defaultOrders = await transactionalEntityManager.find(default_orders, {
+            where: { site: { id } } // Relatie correct specificeren
           });
-          
-          // Delete the default orders
-          await queryRunner.manager.delete(default_orders, { site: { id: id } });
-        }
-          // Remove the site itself
-          await queryRunner.manager.remove(sites, siteToDelete);
-          // Commit the transaction
-          await queryRunner.commitTransaction();
 
-          return siteToDelete;
-        } catch (err) {
-          // Rollback the transaction in case of an error
-          await queryRunner.rollbackTransaction();
+          for (const defaultOrder of defaultOrders) {
+            await transactionalEntityManager.delete("default_orders_has_products", { default_orders_id: defaultOrder.id });
+          }
 
-          if (err instanceof Error && err.message === 'NO_ADMIN') {
-            throw new Error('Failed to delete site, you need to be admin or higher');
-          }
-          if (err instanceof Error && err.message === 'SITE_NOT_FOUND') {
-            throw new Error('Failed to delete site, site not found');
-          }
-          console.log(err)
-          throw new Error('An unexpected error occurred');
-        } finally {
-          // Release the query runner
-          await queryRunner.release();
+          // Verwijder default_orders
+          await transactionalEntityManager.delete(default_orders, { site: { id } });
+
+          // Zet site_id op NULL in orders
+          await transactionalEntityManager.update("orders", { site: { id } }, { site: null });
+
+          // Verwijder de site
+          await transactionalEntityManager.delete(sites, id);
+
+          // Retourneer de verwijderde site
+          return site;
+        });
+      } catch (err) {
+        if (err instanceof Error && err.message === 'NO_ADMIN') {
+          throw new Error('Failed to delete site, you need to be admin or higher');
+        } else if (err instanceof Error && err.message === 'NOT_FOUND') {
+          throw new Error('Failed to delete site, site not found');
+        } else {
+          throw new Error('Failed to delete site, unexpected error occurred');
         }
-      },
-    }
+      }
+    },
   }
+}
