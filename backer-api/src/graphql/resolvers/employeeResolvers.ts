@@ -61,7 +61,7 @@ export const employeeResolvers = {
     createEmployee: async (_: unknown, { employee }: { employee: { first_name: string, last_name: string, password: string, is_admin: boolean, image: string, active: boolean, difficulty: boolean } }, context: { raw: AuthenticatedRequest }) => {
       try {
         // Controleer of de gebruiker ingelogd is en admin is
-        const user = context.raw?.user;  // Zorg ervoor dat context.raw.user bestaat
+        const user = context.raw.user;  // Zorg ervoor dat context.raw.user bestaat
         if (!user) {
           throw new Error('User is not authenticated');
         }
