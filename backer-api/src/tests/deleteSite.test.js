@@ -110,7 +110,6 @@ describe('deleteSite Mutation', () => {
             // Call the resolver and expect an error
             await siteResolvers.Mutation.deleteSite(undefined, { id: 1 }, mockContext);
           } catch (error) {
-            console.log("Caught error:", error);  // Add logging to capture the error message
             // Ensure the error is the expected one
             expect(error.message).toBe('Failed to delete site, unexpected error occurred');
           }
