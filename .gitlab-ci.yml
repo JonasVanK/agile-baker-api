@@ -142,7 +142,7 @@ build_image_local:
     - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
-    - sed -i "s|^ORIGIN=.*|ORIGIN=http://localhost:3001/|" .env
+    - sed -i "s|^ORIGIN=.*|ORIGIN=http://localhost:3001|" .env
     - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_NAME_LOCAL .
