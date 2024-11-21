@@ -18,6 +18,7 @@ stages:
   - test
   - push-to-gcp
   - deploy-to-gcp
+  - db_reset
 
 workflow:
   rules:
@@ -57,7 +58,7 @@ include:
       source: $IMAGE_NAME
       target: $EXTERNAL_IMAGE_NAME
     rules:
-      - if: $CI_COMMIT_BRANCH == 'dev'
+      - if: $CI_COMMIT_BRANCH == 'dev' && $CI_PIPELINE_SOURCE != 'schedule'
 
   - component: gitlab.com/google-gitlab-components/cloud-run/deploy-cloud-run@0.1.0
     inputs:
@@ -67,7 +68,7 @@ include:
       region: europe-west1
       service: api-bakkerij2
     rules:
-      - if: $CI_COMMIT_BRANCH == 'dev'
+      - if: $CI_COMMIT_BRANCH == 'dev' && $CI_PIPELINE_SOURCE != 'schedule'
 
   - template: Jobs/SAST.latest.gitlab-ci.yml
     rules:
@@ -197,3 +198,29 @@ code_tests:
         - backer-api/junit.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
+
+db_reset:
+  stage: db_reset
+  image: $NODE_IMAGE
+  before_script:
+    - cd backer-api
+    - npm install
+    - cp .env.example .env
+    - echo $DB_PASS > pass.txt
+    - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
+    - sed -i "/^DB_NAME=/ s/\$/$DB_NAME/" .env
+    - sed -i "/^DB_USER=/ s/\$/$DB_USER/" .env
+    - sed -i "/^DB_PASSWORD=/ s/\$/$DB_PASSWORD/" .env
+    - sed -i "/^DB_HOST=/ s/\$/$DB_HOST/" .env
+    - sed -i "/^DB_PORT=/ s/\$/$DB_PORT/" .env
+    - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
+    - sed -i "s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|" .env
+    - sed -i "/^DEV_ENV=/ s/\$/$CI_COMMIT_BRANCH/" .env
+  script:
+    - npm run migration:revert
+    - npm run migration:run
+    - npm run seed
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
