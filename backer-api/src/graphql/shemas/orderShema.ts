@@ -39,15 +39,36 @@ export const orderShema = buildSchema(`
     order_handeled_date: String
     payment_type: String
     people: Person
-    employees_created_order: Employee
+    employees_created_order: Employee!
     employees_handeled_order: Employee
     site: Site
     products: [Product!]!
   }
-
+  
   type Query {
     getOrders: [Order]!
     getOrder(id: ID!): Order!
     getOrdersByDate(date: String!): [Order]!
+  }
+
+  input InputProduct {
+    id: ID!
+    amount: Int!
+  }
+
+  input OrderInput {
+    price: Float!
+    payed: Boolean!
+    completed: Boolean!
+    payment_type: String
+    order_date: String!
+    people_id: ID
+    site_id: ID
+    employee_id: ID!
+    products: [InputProduct!]!
+  }
+
+  type Mutation {
+    createOrder(order: OrderInput!): Order
   }
 `);

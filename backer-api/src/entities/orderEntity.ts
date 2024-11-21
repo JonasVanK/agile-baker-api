@@ -1,8 +1,9 @@
 import { Field,  ObjectType } from "type-graphql";
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from "typeorm";
 import { people } from "./peopleEntity";
 import { sites } from "./siteEntity";
 import { employees } from "./employeeEntity";
+import { order_has_product } from "./orderHasProductEntity";
 
 @ObjectType()
 @Entity({ schema: "Bakerij", name: "orders" })
@@ -12,7 +13,7 @@ export class orders {
     id: number;
 
     
-    @Column()
+    @Column({type: "numeric"})
     price: number;
 
     
@@ -42,19 +43,24 @@ export class orders {
    
     @ManyToOne(() => people)
     @JoinColumn({ name: "people_id" })
-    person: number;
+    person: people;
 
     @ManyToOne(() => employees)
     @JoinColumn({ name: "employees_created_order_id"})
-    created_by_employee: number;
+    created_by_employee: employees;
 
     @Field( { nullable: true })
     @ManyToOne(() => employees)
     @JoinColumn({ name: "employees_handeled_order_id" })
-    handeled_by_employee: number;
+    handeled_by_employee: employees;
 
-    @Field( { nullable: true })
+    @Field(() => sites, { nullable: true })
     @ManyToOne(() => sites)
     @JoinColumn({ name: "sites_id" })
-    site: number;
+    site: sites;
+
+    @OneToMany(() => order_has_product, (orderProduct) => orderProduct.order, {
+        cascade: true,
+      })
+      orderHasProducts: order_has_product[];
 }

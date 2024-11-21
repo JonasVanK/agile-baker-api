@@ -47,3 +47,19 @@ export interface Row {
 export interface AuthenticatedRequest extends Request {
     user?: User; // You can replace `any` with the specific type of your user object
   }
+
+interface OrderProductInput {
+    id: number
+    amount: number
+}
+export interface OrderInput {
+    price: number
+    payed: boolean
+    completed: boolean
+    order_date: string
+    payment_type: 'cash' | 'payconic'
+    people_id: number
+    site_id: number
+    employee_id: number
+    products: [OrderProductInput]
+}
