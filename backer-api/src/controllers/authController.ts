@@ -98,6 +98,13 @@ export async function Login(req: Request, res: Response): Promise<void> {
     return
   } 
 }
+
+export async function Logout(req: Request, res: Response): Promise<void> {
+  SetCookie(res, "")
+  res.json({message: "logged out"})
+ }
+
+
 function SetCookie(res: Response , resetRefreshtoken: string){
   if(process.env.DEV_ENV !== 'dev_local')
     res.cookie('refreshToken', resetRefreshtoken,{httpOnly: true, secure: true, sameSite: "none"})
