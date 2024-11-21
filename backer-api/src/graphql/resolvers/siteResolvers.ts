@@ -74,17 +74,19 @@ export const siteResolvers = {
         }
 
         const entityManager = AppDataSource.manager;
+        const siteRepository = AppDataSource.getRepository(sites);
+        const default_ordersRepository = AppDataSource.getRepository(default_orders);
 
         return await entityManager.transaction(async (transactionalEntityManager) => {
-          const site = await transactionalEntityManager.findOne(sites, { where: { id } });
+          const site = await siteRepository.findOneBy({ id: id });
           if (!site)
             throw new Error('NOT_FOUND');
-
           // Verwijder gerelateerde default_orders_has_products
-          const defaultOrders = await transactionalEntityManager.find(default_orders, {
-            where: { site: { id } } // Relatie correct specificeren
-          });
-
+          const defaultOrders = await default_ordersRepository.find({
+            where: {
+              site: { id }
+            }
+          })
           for (const defaultOrder of defaultOrders) {
             await transactionalEntityManager.delete("default_orders_has_products", { default_orders_id: defaultOrder.id });
           }
