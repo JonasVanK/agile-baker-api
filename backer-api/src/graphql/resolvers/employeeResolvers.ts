@@ -82,52 +82,32 @@ export const employeeResolvers = {
 
         const { first_name, last_name } = employee;
         const personRepository = AppDataSource.getRepository(people);
-        const existperson = await personRepository.findOneBy({ first_name, last_name })
+        let existperson = await personRepository.findOneBy({ first_name, last_name })
         const employeeRepository = AppDataSource.getRepository(employees);
-
-        let newEmployee = undefined
-
         if (existperson === null) {
 
-          const newPerson = personRepository.create({
+          existperson = personRepository.create({
             first_name,
             last_name,
           });
-          await personRepository.save(newPerson);
-
-          employee.password = hashPassword(employee.password, newPerson.id + "_" + newPerson.first_name);
-          const { is_admin, image, active, difficulty, password } = employee;
-          // Maak een nieuwe employee aan en sla deze op in de database
-          newEmployee = employeeRepository.create({
-            password,
-            is_admin,
-            image,
-            active,
-            difficulty,
-            person: newPerson
-          });
-
-
+          await personRepository.save(existperson);
         } else {
-          
           const existEmployee = await employeeRepository.findOneBy({people_id: existperson.id})
           if(existEmployee !== null)
             throw new Error('Already employee')
-          employee.password = hashPassword(employee.password, existperson.id + "_" + existperson.first_name);
-          const { is_admin, image, active, difficulty, password } = employee;
-          // Maak een nieuwe employee aan en sla deze op in de database
-          newEmployee = employeeRepository.create({
-            password,
-            is_admin,
-            image,
-            active,
-            difficulty,
-            person: existperson
-          });
         }
-
+        employee.password = hashPassword(employee.password, existperson.id + "_" + existperson.first_name);
+        const { is_admin, image, active, difficulty, password } = employee;
+        // Maak een nieuwe employee aan en sla deze op in de database
+        const newEmployee = employeeRepository.create({
+          password,
+          is_admin,
+          image,
+          active,
+          difficulty,
+          person: existperson
+        });
         const createdEmployee = await employeeRepository.save(newEmployee);
-        console.log(createdEmployee)
         // Retourneer de nieuw aangemaakte werknemer
         return {
           id: createdEmployee.people_id, // Zorg dat id correct is gemapt
@@ -154,7 +134,6 @@ export const employeeResolvers = {
             throw new Error('Failed to create employee, person already employee')
           }
         }
-
         // Algemene foutmelding voor onverwachte fouten
         throw new Error('Failed to create employee, unexpected error occurred');
       }
