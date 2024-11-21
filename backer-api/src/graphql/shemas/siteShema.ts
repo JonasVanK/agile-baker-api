@@ -17,5 +17,6 @@ export const siteShema = buildSchema(`
     
     type Mutation{
         createSite(site: SiteInput!): Site!
+        deleteSite(id: ID!): Site!
     }
 `);
