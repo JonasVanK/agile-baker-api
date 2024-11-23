@@ -59,7 +59,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
       return
     }
 
-    const [first_name, last_name] = username.split('.', 2);
+    const [first_name, last_name] = username.toLowerCase().split('.', 2);
     if (!first_name || !last_name || first_name.trim().length === 0 || last_name.trim().length === 0) {
       res.status(400).json({ errors: [{ message: 'Invalid username format, first and last name are required' }] });
       return;
