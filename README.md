@@ -566,6 +566,25 @@ fetch("/graphql", {
 }
 ```
 
+## Body Content for `deleteSite` Mutation
+
+`deleteSite` is the endpoint for deleting a site from the system.
+
+### Required Input Fields
+- id 
+
+### Possible outputfields
+- id
+- name
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteSite(id: \"1\") { id name }}"
+}
+```
+
 ## Body Content for `createEmployee` Mutation
 
 `createEmployee` is the endpoint for adding a new employee to the system.
@@ -596,21 +615,61 @@ fetch("/graphql", {
 }
 ```
 
-## Body Content for `deleteSite` Mutation
+## Body Content for `createOrder` Mutation
 
-`deleteSite` is the endpoint for deleting a site from the system.
+`createOrder` is the endpoint for adding a new order to the system.
 
 ### Required Input Fields
-- id 
+- price
+- payed
+- completed
+- payment_type
+- order_date
+- people_id
+- site_id
+- employee_id
+- products
+  - id
+  - amount
 
 ### Possible outputfields
-- id
-- name
+- id 
+- price 
+- payed 
+- completed 
+- order_placed_date 
+- order_date
+- order_handeled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handeled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
 
 ### Example Body 
 
 ```json
 {
-  "query": "mutation { deleteSite(id: \"1\") { id name }}"
+  "query": "mutation { createOrder(order: { price: 150.5, payed: true, completed: false, payment_type: \"cash\", order_date: \"2024-11-21\", people_id: \"1\", employee_id: \"3\", products: [ { id: \"10\", amount: 2 }, { id: \"20\", amount: 1 } ] }) { id price payed completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }"
 }
 ```

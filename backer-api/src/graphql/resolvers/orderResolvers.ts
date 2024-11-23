@@ -1,4 +1,10 @@
 import { query } from '../../database/db';
+import { employees } from '../../entities/employeeEntity';
+import { orders } from '../../entities/orderEntity';
+import { order_has_product } from '../../entities/orderHasProductEntity';
+import { products } from '../../entities/productEntity';
+import AppDataSource from '../../ormconfig';
+import { OrderInput } from '../../types';
 
 export const orderResolvers = {
   Query: {
@@ -355,5 +361,153 @@ export const orderResolvers = {
         throw new Error('Failed to fetch order');
       }
     },
+
   },
+  Mutation: {
+    createOrder: async (_: unknown, { order }: { order: OrderInput}) => {
+    try {
+      if (!order.people_id && !order.site_id) {
+        throw new Error('NO_RECIPIENT')
+      }
+      if (order.people_id && order.site_id) {
+        throw new Error('TO_MANY_RECIPIENTS')
+      }
+      console.log(order.price)
+      const orderRepository = AppDataSource.getRepository(orders);
+      const productRepository = AppDataSource.getRepository(products);
+      const employeeRepository = AppDataSource.getRepository(employees);
+      const orderHasProductsRepository = AppDataSource.getRepository(order_has_product);
+      const validPaymentType = ["payconic", "cash"];
+      if ((!order.payment_type && order.payed) || (!validPaymentType.includes(order.payment_type) && order.payed)) {
+        throw new Error("INVALID_PAYMENT_TYPE");
+      }
+      let order_handeled_date: Date|undefined = undefined
+      if (order.completed) {
+        order_handeled_date = new Date()
+      }
+    const employee = await employeeRepository.findOne({
+      where: {people_id: order.employee_id}
+    })
+    if (!employee) throw new Error("NO_EMPLOYEE");
+      if (!order.price) throw new Error("NO_PRICE");
+      const newOrder = orderRepository.create({
+        price: order.price,
+        payed: order.payed,
+        completed: order.completed,
+        order_placed_date: new Date(),
+        order_date: order.order_date,
+        order_handeled_date: order_handeled_date,
+        payment_type: order.payment_type,
+        created_by_employee: employee,
+      })
+
+      const savedOrder = await orderRepository.save(newOrder);
+      for (const productInput of order.products) {
+        const product = await productRepository.findOneBy({
+          id: productInput.id,
+        });
+  
+        if (!product) {
+          throw new Error(`Product with ID ${productInput.id} does not exist`);
+        }
+  
+        const orderHasProduct = orderHasProductsRepository.create({
+          orders_id: savedOrder.id,
+          products_id: product.id,
+          amount: productInput.amount,
+        });
+  
+        await orderHasProductsRepository.save(orderHasProduct);
+      }
+  
+      const completeOrder = await orderRepository.findOne({
+        where: { id: savedOrder.id },
+        relations: [
+          "person",
+          "site",
+          "created_by_employee",
+          "handeled_by_employee",
+          "orderHasProducts",
+          "orderHasProducts.product",
+        ],
+      });
+      if (!completeOrder) {
+        throw new Error("SAVE_FAILED");
+      }
+      const productsWithAmount = completeOrder.orderHasProducts.map((ohp) => ({
+        id: ohp.product.id,
+        product_name: ohp.product.product_name,
+        price: ohp.product.price, // Ensure correct type
+        image: ohp.product.image,
+        day_of_week: ohp.product.day_of_week,
+        amount: ohp.amount,
+      }));
+  
+      // Construct and return the complete order
+      return {
+        id: completeOrder.id,
+        price: completeOrder.price,
+        payed: completeOrder.payed,
+        completed: completeOrder.completed,
+        order_placed_date: completeOrder.order_placed_date.toISOString(),
+        order_date: completeOrder.order_date.toISOString(),
+        order_handeled_date: completeOrder.order_handeled_date
+          ? completeOrder.order_handeled_date.toISOString()
+          : null,
+        payment_type: completeOrder.payment_type,
+        people:
+          {
+              id: completeOrder.person.id,
+              first_name: completeOrder.person.first_name,
+              last_name: completeOrder.person.last_name,
+            }
+          ,
+        employees_created_order: {
+          people_id: completeOrder.created_by_employee.people_id,
+          is_admin: completeOrder.created_by_employee.is_admin,
+          image: completeOrder.created_by_employee.image,
+          active: completeOrder.created_by_employee.active,
+          difficulty: completeOrder.created_by_employee.difficulty,
+        },
+        employees_handeled_order:  {
+              people_id: completeOrder.handeled_by_employee.people_id,
+              is_admin: completeOrder.handeled_by_employee.is_admin,
+              image: completeOrder.handeled_by_employee.image,
+              active: completeOrder.handeled_by_employee.active,
+              difficulty: completeOrder.handeled_by_employee.difficulty,
+            }
+       ,
+        site:{
+              id: completeOrder.site.id,
+              name: completeOrder.site.name,
+            }
+          ,
+        products: productsWithAmount,
+      };
+    } catch (err) {
+      if (err instanceof Error && err.message === 'INVALID_PAYMENT_TYPE')
+        throw new Error('Failed to create order, Invalid payment type');
+      if (err instanceof Error){
+        if (err.message === 'NO_RECIPIENT') {
+          throw new Error('No recipient was given, set either people_id or site_id')
+        }
+        if (err.message === 'TO_MANY_RECIPIENTS') {
+          throw new Error('To many recipients are given, either set people_id or site_id')
+        }
+        if (err.message.toString().includes("Product with ID")) {
+          throw new Error(err.message)
+        }
+        if (err.message === 'SAVE_FAILED') {
+          throw new Error('Failed to save order')
+        }
+        if (err.message === 'NO_PRICE') {
+          throw new Error('No price is given')
+        }
+        if (err.message === 'NO_EMPLOYEE') {
+          throw new Error('No employee with id ' + order.employee_id + ' exists')
+        }
+      }
+    }
+    }  
+  }
 };

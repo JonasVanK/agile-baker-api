@@ -4,7 +4,9 @@ import { siteResolvers } from '../graphql/resolvers/siteResolvers';
 jest.mock('../ormconfig', () => ({
   getRepository: jest.fn(),
 }));
-
+jest.mock('../database/db', () => ({
+  query: jest.fn(),
+}));
 describe('createSite Mutation', () => {
   let mockRepository;
   let mockContext;
