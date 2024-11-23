@@ -1,9 +1,9 @@
 import { Request } from 'express';
 export interface User{
     id: number
-    firstName: string
-    lastName: string
-    isAdmin: boolean
+    first_name: string
+    last_name: string
+    is_admin: boolean
     active: boolean
     difficulty: boolean
     image: string
