@@ -1,5 +1,5 @@
 import { query } from '../../database/db';
-import { products } from '../../entities/productEntity';
+import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
 import { AuthenticatedRequest } from '../../types';
 

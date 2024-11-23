@@ -1,9 +1,9 @@
-import {ObjectType } from "type-graphql";
+import { ObjectType } from "type-graphql";
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
-import { sites } from "./siteEntity";
+import { sites } from "./sitesEntity";
 
 @ObjectType()
-@Entity({ schema: "Bakerij", name: "default_orders" })
+@Entity({ schema: "Baker", name: "default_orders" })
 export class default_orders {
     @PrimaryGeneratedColumn()
     id: number;
@@ -15,4 +15,3 @@ export class default_orders {
     @JoinColumn({ name: "sites_id" })
     site: sites;
 }
-

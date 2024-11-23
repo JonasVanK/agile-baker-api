@@ -1,5 +1,5 @@
 import { query } from '../../database/db';
-import { employees } from '../../entities/employeeEntity';
+import { employees } from '../../entities/employeesEntity';
 import { people } from '../../entities/peopleEntity';
 import AppDataSource from '../../ormconfig';
 import { AuthenticatedRequest } from '../../types';

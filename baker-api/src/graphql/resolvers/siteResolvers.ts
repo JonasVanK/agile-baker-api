@@ -1,8 +1,8 @@
 import { query } from '../../database/db';
 import { AuthenticatedRequest } from '../../types';
 import AppDataSource from '../../ormconfig';
-import { sites } from '../../entities/siteEntity'
-import { default_orders } from '../../entities/defaultOrderEntity';
+import { sites } from '../../entities/sitesEntity'
+import { default_orders } from '../../entities/defaultOrdersEntity';
 export const siteResolvers = {
   Query: {
     getSites: async () => {

@@ -1,17 +1,16 @@
-import {  ObjectType } from "type-graphql";
+import { ObjectType } from "type-graphql";
 import { Entity, Column, ManyToOne, JoinColumn, PrimaryColumn } from "typeorm";
-import { orders } from "./orderEntity";
-import { products } from "./productEntity";
+import { orders } from "./ordersEntity";
+import { products } from "./productsEntity";
 
 @ObjectType()
-@Entity({ schema: "Bakerij", name: "orders_has_products" })
-export class order_has_product {
-    
+@Entity({ schema: "Baker", name: "orders_has_products" })
+export class order_has_products {
     @PrimaryColumn()
-    orders_id: number; // Part of the composite primary key
+    orders_id: number;
 
     @PrimaryColumn()
-    products_id: number; // Part of the composite primary key
+    products_id: number;
 
     @Column()
     amount: number;
@@ -19,7 +18,7 @@ export class order_has_product {
     @ManyToOne(() => orders, (order) => order.orderHasProducts, { nullable: false })
     @JoinColumn({ name: "orders_id" })
     order: orders;
-    
+
     @ManyToOne(() => products, (product) => product.id, { nullable: false })
     @JoinColumn({ name: "products_id" })
     product: products;
