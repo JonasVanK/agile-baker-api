@@ -168,7 +168,6 @@ describe('createEmployee Mutation', () => {
         ).rejects.toThrow('Failed to create employee, user is not authenticated');
     });
 
-
     it('should throw an error for a person who is already an employee', async () => {
         mockPersonRepository.findOneBy.mockResolvedValue({
             id: 1,
@@ -220,84 +219,82 @@ describe('createEmployee Mutation', () => {
         ).rejects.toThrow('Failed to create employee, missing required fields');
     });
 
-
     it('should create a new employee for an existing person successfully', async () => {
         const existingPerson = { id: 1, first_name: 'john', last_name: 'doe' };
-    
+
         // Mock persoon en werknemer repositories
         mockPersonRepository.findOneBy.mockResolvedValue(existingPerson);
         mockEmployeeRepository.findOneBy.mockResolvedValue(null);
-    
-        // Mock hashPassword
-    
-        mockEmployeeRepository.create.mockReturnValue({
-          password: 'hashedpassword',
-          is_admin: true,
-          image: 'test-image.jpg',
-          active: true,
-          difficulty: false,
-          person: existingPerson,
-        });
-    
-        mockEmployeeRepository.save.mockResolvedValue({
-          password: 'hashedpassword',
-          is_admin: true,
-          image: 'test-image.jpg',
-          active: true,
-          difficulty: false,
-          person: existingPerson,
-        });
-    
-        await employeeResolvers.Mutation.createEmployee(
-          undefined,
-          {
-            employee: {
-              first_name: 'John',
-              last_name: 'Doe',
-              password: 'Password123',
-              is_admin: true,
-              image: 'test-image.jpg',
-              active: true,
-              difficulty: false,
-            },
-          },
-          mockContext
-        );
-    
-        expect(mockEmployeeRepository.create).toHaveBeenCalledWith({
-          password: 'd167c21c0911e12ca99d362c5b95a57af5eccffd418d4c0ba2eca7af9610356b',
-          is_admin: true,
-          image: 'test-image.jpg',
-          active: true,
-          difficulty: false,
-          person: existingPerson,
-        });
-        expect(mockEmployeeRepository.save).toHaveBeenCalled();
-      });
 
-      it('should throw an error for unexpected exceptions', async () => {
-        // Forceer een onverwachte fout door een functie te mocken
-        mockEmployeeRepository.save.mockImplementation(() => {
-          throw new Error('Database connection failed');
+        // Mock hashPassword
+
+        mockEmployeeRepository.create.mockReturnValue({
+            password: 'hashedpassword',
+            is_admin: true,
+            image: 'test-image.jpg',
+            active: true,
+            difficulty: false,
+            person: existingPerson,
         });
-      
-        await expect(
-          employeeResolvers.Mutation.createEmployee(
+
+        mockEmployeeRepository.save.mockResolvedValue({
+            password: 'hashedpassword',
+            is_admin: true,
+            image: 'test-image.jpg',
+            active: true,
+            difficulty: false,
+            person: existingPerson,
+        });
+
+        await employeeResolvers.Mutation.createEmployee(
             undefined,
             {
-              employee: {
-                first_name: 'John',
-                last_name: 'Doe',
-                password: 'Password123',
-                is_admin: true,
-                image: 'test-image.jpg',
-                active: true,
-                difficulty: false,
-              },
+                employee: {
+                    first_name: 'John',
+                    last_name: 'Doe',
+                    password: 'Password123',
+                    is_admin: true,
+                    image: 'test-image.jpg',
+                    active: true,
+                    difficulty: false,
+                },
             },
             mockContext
-          )
+        );
+
+        expect(mockEmployeeRepository.create).toHaveBeenCalledWith({
+            password: 'd167c21c0911e12ca99d362c5b95a57af5eccffd418d4c0ba2eca7af9610356b',
+            is_admin: true,
+            image: 'test-image.jpg',
+            active: true,
+            difficulty: false,
+            person: existingPerson,
+        });
+        expect(mockEmployeeRepository.save).toHaveBeenCalled();
+    });
+
+    it('should throw an error for unexpected exceptions', async () => {
+        // Forceer een onverwachte fout door een functie te mocken
+        mockEmployeeRepository.save.mockImplementation(() => {
+            throw new Error('Database connection failed');
+        });
+
+        await expect(
+            employeeResolvers.Mutation.createEmployee(
+                undefined,
+                {
+                    employee: {
+                        first_name: 'John',
+                        last_name: 'Doe',
+                        password: 'Password123',
+                        is_admin: true,
+                        image: 'test-image.jpg',
+                        active: true,
+                        difficulty: false,
+                    },
+                },
+                mockContext
+            )
         ).rejects.toThrow('Failed to create employee, unexpected error occurred');
-      });
-      
+    });
 });

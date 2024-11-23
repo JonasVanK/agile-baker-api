@@ -75,6 +75,10 @@ async function seedSites() {
     console.log('Sites seeded successfully.');
 }
 
+function getDateOnly(date: Date): Date {
+    return new Date(date.toISOString().split('T')[0]);
+}
+
 async function seedOrders() {
     const orderRepository = AppDataSource.getRepository(orders);
     const peopleRepository = AppDataSource.getRepository(people);
@@ -90,10 +94,10 @@ async function seedOrders() {
     if (!john || !jane || !employee1 || !employee2 || !site1) throw new Error("Required objects not found.");
 
     const ordersData = [
-        { price: 15.00, payed: true, completed: false, order_placed_date: new Date(), order_date: new Date(), payment_type: 'cash' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id },
-        { price: 20.00, payed: false, completed: false, order_placed_date: new Date(), order_date: new Date(), person: jane.id, created_by_employee: employee1.people_id },
-        { price: 30.00, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id, site: site1 },
-        { price: 0, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: jane.id, created_by_employee: employee1.people_id, site: site1 }
+        { price: 15.00, payed: true, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), payment_type: 'cash' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id },
+        { price: 20.00, payed: false, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), person: jane.id, created_by_employee: employee1.people_id },
+        { price: 30.00, payed: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id, site: site1 },
+        { price: 0, payed: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: jane.id, created_by_employee: employee1.people_id, site: site1 }
     ];
 
     const orderEntities = ordersData.map(data => orderRepository.create(data));
@@ -169,10 +173,20 @@ async function seedOrderHasProducts() {
     const orderRepository = AppDataSource.getRepository(orders);
     const productRepository = AppDataSource.getRepository(products);
 
-    // Fetch required orders and products
-    const order1 = await orderRepository.findOneBy({ price: 15 });
-    const order2 = await orderRepository.findOneBy({ price: 20 });
-    const order3 = await orderRepository.findOneBy({ price: 30 });
+    const order = await orderRepository.find({
+        order: {
+            id: "DESC", 
+        },
+        take: 3, 
+    });
+    
+    
+    if (order.length < 3) {
+        throw new Error("Not enough orders found with a non-null price.");
+    }
+    
+    const [order1, order2, order3] = order; 
+    
 
     const product1 = await productRepository.findOneBy({ product_name: "Bread" });
     const product2 = await productRepository.findOneBy({ product_name: "Croissant" });
@@ -220,4 +234,6 @@ async function runSeeders() {
 }
 
 runSeeders();
+
+
 
