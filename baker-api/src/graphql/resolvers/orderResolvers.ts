@@ -1,8 +1,8 @@
 import { query } from '../../database/db';
-import { employees } from '../../entities/employeeEntity';
-import { orders } from '../../entities/orderEntity';
-import { order_has_product } from '../../entities/orderHasProductEntity';
-import { products } from '../../entities/productEntity';
+import { employees } from '../../entities/employeesEntity';
+import { orders } from '../../entities/ordersEntity';
+import { order_has_product } from '../../entities/orderHasProductsEntity';
+import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
 import { OrderInput } from '../../types';
 

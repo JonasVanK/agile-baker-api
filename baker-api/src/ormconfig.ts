@@ -2,13 +2,13 @@ import { DataSource } from 'typeorm';
 import dotenv from 'dotenv';
 import path from 'path';
 import { people } from './entities/peopleEntity';
-import { employees } from './entities/employeeEntity';
-import { sites } from './entities/siteEntity';
-import { orders } from './entities/orderEntity';
-import { products } from './entities/productEntity';
-import { order_has_product } from './entities/orderHasProductEntity';
-import { default_orders } from './entities/defaultOrderEntity';
-import { default_order_has_product } from './entities/defaultOrderHasProductEntity';
+import { employees } from './entities/employeesEntity';
+import { sites } from './entities/sitesEntity';
+import { orders } from './entities/ordersEntity';
+import { products } from './entities/productsEntity';
+import { order_has_products } from './entities/orderHasProductsEntity';
+import { default_orders } from './entities/defaultOrdersEntity';
+import { default_order_has_products } from './entities/defaultOrderHasProductsEntity';
 
 dotenv.config();
 
@@ -27,9 +27,9 @@ const AppDataSource = new DataSource({
     sites,
     orders,
     products,
-    order_has_product,
+    order_has_products,
     default_orders,
-    default_order_has_product,
+    default_order_has_products,
   ],
   migrations: [path.resolve(__dirname, 'database/migration/*.ts')]
 });

@@ -3,7 +3,7 @@ import jwt, { JwtPayload, VerifyErrors, VerifyOptions } from "jsonwebtoken"
 import crypto from 'crypto'
 import { generateAccessToken } from "../services/JwtHandler"
 import { User } from '../types/index'
-import { employees } from "../entities/employeeEntity";
+import { employees } from "../entities/employeesEntity";
 import AppDataSource from "../ormconfig";
 import { hashPassword } from "../utils/hashPassword"
 const verifyOptions: VerifyOptions = {
