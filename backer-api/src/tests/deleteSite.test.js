@@ -7,7 +7,9 @@ jest.mock('../ormconfig', () => ({
         transaction: jest.fn(),
     },
 }));
-
+jest.mock('../database/db', () => ({
+    query: jest.fn(),
+  }));
 describe('deleteSite Mutation', () => {
     let mockSiteRepository;
     let mockDefaultOrdersRepository;

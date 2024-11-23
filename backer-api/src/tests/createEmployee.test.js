@@ -4,7 +4,9 @@ import { employeeResolvers } from '../graphql/resolvers/employeeResolvers';
 jest.mock('../ormconfig', () => ({
     getRepository: jest.fn(),
 }));
-
+jest.mock('../database/db', () => ({
+    query: jest.fn(),
+  }));
 describe('createEmployee Mutation', () => {
     let mockPersonRepository;
     let mockEmployeeRepository;
