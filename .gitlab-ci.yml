@@ -1,5 +1,5 @@
 variables:
-  NODE_IMAGE: node:23
+  NODE_IMAGE: node:23.1.0
   DOCKER_IMAGE: docker:27.1
   RUNNER_TAG: "bakkerijRunner"
   IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH
@@ -18,6 +18,7 @@ stages:
   - test
   - push-to-gcp
   - deploy-to-gcp
+  - db_reset
 
 workflow:
   rules:
@@ -57,6 +58,8 @@ include:
       source: $IMAGE_NAME
       target: $EXTERNAL_IMAGE_NAME
     rules:
+      - if: $CI_PIPELINE_SOURCE == 'schedule'
+        when: never
       - if: $CI_COMMIT_BRANCH == 'dev'
 
   - component: gitlab.com/google-gitlab-components/cloud-run/deploy-cloud-run@0.1.0
@@ -67,7 +70,9 @@ include:
       region: europe-west1
       service: api-bakkerij2
     rules:
-      - if: $CI_COMMIT_BRANCH == 'dev'
+      - if: $CI_PIPELINE_SOURCE == 'schedule'
+        when: never
+      - if: $CI_COMMIT_BRANCH == 'dev' && $CI_PIPELINE_SOURCE != 'schedule'
 
   - template: Jobs/SAST.latest.gitlab-ci.yml
     rules:
@@ -119,6 +124,8 @@ build_image:
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
   rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
+      when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
 
 build_image_local:
@@ -142,18 +149,22 @@ build_image_local:
     - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
     - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
-    - sed -i "s|^ORIGIN=.*|ORIGIN=*|" .env
+    - sed -i "s|^ORIGIN=.*|ORIGIN=http://localhost:3001|" .env
     - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_NAME_LOCAL .
     - docker push $IMAGE_NAME_LOCAL
   rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
+      when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev')
 
 container_scanning:
   variables:
     CS_IMAGE: $IMAGE_NAME
   rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
+      when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
 
 build_db_image:
@@ -170,6 +181,8 @@ build_db_image:
     - docker build --build-arg DB_NAME=$DB_NAME_LOCAL --build-arg DB_USER=$DB_USER_LOCAL --build-arg DB_PASS=$DB_PASS_LOCAL -t $DB_IMAGE_NAME .
     - docker push $DB_IMAGE_NAME
   rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule'
+      when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && $CI_COMMIT_BRANCH == 'dev'
       changes: 
         - Database_creation.sql
@@ -197,3 +210,29 @@ code_tests:
         - backer-api/junit.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
+
+db_reset:
+  stage: db_reset
+  image: $NODE_IMAGE
+  before_script:
+    - cd backer-api
+    - npm install
+    - cp .env.example .env
+    - echo $DB_PASS > pass.txt
+    - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
+    - sed -i "/^DB_NAME=/ s/\$/$DB_NAME/" .env
+    - sed -i "/^DB_USER=/ s/\$/$DB_USER/" .env
+    - sed -i "/^DB_PASSWORD=/ s/\$/$DB_PASSWORD/" .env
+    - sed -i "/^DB_HOST=/ s/\$/$DB_HOST/" .env
+    - sed -i "/^DB_PORT=/ s/\$/$DB_PORT/" .env
+    - sed -i "/^TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^REFRESH_TOKEN_SECRET=/ s/\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /" .env
+    - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
+    - sed -i "s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|" .env
+    - sed -i "/^DEV_ENV=/ s/\$/$CI_COMMIT_BRANCH/" .env
+  script:
+    - npm run migration:revert
+    - npm run migration:run
+    - npm run seed
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'schedule'

@@ -94,10 +94,10 @@ async function seedOrders() {
     if (!john || !jane || !employee1 || !employee2 || !site1) throw new Error("Required objects not found.");
 
     const ordersData = [
-        { price: 15.00, payed: true, completed: false, order_placed_date: getDateOnly(new Date()), order_date: getDateOnly(new Date()), payment_type: 'cash' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id },
-        { price: 20.00, payed: false, completed: false, order_placed_date: getDateOnly(new Date()), order_date: getDateOnly(new Date()), person: jane.id, created_by_employee: employee1.people_id },
-        { price: 30.00, payed: true, completed: true, order_placed_date: getDateOnly(new Date()), order_date: getDateOnly(new Date()), order_handeled_date: getDateOnly(new Date()), payment_type: 'payconic' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id, site: site1.id },
-        { price: 0, payed: true, completed: true, order_placed_date: getDateOnly(new Date()), order_date: getDateOnly(new Date()), order_handeled_date: getDateOnly(new Date()), payment_type: 'payconic' as 'cash' | 'payconic', person: jane.id, created_by_employee: employee1.people_id, site: site1.id }
+        { price: 15.00, payed: true, completed: false, order_placed_date: new Date(), order_date: new Date(), payment_type: 'cash' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id },
+        { price: 20.00, payed: false, completed: false, order_placed_date: new Date(), order_date: new Date(), person: jane.id, created_by_employee: employee1.people_id },
+        { price: 30.00, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id, site: site1 },
+        { price: 0, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: jane.id, created_by_employee: employee1.people_id, site: site1 }
     ];
 
     const orderEntities = ordersData.map(data => orderRepository.create(data));

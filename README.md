@@ -526,7 +526,14 @@ fetch("/graphql", {
 
 `createProduct` is the endpoint for adding a new product to the system.
 
-### Possible Fields
+### Required Input Fields
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Possible outputfields
+- id
 - product_name 
 - price 
 - image 
@@ -538,5 +545,72 @@ fetch("/graphql", {
 {
   "query": "mutation { createProduct(product: { product_name: \"Brood\", price: 3.5, image: \"brood.jpg\", day_of_week: \"monday\" }) { id product_name price image day_of_week } }"
 }
+```
 
+## Body Content for `createSite` Mutation
+
+`createSite` is the endpoint for adding a new site to the system.
+
+### Required Input Fields
+- name 
+
+### Possible outputfields
+- id
+- name
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createSite(site: {name: \"My New azertgSite\"}) { id name } }"
+}
+```
+
+## Body Content for `createEmployee` Mutation
+
+`createEmployee` is the endpoint for adding a new employee to the system.
+
+### Required Input Fields
+- first_name
+- last_name
+- password
+- is_admin
+- image
+- active
+- difficulty
+
+### Possible outputfields
+- id
+- first_name
+- last_name
+- is_admin
+- image
+- active
+- difficulty
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createEmployee(employee: { first_name: \"o\", last_name: \"o\", password: \"password123\", is_admin: true,     image: \"https://example.com/image.jpg\", active: true, difficulty: false }) { id first_name last_name is_admin image active difficulty } }"
+}
+```
+
+## Body Content for `deleteSite` Mutation
+
+`deleteSite` is the endpoint for deleting a site from the system.
+
+### Required Input Fields
+- id 
+
+### Possible outputfields
+- id
+- name
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteSite(id: \"1\") { id name }}"
+}
 ```
