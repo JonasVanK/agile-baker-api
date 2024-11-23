@@ -57,7 +57,7 @@ export interface OrderInput {
     payed: boolean
     completed: boolean
     order_date: string
-    payment_type: 'cash' | 'payconic'
+    payment_type: 'cash' | 'payconiq'
     people_id: number
     site_id: number
     employee_id: number

@@ -3,20 +3,23 @@ import { AuthenticatedRequest } from '../../types';
 import AppDataSource from '../../ormconfig';
 import { sites } from '../../entities/sitesEntity'
 import { default_orders } from '../../entities/defaultOrdersEntity';
+
 export const siteResolvers = {
   Query: {
     getSites: async () => {
       try {
-        const result = await query('SELECT * FROM "Bakerij"."sites"');
+        const result = await query('SELECT * FROM "Baker"."sites"');
+
         if (result.rows.length === 0) {
           throw new Error('NO_SITES');
         }
+
         return result.rows;
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_SITES') {
-          throw new Error('no sites to fetch');
+          throw new Error('No sites to fetch');
         }
-        throw new Error('Failed to fetch sites');
+        throw new Error('Failed to fetch sites, unexpected error occurred');
       }
     },
     getSite: async (_parent: unknown, args: { id: number; }) => {
@@ -25,52 +28,75 @@ export const siteResolvers = {
         if (id < 1) {
           throw new Error('INVALID_ID');
         }
-        const result = await query('SELECT * FROM "Bakerij"."sites" WHERE id = $1', [id.toString()]);
+
+        const result = await query('SELECT * FROM "Baker"."sites" WHERE id = $1', [id.toString()]);
+
         if (result.rows.length === 0) {
           throw new Error('NO_SITES');
         }
+
         return result.rows[0];
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_SITES') {
-          throw new Error('no site to fetch');
+        if (err instanceof Error) {
+          if (err.message === 'NO_SITES') {
+            throw new Error('No site to fetch');
+          }
+          if (err.message === 'INVALID_ID') {
+            throw new Error(`${id} is an invalid id`);
+          }
         }
-        if (err instanceof Error && err.message === 'INVALID_ID') {
-          throw new Error(`${id} is an invalid id`);
-        }
-        throw new Error('Failed to fetch site');
+        throw new Error('Failed to fetch site, unexpected error occurred');
       }
     },
   },
   Mutation: {
     createSite: async (_: unknown, { site }: { site: { name: string; } }, context: { raw: AuthenticatedRequest }) => {
       try {
-        if (context.raw && context.raw.user) {
-          const user = context.raw.user;
-          if (!user.isAdmin)
-            throw new Error('NO_ADMIN')
+        const user = context.raw.user;
+
+        if (!user) {
+          throw new Error('NOT_AUTHENTICATED');
         }
+        if (!user.is_admin) {
+          throw new Error('NO_PERMISSION');
+        }
+
         const siteRepository = AppDataSource.getRepository(sites);
         const existingSite = await siteRepository.findOneBy({ name: site.name });
-        if (existingSite)
-          throw new Error('DUBBLE');
+
+        if (existingSite) {
+          throw new Error('EXISTS');
+        }
+
         const newSite = siteRepository.create({
           name: site.name
         });
+
         return siteRepository.save(newSite);
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_ADMIN')
-          throw new Error('Failed to create site, you need to be admin or higher');
-        else if (err instanceof Error && err.message === 'DUBBLE') {
-          throw new Error('Failed to create site, site already exists');
+        if (err instanceof Error) {
+          if (err.message === 'EXISTS') {
+            throw new Error('Failed to create site, site already exists');
+          }
+          if (err.message === 'NOT_AUTHENTICATED') {
+            throw new Error('Failed to create site, user is not authenticated');
+          }
+          if (err.message === 'NO_PERMISSION') {
+            throw new Error('Failed to create site, admin permission required');
+          }
         }
+        throw new Error('Failed to create site, unexpected error occurred');
       }
     },
     deleteSite: async (_: unknown, { id }: { id: number }, context: { raw: AuthenticatedRequest }) => {
       try {
-        if (context.raw && context.raw.user) {
-          const user = context.raw.user;
-          if (!user.isAdmin)
-            throw new Error('NO_ADMIN');
+        const user = context.raw.user;
+
+        if (!user) {
+          throw new Error('NOT_AUTHENTICATED');
+        }
+        if (!user.is_admin) {
+          throw new Error('NO_PERMISSION');
         }
 
         const entityManager = AppDataSource.manager;
@@ -79,38 +105,42 @@ export const siteResolvers = {
 
         return await entityManager.transaction(async (transactionalEntityManager) => {
           const site = await siteRepository.findOneBy({ id: id });
-          if (!site)
+
+          if (!site) {
             throw new Error('NOT_FOUND');
-          // Verwijder gerelateerde default_orders_has_products
+          }
+
           const defaultOrders = await default_ordersRepository.find({
             where: {
               site: { id }
             }
           })
+
           for (const defaultOrder of defaultOrders) {
             await transactionalEntityManager.delete("default_orders_has_products", { default_orders_id: defaultOrder.id });
           }
 
-          // Verwijder default_orders
           await transactionalEntityManager.delete(default_orders, { site: { id } });
 
-          // Zet site_id op NULL in orders
           await transactionalEntityManager.update("orders", { site: { id } }, { site: null });
 
-          // Verwijder de site
           await transactionalEntityManager.delete(sites, id);
 
-          // Retourneer de verwijderde site
           return site;
         });
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_ADMIN') {
-          throw new Error('Failed to delete site, you need to be admin or higher');
-        } else if (err instanceof Error && err.message === 'NOT_FOUND') {
-          throw new Error('Failed to delete site, site not found');
-        } else {
-          throw new Error('Failed to delete site, unexpected error occurred');
+        if (err instanceof Error) {
+          if (err.message === 'NOT_AUTHENTICATED') {
+            throw new Error('Failed to delete product, user is not authenticated');
+          }
+          if (err.message === 'NO_PERMISSION') {
+            throw new Error('Failed to delete product, admin permission required');
+          }
+          if (err.message === 'NOT_FOUND') {
+            throw new Error('Failed to delete site, site not found');
+          }
         }
+        throw new Error('Failed to delete site, unexpected error occurred');
       }
     },
   }

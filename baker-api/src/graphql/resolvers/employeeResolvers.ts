@@ -9,16 +9,18 @@ export const employeeResolvers = {
   Query: {
     getEmployees: async () => {
       try {
-        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Bakerij"."employees" e JOIN "Bakerij"."people" p ON e.people_id = p.id');
+        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Baker"."employees" e JOIN "Baker"."people" p ON e.people_id = p.id');
+
         if (result.rows.length === 0) {
           throw new Error('NO_EMPLOYEES');
         }
+
         return result.rows;
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
-          throw new Error('no employees to fetch');
+          throw new Error('No employees to fetch');
         }
-        throw new Error('Failed to fetch employees');
+        throw new Error('Failed to fetch employees, unexpected error occurred');
       }
     },
     getEmployee: async (_parent: unknown, args: { id: number; }) => {
@@ -27,54 +29,61 @@ export const employeeResolvers = {
         if (id < 1) {
           throw new Error('INVALID_ID');
         }
-        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Bakerij"."employees" e JOIN "Bakerij"."people" p ON e.people_id = p.id WHERE id = $1', [id.toString()]);
+
+        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Baker"."employees" e JOIN "Baker"."people" p ON e.people_id = p.id WHERE id = $1', [id.toString()]);
+
         if (result.rows.length === 0) {
           throw new Error('NO_EMPLOYEES');
         }
+
         return result.rows[0];
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
-          throw new Error(`There is no employee with id ${id}`);
+        if (err instanceof Error) {
+          if (err.message === 'NO_EMPLOYEES') {
+            throw new Error(`No employee with id ${id} exists`);
+          }
+          if (err.message === 'INVALID_ID') {
+            throw new Error(`${id} is an invalid id`);
+          }
         }
-        if (err instanceof Error && err.message === 'INVALID_ID') {
-          throw new Error(`${id} is an invalid id`);
-        }
-        throw new Error('Failed to fetch employee');
+        throw new Error('Failed to fetch employee, unexpected error occurred');
       }
     },
     getActiveEmployees: async () => {
       try {
-        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Bakerij"."employees" e JOIN "Bakerij"."people" p ON e.people_id = p.id WHERE active = true');
+        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Baker"."employees" e JOIN "Baker"."people" p ON e.people_id = p.id WHERE active = true');
+        
         if (result.rows.length === 0) {
           throw new Error('NO_EMPLOYEES');
         }
+
         return result.rows;
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
-          throw new Error('There are no active employees');
+          throw new Error('No active employees');
         }
-        throw new Error('Failed to fetch employees');
+        throw new Error('Failed to fetch employees, unexpected error occurred');
       }
     },
   },
   Mutation: {
     createEmployee: async (_: unknown, { employee }: { employee: { first_name: string, last_name: string, password: string, is_admin: boolean, image: string, active: boolean, difficulty: boolean } }, context: { raw: AuthenticatedRequest }) => {
       try {
-        // Controleer of de gebruiker ingelogd is en admin is
-        const user = context.raw.user;  // Zorg ervoor dat context.raw.user bestaat
-        if (!user) {
-          throw new Error('User is not authenticated');
-        }
-        if (!user.isAdmin) {
-          throw new Error('You do not have permission to create an employee');
-        }
-        // Controleer of alle vereiste velden aanwezig zijn in de input
+        const user = context.raw.user; 
 
+        if (!user) {
+          throw new Error('NOT_AUTHENTICATED');
+        }
+        if (!user.is_admin) {
+          throw new Error('NO_PERMISSION');
+        }
+        
         employee.first_name = employee.first_name.trim()
         employee.last_name = employee.last_name.trim()
         employee.password = employee.password.trim()
+
         if (!employee.first_name || !employee.last_name || !employee.image || typeof employee.is_admin === 'undefined' || typeof employee.active === 'undefined' || typeof employee.difficulty === 'undefined') {
-          throw new Error('Missing required fields');
+          throw new Error('MISSING_FIELDS');
         }
 
         employee.first_name = employee.first_name.toLowerCase()
@@ -82,59 +91,58 @@ export const employeeResolvers = {
 
         const { first_name, last_name } = employee;
         const personRepository = AppDataSource.getRepository(people);
-        let existperson = await personRepository.findOneBy({ first_name, last_name })
+        let existPerson = await personRepository.findOneBy({ first_name, last_name })
         const employeeRepository = AppDataSource.getRepository(employees);
-        if (existperson === null) {
 
-          existperson = personRepository.create({
+        if (existPerson === null) {
+          existPerson = personRepository.create({
             first_name,
             last_name,
           });
-          await personRepository.save(existperson);
+          await personRepository.save(existPerson);
         } else {
-          const existEmployee = await employeeRepository.findOneBy({people_id: existperson.id})
-          if(existEmployee !== null)
-            throw new Error('Already employee')
+          const existEmployee = await employeeRepository.findOneBy({ people_id: existPerson.id })
+          if (existEmployee !== null)
+            throw new Error('EXISTS')
         }
-        employee.password = hashPassword(employee.password, existperson.id + "_" + existperson.first_name);
+
+        employee.password = hashPassword(employee.password, existPerson.id + "_" + existPerson.first_name);
         const { is_admin, image, active, difficulty, password } = employee;
-        // Maak een nieuwe employee aan en sla deze op in de database
         const newEmployee = employeeRepository.create({
           password,
           is_admin,
           image,
           active,
           difficulty,
-          person: existperson
+          person: existPerson
         });
+
         const createdEmployee = await employeeRepository.save(newEmployee);
-        // Retourneer de nieuw aangemaakte werknemer
+
         return {
-          id: createdEmployee.people_id, // Zorg dat id correct is gemapt
+          id: createdEmployee.people_id,
           first_name: createdEmployee.person.first_name,
           last_name: createdEmployee.person.last_name,
           is_admin: createdEmployee.is_admin,
           image: createdEmployee.image,
           active: createdEmployee.active,
           difficulty: createdEmployee.difficulty,
-        };;
+        };
       } catch (err) {
-        // Foutafhandeling en specifieke foutberichten
         if (err instanceof Error) {
-          if (err.message === 'User is not authenticated') {
+          if (err.message === 'NOT_AUTHENTICATED') {
             throw new Error('Failed to create employee, user is not authenticated');
           }
-          if (err.message === 'You do not have permission to create an employee') {
+          if (err.message === 'NO_PERMISSION') {
             throw new Error('Failed to create employee, admin permission required');
           }
-          if (err.message === 'Missing required fields') {
+          if (err.message === 'MISSING_FIELDS') {
             throw new Error('Failed to create employee, missing required fields');
           }
-          if(err.message === 'Already employee'){
+          if (err.message === 'EXISTS') {
             throw new Error('Failed to create employee, person already employee')
           }
         }
-        // Algemene foutmelding voor onverwachte fouten
         throw new Error('Failed to create employee, unexpected error occurred');
       }
     },

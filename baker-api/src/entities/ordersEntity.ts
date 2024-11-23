@@ -30,7 +30,7 @@ export class orders {
   order_handeled_date: Date;
 
   @Column({ nullable: true })
-  payment_type: 'cash' | 'payconic';
+  payment_type: 'cash' | 'payconiq';
 
   @ManyToOne(() => people)
   @JoinColumn({ name: "people_id" })
