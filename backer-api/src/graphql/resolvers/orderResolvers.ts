@@ -370,7 +370,7 @@ export const orderResolvers = {
         throw new Error('NO_RECIPIENT')
       }
       if (order.people_id && order.site_id) {
-        throw new Error('TO+:QNY_RECIPIENT')
+        throw new Error('TO_MANY_RECIPIENTS')
       }
       console.log(order.price)
       const orderRepository = AppDataSource.getRepository(orders);
@@ -378,7 +378,7 @@ export const orderResolvers = {
       const employeeRepository = AppDataSource.getRepository(employees);
       const orderHasProductsRepository = AppDataSource.getRepository(order_has_product);
       const validPaymentType = ["payconic", "cash"];
-      if (!order.payment_type && order.payed || !validPaymentType.includes(order.payment_type)) {
+      if ((!order.payment_type && order.payed) || (!validPaymentType.includes(order.payment_type) && order.payed)) {
         throw new Error("INVALID_PAYMENT_TYPE");
       }
       let order_handeled_date: Date|undefined = undefined
@@ -388,7 +388,8 @@ export const orderResolvers = {
     const employee = await employeeRepository.findOne({
       where: {people_id: order.employee_id}
     })
-      if (!order.price) return
+    if (!employee) throw new Error("NO_EMPLOYEE");
+      if (!order.price) throw new Error("NO_PRICE");
       const newOrder = orderRepository.create({
         price: order.price,
         payed: order.payed,
@@ -397,7 +398,7 @@ export const orderResolvers = {
         order_date: order.order_date,
         order_handeled_date: order_handeled_date,
         payment_type: order.payment_type,
-        created_by_employee: employee ? employee : undefined,
+        created_by_employee: employee,
       })
 
       const savedOrder = await orderRepository.save(newOrder);
@@ -430,11 +431,9 @@ export const orderResolvers = {
           "orderHasProducts.product",
         ],
       });
-  
       if (!completeOrder) {
-        throw new Error("Order not found after saving.");
+        throw new Error("SAVE_FAILED");
       }
-      console.log(completeOrder.price)
       const productsWithAmount = completeOrder.orderHasProducts.map((ohp) => ({
         id: ohp.product.id,
         product_name: ohp.product.product_name,
@@ -456,13 +455,13 @@ export const orderResolvers = {
           ? completeOrder.order_handeled_date.toISOString()
           : null,
         payment_type: completeOrder.payment_type,
-        people: completeOrder.person
-          ? {
+        people:
+          {
               id: completeOrder.person.id,
               first_name: completeOrder.person.first_name,
               last_name: completeOrder.person.last_name,
             }
-          : null,
+          ,
         employees_created_order: {
           people_id: completeOrder.created_by_employee.people_id,
           is_admin: completeOrder.created_by_employee.is_admin,
@@ -470,31 +469,42 @@ export const orderResolvers = {
           active: completeOrder.created_by_employee.active,
           difficulty: completeOrder.created_by_employee.difficulty,
         },
-        employees_handeled_order: completeOrder.handeled_by_employee
-          ? {
+        employees_handeled_order:  {
               people_id: completeOrder.handeled_by_employee.people_id,
               is_admin: completeOrder.handeled_by_employee.is_admin,
               image: completeOrder.handeled_by_employee.image,
               active: completeOrder.handeled_by_employee.active,
               difficulty: completeOrder.handeled_by_employee.difficulty,
             }
-          : null,
-        site: completeOrder.site
-          ? {
+       ,
+        site:{
               id: completeOrder.site.id,
               name: completeOrder.site.name,
             }
-          : null,
+          ,
         products: productsWithAmount,
       };
     } catch (err) {
       if (err instanceof Error && err.message === 'INVALID_PAYMENT_TYPE')
         throw new Error('Failed to create order, Invalid payment type');
-      else if (err instanceof Error && err.message === 'NO_ADMIN')
-        throw new Error('Failed to create order, you need to be admin or higher');
       if (err instanceof Error){
         if (err.message === 'NO_RECIPIENT') {
           throw new Error('No recipient was given, set either people_id or site_id')
+        }
+        if (err.message === 'TO_MANY_RECIPIENTS') {
+          throw new Error('To many recipients are given, either set people_id or site_id')
+        }
+        if (err.message.toString().includes("Product with ID")) {
+          throw new Error(err.message)
+        }
+        if (err.message === 'SAVE_FAILED') {
+          throw new Error('Failed to save order')
+        }
+        if (err.message === 'NO_PRICE') {
+          throw new Error('No price is given')
+        }
+        if (err.message === 'NO_EMPLOYEE') {
+          throw new Error('No employee with id ' + order.employee_id + ' exists')
         }
       }
     }

@@ -4,7 +4,9 @@ import {productResolvers} from '../graphql/resolvers/productResolvers'
 jest.mock('../ormconfig', () => ({
     getRepository: jest.fn(),
   }));
-
+  jest.mock('../database/db', () => ({
+    query: jest.fn(),
+  }));
 describe('createProduct Mutation', () => {
   let mockRepository;
   let mockContext;
