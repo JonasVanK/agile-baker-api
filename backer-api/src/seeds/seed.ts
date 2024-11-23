@@ -12,16 +12,16 @@ import { hashPassword} from '../utils/hashPassword'
 async function seedPeople() {
     const peopleRepository = AppDataSource.getRepository(people);
     const peopleData = [
-        { first_name: 'John', last_name: 'Doe' },
-        { first_name: 'Jane', last_name: 'Smith' },
-        { first_name: 'Jim', last_name: 'Beam' },
-        { first_name: 'Jack', last_name: 'Daniels' },
-        { first_name: 'Alice', last_name: 'Johnson' },
-        { first_name: 'Bob', last_name: 'Brown' },
-        { first_name: 'Charlie', last_name: 'Chaplin' },
-        { first_name: 'David', last_name: 'Goliath' },
-        { first_name: 'Emma', last_name: 'Stone' },
-        { first_name: 'Frank', last_name: 'Castle' }
+        { first_name: 'john', last_name: 'doe' },
+        { first_name: 'jane', last_name: 'smith' },
+        { first_name: 'jim', last_name: 'beam' },
+        { first_name: 'jack', last_name: 'daniels' },
+        { first_name: 'alice', last_name: 'johnson' },
+        { first_name: 'bob', last_name: 'brown' },
+        { first_name: 'charlie', last_name: 'chaplin' },
+        { first_name: 'david', last_name: 'goliath' },
+        { first_name: 'emma', last_name: 'stone' },
+        { first_name: 'frank', last_name: 'castle' }
     ];
     const peopleEntities = peopleData.map(data => peopleRepository.create(data));
     await peopleRepository.save(peopleEntities);
@@ -47,9 +47,9 @@ async function seedEmployees() {
     const peopleRepository = AppDataSource.getRepository(people);
 
     // Fetch the corresponding People objects
-    const john = await peopleRepository.findOneBy({ first_name: "John"});
-    const jane = await peopleRepository.findOneBy({ first_name: "Jane" });
-    const jim = await peopleRepository.findOneBy({ first_name: "Jim" });
+    const john = await peopleRepository.findOneBy({ first_name: "john"});
+    const jane = await peopleRepository.findOneBy({ first_name: "jane" });
+    const jim = await peopleRepository.findOneBy({ first_name: "jim" });
 
     if (!john || !jane || !jim) throw new Error("Required People not found.");
 
@@ -75,14 +75,18 @@ async function seedSites() {
     console.log('Sites seeded successfully.');
 }
 
+function getDateOnly(date: Date): Date {
+    return new Date(date.toISOString().split('T')[0]);
+}
+
 async function seedOrders() {
     const orderRepository = AppDataSource.getRepository(orders);
     const peopleRepository = AppDataSource.getRepository(people);
     const employeeRepository = AppDataSource.getRepository(employees);
     const siteRepository = AppDataSource.getRepository(sites);
 
-    const john = await peopleRepository.findOneBy({ first_name: "John"});
-    const jane = await peopleRepository.findOneBy({ first_name: "Jane" });
+    const john = await peopleRepository.findOneBy({ first_name: "john"});
+    const jane = await peopleRepository.findOneBy({ first_name: "jane" });
     const employee1 = await employeeRepository.findOneBy({ people_id: john?.id });
     const employee2 = await employeeRepository.findOneBy({ people_id: jane?.id });
     const site1 = await siteRepository.findOneBy({ name: 'Main Bakery' });
@@ -92,8 +96,8 @@ async function seedOrders() {
     const ordersData = [
         { price: 15.00, payed: true, completed: false, order_placed_date: new Date(), order_date: new Date(), payment_type: 'cash' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id },
         { price: 20.00, payed: false, completed: false, order_placed_date: new Date(), order_date: new Date(), person: jane.id, created_by_employee: employee1.people_id },
-        { price: 30.00, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id, site: site1.id },
-        { price: 0, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: jane.id, created_by_employee: employee1.people_id, site: site1.id }
+        { price: 30.00, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id, site: site1 },
+        { price: 0, payed: true, completed: true, order_placed_date: new Date(), order_date: new Date(), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: jane.id, created_by_employee: employee1.people_id, site: site1 }
     ];
 
     const orderEntities = ordersData.map(data => orderRepository.create(data));
@@ -169,10 +173,20 @@ async function seedOrderHasProducts() {
     const orderRepository = AppDataSource.getRepository(orders);
     const productRepository = AppDataSource.getRepository(products);
 
-    // Fetch required orders and products
-    const order1 = await orderRepository.findOneBy({ price: 15 });
-    const order2 = await orderRepository.findOneBy({ price: 20 });
-    const order3 = await orderRepository.findOneBy({ price: 30 });
+    const order = await orderRepository.find({
+        order: {
+            id: "DESC", 
+        },
+        take: 3, 
+    });
+    
+    
+    if (order.length < 3) {
+        throw new Error("Not enough orders found with a non-null price.");
+    }
+    
+    const [order1, order2, order3] = order; 
+    
 
     const product1 = await productRepository.findOneBy({ product_name: "Bread" });
     const product2 = await productRepository.findOneBy({ product_name: "Croissant" });
@@ -220,4 +234,6 @@ async function runSeeders() {
 }
 
 runSeeders();
+
+
 

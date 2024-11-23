@@ -1,4 +1,10 @@
-# how to run the migrations and seeders
+# Table of content
+
+- [Go to Autentication](#authentication-and-authorization)
+- [Go to Queries](#queries)
+- [Go to Mutations](#mutation)
+
+# How to run the migrations and seeders
 
 ## What is a seeder?
 
@@ -11,6 +17,31 @@ To run the seeder, use the command:
   npm run seed
  ```
 This command will execute the seeder script seed.ts and run all the seeder functions that insert the data.
+
+## What are migrations?
+
+Migrations allow you to make controlled changes to the database schema, using TypeORM you can generate and execute migrations to ensure the database schema remains consistent with the code.
+
+## using the Migrations
+
+### Generate a Migration
+Generate a new migration based on changes in your entities:
+```json
+npm run migration:generate src/database/migrations/<migration-name>
+```
+Replace <migration-name> with the name of the migration. This will create a migration file with the specified name.
+
+### Run Migrations
+Execute all pending migrations to update the database schema:
+```json
+npm run migration:run
+```
+## Revert Migrations
+Revert the most recently applied migration:
+```json
+npm run migration:revert 
+```
+
 # Authentication and authorization
 
 ## Authentication
@@ -75,7 +106,7 @@ function authenticateToken(req: Request, res: Response, next: NextFunction): voi
 ### Response
 ```json
 {
-    "accesToken": "HierDanEenAccesToken"
+    "accessToken": "HierDanEenAccesToken"
 }
 ```
 # Documentation of the GraphQL endpoints
@@ -113,10 +144,10 @@ fetch("/graphql", {
   .then(r => r.json())
   .then(data => console.log("data returned:", data))
 ```
-
+# Queries
 ## Body Content for `getPeople` Request
 
-getPeople is the "endpoint" for getting data from al the users
+`getPeople` is the "endpoint" for getting data from al the users
 
 
 ### Possible fields
@@ -133,7 +164,7 @@ getPeople is the "endpoint" for getting data from al the users
 ```
 ## Body Content for `getProducts` Request
 
-getProducts is the "endpoint" for getting data from al the Products
+`getProducts` is the "endpoint" for getting data from al the Products
 
 
 ### Possible fields
@@ -152,7 +183,7 @@ getProducts is the "endpoint" for getting data from al the Products
 ```
 ## Body Content for `getProductsByDayOfWeek` Request
 
-getProductsByDayOfWeek is the "endpoint" for getting data from al the Products of the given day of week
+`getProductsByDayOfWeek` is the "endpoint" for getting data from al the Products of the given day of week
 
 
 ### Possible fields
@@ -171,7 +202,7 @@ getProductsByDayOfWeek is the "endpoint" for getting data from al the Products o
 ```
 ## Body Content for `getProduct` Request
 
-getProduct is the "endpoint" for getting data from the Product of the given id
+`getProduct` is the "endpoint" for getting data from the Product of the given id
 
 
 ### Possible fields
@@ -190,7 +221,7 @@ getProduct is the "endpoint" for getting data from the Product of the given id
 ```
 ## Body Content for `getEmployees` Request
 
-getEmployees is the "endpoint" for getting data from al the Employees
+`getEmployees` is the "endpoint" for getting data from al the Employees
 
 
 ### Possible fields
@@ -210,7 +241,7 @@ getEmployees is the "endpoint" for getting data from al the Employees
 ```
 ## Body Content for `getActiveEmployees` Request
 
-getActiveEmployees is the "endpoint" for getting data from al active Employees
+`getActiveEmployees` is the "endpoint" for getting data from al active Employees
 
 
 ### Possible fields
@@ -230,7 +261,7 @@ getActiveEmployees is the "endpoint" for getting data from al active Employees
 ```
 ## Body Content for `getEmployee` Request
 
-getEmployee is the "endpoint" for getting data from an Employee
+`getEmployee` is the "endpoint" for getting data from an Employee
 
 
 ### Possible fields
@@ -250,7 +281,7 @@ getEmployee is the "endpoint" for getting data from an Employee
 ```
 ## Body Content for `getSites` Request
 
-getSites is the "endpoint" for getting data from al the Sites
+`getSites` is the "endpoint" for getting data from al the Sites
 
 
 ### Possible fields
@@ -266,7 +297,7 @@ getSites is the "endpoint" for getting data from al the Sites
 ```
 ## Body Content for `getSite` Request
 
-getSite is the "endpoint" for getting data from the Site of the given id
+`getSite` is the "endpoint" for getting data from the Site of the given id
 
 
 ### Possible fields
@@ -282,7 +313,7 @@ getSite is the "endpoint" for getting data from the Site of the given id
 ```
 ## Body Content for `getDefaultOrdersBySite` Request
 
-getDefaultOrdersBySite is the "endpoint" for getting the default orders of a site
+`getDefaultOrdersBySite` is the "endpoint" for getting the default orders of a site
 
 
 ### Possible fields
@@ -306,7 +337,7 @@ getDefaultOrdersBySite is the "endpoint" for getting the default orders of a sit
 ```
 ## Body Content for `getDefaultOrdersByDayOfWeek` Request
 
-getDefaultOrdersByDayOfWeek is the "endpoint" for getting the default orders of a day of the week
+`getDefaultOrdersByDayOfWeek` is the "endpoint" for getting the default orders of a day of the week
 
 
 ### Possible fields
@@ -330,7 +361,7 @@ getDefaultOrdersByDayOfWeek is the "endpoint" for getting the default orders of 
 ```
 ## Body Content for `getDefaultOrder` Request
 
-getDefaultOrder is the "endpoint" for getting the default order with a certain id
+`getDefaultOrder` is the "endpoint" for getting the default order with a certain id
 
 
 ### Possible fields
@@ -354,7 +385,7 @@ getDefaultOrder is the "endpoint" for getting the default order with a certain i
 ```
 ## Body Content for `getOrders` Request
 
-getOrders is the "endpoint" for getting al the data from al the orders
+`getOrders` is the "endpoint" for getting al the data from al the orders
 
 
 ### Possible fields
@@ -400,7 +431,7 @@ getOrders is the "endpoint" for getting al the data from al the orders
 ```
 ## Body Content for `getOrderByDate` Request
 
-getOrderByDate is the "endpoint" for getting al the data from al the orders with given date
+`getOrderByDate` is the "endpoint" for getting al the data from al the orders with given date
 
 
 ### Possible fields
@@ -446,7 +477,7 @@ getOrderByDate is the "endpoint" for getting al the data from al the orders with
 ```
 ## Body Content for `getOrder` Request
 
-getOrder is the "endpoint" for getting al the data from the order with given id
+`getOrder` is the "endpoint" for getting al the data from the order with given id
 
 
 ### Possible fields
@@ -488,5 +519,98 @@ getOrder is the "endpoint" for getting al the data from the order with given id
 ```json
 {
   "query": "{ getOrder (id: 1) { id price payed completed order_placed_date order_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+}
+```
+# Mutation 
+## Body Content for `createProduct` Mutation
+
+`createProduct` is the endpoint for adding a new product to the system.
+
+### Required Input Fields
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Possible outputfields
+- id
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createProduct(product: { product_name: \"Brood\", price: 3.5, image: \"brood.jpg\", day_of_week: \"monday\" }) { id product_name price image day_of_week } }"
+}
+```
+
+## Body Content for `createSite` Mutation
+
+`createSite` is the endpoint for adding a new site to the system.
+
+### Required Input Fields
+- name 
+
+### Possible outputfields
+- id
+- name
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createSite(site: {name: \"My New azertgSite\"}) { id name } }"
+}
+```
+
+## Body Content for `createEmployee` Mutation
+
+`createEmployee` is the endpoint for adding a new employee to the system.
+
+### Required Input Fields
+- first_name
+- last_name
+- password
+- is_admin
+- image
+- active
+- difficulty
+
+### Possible outputfields
+- id
+- first_name
+- last_name
+- is_admin
+- image
+- active
+- difficulty
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createEmployee(employee: { first_name: \"o\", last_name: \"o\", password: \"password123\", is_admin: true,     image: \"https://example.com/image.jpg\", active: true, difficulty: false }) { id first_name last_name is_admin image active difficulty } }"
+}
+```
+
+## Body Content for `deleteSite` Mutation
+
+`deleteSite` is the endpoint for deleting a site from the system.
+
+### Required Input Fields
+- id 
+
+### Possible outputfields
+- id
+- name
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteSite(id: \"1\") { id name }}"
 }
 ```
