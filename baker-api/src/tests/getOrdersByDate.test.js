@@ -71,14 +71,12 @@ describe('getOrdersByDate', () => {
       expect(product).toHaveProperty('amount');
     }) 
 
-    // Check people data
     if(order.people){
       expect(order.people).toHaveProperty('id');
       expect(order.people).toHaveProperty('first_name');
       expect(order.people).toHaveProperty('last_name');
     }
 
-    // Check employee data for created order
     expect(order.employees_created_order).toHaveProperty('people_id');
     expect(order.employees_created_order).toHaveProperty('is_admin');
     expect(order.employees_created_order).toHaveProperty('image');
@@ -86,14 +84,12 @@ describe('getOrdersByDate', () => {
     expect(order.employees_created_order).toHaveProperty('difficulty');
 
     if(order.employees_handeled_order){
-    // Check employee data for handled order
       expect(order.employees_handeled_order).toHaveProperty('people_id');
       expect(order.employees_handeled_order).toHaveProperty('is_admin');
       expect(order.employees_handeled_order).toHaveProperty('image');
       expect(order.employees_handeled_order).toHaveProperty('active');
       expect(order.employees_handeled_order).toHaveProperty('difficulty');
     }
-    // Check site data
     if(order.site){
       expect(order.site).toHaveProperty('id');
       expect(order.site).toHaveProperty('name');
@@ -159,15 +155,12 @@ describe('getOrdersByDate', () => {
     
     expect(order.products).toStrictEqual([]);
     
-
-    // Check people data
     if(order.people){
       expect(order.people).toHaveProperty('id');
       expect(order.people).toHaveProperty('first_name');
       expect(order.people).toHaveProperty('last_name');
     }
 
-    // Check employee data for created order
     expect(order.employees_created_order).toHaveProperty('people_id');
     expect(order.employees_created_order).toHaveProperty('is_admin');
     expect(order.employees_created_order).toHaveProperty('image');
@@ -175,14 +168,12 @@ describe('getOrdersByDate', () => {
     expect(order.employees_created_order).toHaveProperty('difficulty');
 
     if(order.employees_handeled_order){
-    // Check employee data for handled order
       expect(order.employees_handeled_order).toHaveProperty('people_id');
       expect(order.employees_handeled_order).toHaveProperty('is_admin');
       expect(order.employees_handeled_order).toHaveProperty('image');
       expect(order.employees_handeled_order).toHaveProperty('active');
       expect(order.employees_handeled_order).toHaveProperty('difficulty');
     }
-    // Check site data
     if(order.site){
       expect(order.site).toHaveProperty('id');
       expect(order.site).toHaveProperty('name');
@@ -231,9 +222,8 @@ describe('getOrdersByDate', () => {
   
     const result = await orderResolvers.Query.getOrdersByDate(null, { date: '2024-11-08' }),
   
-    // Check if the order's products array contains the product
      order = result.find(order => order.id === 1);
-    expect(order.products).toHaveLength(1); // Check that the products array has 1 product
+    expect(order.products).toHaveLength(1); 
     expect(order.products[0]).toEqual({
       id: 101,
       product_name: 'Croissant',

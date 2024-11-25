@@ -13,7 +13,6 @@ describe('createEmployee Mutation', () => {
     let mockContext;
 
     beforeEach(() => {
-        // Mock repositories
         mockPersonRepository = {
             findOneBy: jest.fn(),
             create: jest.fn(),
@@ -26,24 +25,21 @@ describe('createEmployee Mutation', () => {
             save: jest.fn(),
         };
 
-        // Mock AppDataSource.getRepository for each repository
         AppDataSource.getRepository.mockImplementation((entity) => {
             if (entity.name === 'people') return mockPersonRepository;
             if (entity.name === 'employees') return mockEmployeeRepository;
         });
 
-        // Mock context
         mockContext = {
             raw: {
                 user: {
-                    isAdmin: true, // Default to an admin user
+                    isAdmin: true, 
                 },
             },
         };
     });
 
     it('should create an employee successfully for a new person', async () => {
-        // Mock no existing person and create a new one
         mockPersonRepository.findOneBy.mockResolvedValue(null);
         mockPersonRepository.create.mockReturnValue({
             id: 1,
@@ -105,7 +101,7 @@ describe('createEmployee Mutation', () => {
         });
         expect(mockPersonRepository.save).toHaveBeenCalled();
         expect(mockEmployeeRepository.create).toHaveBeenCalledWith({
-            password: expect.any(String), // Password should be hashed
+            password: expect.any(String), 
             is_admin: true,
             image: 'test-image.jpg',
             active: true,
@@ -147,10 +143,8 @@ describe('createEmployee Mutation', () => {
     });
 
     it('should throw an error if user is not authenticated', async () => {
-        // Verwijder de gebruiker uit de context
         mockContext.raw.user = null;
 
-        // Probeer een werknemer aan te maken zonder ingelogde gebruiker
         await expect(
             employeeResolvers.Mutation.createEmployee(
                 undefined,
@@ -224,11 +218,8 @@ describe('createEmployee Mutation', () => {
     it('should create a new employee for an existing person successfully', async () => {
         const existingPerson = { id: 1, first_name: 'john', last_name: 'doe' };
 
-        // Mock persoon en werknemer repositories
         mockPersonRepository.findOneBy.mockResolvedValue(existingPerson);
         mockEmployeeRepository.findOneBy.mockResolvedValue(null);
-
-        // Mock hashPassword
 
         mockEmployeeRepository.create.mockReturnValue({
             password: 'hashedpassword',
@@ -276,7 +267,6 @@ describe('createEmployee Mutation', () => {
     });
 
     it('should throw an error for unexpected exceptions', async () => {
-        // Forceer een onverwachte fout door een functie te mocken
         mockEmployeeRepository.save.mockImplementation(() => {
             throw new Error('Database connection failed');
         });
