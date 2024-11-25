@@ -9,13 +9,13 @@ export const defaultOrderShema = buildSchema(`
     day_of_week: String!
     amount: Int!
   }
+
   type DefaultOrder {
     id: ID!
     site_id: ID!
     day_of_week: String!
     products: [Product!]!
   }
-  
 
   type Query {
     getDefaultOrdersBySite(id:ID!): [DefaultOrder!]!
