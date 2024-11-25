@@ -1,13 +1,13 @@
 import AppDataSource from '../ormconfig';
 import { people } from '../entities/peopleEntity';
-import { employees } from '../entities/employeeEntity';
-import { products } from '../entities/productEntity';
-import { sites } from '../entities/siteEntity';
-import { orders } from '../entities/orderEntity';
-import { default_orders } from '../entities/defaultOrderEntity';
-import { order_has_product } from '../entities/orderHasProductEntity';
-import { default_order_has_product } from '../entities/defaultOrderHasProductEntity';
 import { hashPassword} from '../utils/hashPassword'
+import { products } from '../entities/productsEntity';
+import { employees } from '../entities/employeesEntity';
+import { sites } from '../entities/sitesEntity';
+import { orders } from '../entities/ordersEntity';
+import { default_orders } from '../entities/defaultOrdersEntity';
+import { default_order_has_products } from '../entities/defaultOrderHasProductsEntity';
+import { order_has_products } from '../entities/orderHasProductsEntity';
 
 async function seedPeople() {
     const peopleRepository = AppDataSource.getRepository(people);
@@ -94,10 +94,10 @@ async function seedOrders() {
     if (!john || !jane || !employee1 || !employee2 || !site1) throw new Error("Required objects not found.");
 
     const ordersData = [
-        { price: 15.00, payed: true, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), payment_type: 'cash' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id },
+        { price: 15.00, payed: true, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), payment_type: 'cash' as 'cash' | 'payconiq', person: john.id, created_by_employee: employee2.people_id },
         { price: 20.00, payed: false, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), person: jane.id, created_by_employee: employee1.people_id },
-        { price: 30.00, payed: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: john.id, created_by_employee: employee2.people_id, site: site1 },
-        { price: 0, payed: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handeled_date: new Date(), payment_type: 'payconic' as 'cash' | 'payconic', person: jane.id, created_by_employee: employee1.people_id, site: site1 }
+        { price: 30.00, payed: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handeled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq', person: john.id, created_by_employee: employee2.people_id, site: site1 },
+        { price: 0, payed: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handeled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq', person: jane.id, created_by_employee: employee1.people_id, site: site1 }
     ];
 
     const orderEntities = ordersData.map(data => orderRepository.create(data));
@@ -131,7 +131,7 @@ async function seedDefaultOrders() {
 }
 
 async function seedDefaultOrdersHasProducts() {
-    const defaultOrderHasProductRepository = AppDataSource.getRepository(default_order_has_product);
+    const defaultOrderHasProductRepository = AppDataSource.getRepository(default_order_has_products);
     const defaultOrderRepository = AppDataSource.getRepository(default_orders);
     const productRepository = AppDataSource.getRepository(products);
     const siteRepository = AppDataSource.getRepository(sites);
@@ -169,7 +169,7 @@ async function seedDefaultOrdersHasProducts() {
 }
 
 async function seedOrderHasProducts() {
-    const orderHasProductRepository = AppDataSource.getRepository(order_has_product);
+    const orderHasProductRepository = AppDataSource.getRepository(order_has_products);
     const orderRepository = AppDataSource.getRepository(orders);
     const productRepository = AppDataSource.getRepository(products);
 
