@@ -22,8 +22,7 @@ describe('Logout Controller', () => {
     await Logout(req, res);
     expect(res.cookie).toHaveBeenCalledWith("refreshToken", "",{
         httpOnly: true,
-        secure: true, 
-        sameSite: "none"
+        secure: false, 
       })
     expect(res.json).toHaveBeenCalledWith({ message: 'logged out' });
   });
