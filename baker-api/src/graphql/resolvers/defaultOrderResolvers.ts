@@ -84,12 +84,12 @@ export const defaultOrderResolvers = {
     getDefaultOrdersByDayOfWeek: async (_parent: unknown, args: { day_of_week: string; }) => {
       const { day_of_week } = args
       try {
-        const dayOfWeeks = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+        const daysOfWeeks = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
         if (!day_of_week) {
           throw new Error('DAY_OF_WEEK_NOT_SET');
         }
-        if (!dayOfWeeks.includes(day_of_week)) {
+        if (!daysOfWeeks.includes(day_of_week)) {
           throw new Error('INVALID_DAY_OF_WEEK');
         }
 

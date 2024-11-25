@@ -15,7 +15,7 @@ export class orders {
   price: number;
 
   @Column()
-  payed: boolean;
+  paid: boolean;
 
   @Column()
   completed: boolean;
@@ -27,7 +27,7 @@ export class orders {
   order_date: Date;
 
   @Column({ nullable: true })
-  order_handeled_date: Date;
+  order_handled_date: Date;
 
   @Column({ nullable: true })
   payment_type: 'cash' | 'payconiq';
@@ -42,8 +42,8 @@ export class orders {
 
   @Field({ nullable: true })
   @ManyToOne(() => employees)
-  @JoinColumn({ name: "employees_handeled_order_id" })
-  handeled_by_employee: employees;
+  @JoinColumn({ name: "employees_handled_order_id" })
+  handled_by_employee: employees;
 
   @Field(() => sites, { nullable: true })
   @ManyToOne(() => sites)

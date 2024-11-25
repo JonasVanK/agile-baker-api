@@ -134,7 +134,7 @@ export const siteResolvers = {
             throw new Error('Failed to delete product, user is not authenticated');
           }
           if (err.message === 'NO_PERMISSION') {
-            throw new Error('Failed to delete product, admin permission required');
+            throw new Error('Failed to delete product, admin permissions required');
           }
           if (err.message === 'NOT_FOUND') {
             throw new Error('Failed to delete site, site not found');

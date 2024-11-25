@@ -54,7 +54,7 @@ interface OrderProductInput {
 }
 export interface OrderInput {
     price: number
-    payed: boolean
+    paid: boolean
     completed: boolean
     order_date: string
     payment_type: 'cash' | 'payconiq'
