@@ -1,5 +1,5 @@
 import { Request } from 'express';
-export interface User{
+export interface User {
     id: number
     first_name: string
     last_name: string
@@ -10,7 +10,7 @@ export interface User{
 }
 export interface AuthenticatedRequest extends Request {
     user?: User; // You can replace `any` with the specific type of your user object
-  }
+}
 export interface Product {
     id: number;
     product_name: string;
@@ -26,7 +26,7 @@ export interface ProductInput {
     day_of_week: string;
     amount: number;
 }
-  
+
 export interface Order {
     id: number;
     site_id: number;
@@ -44,9 +44,6 @@ export interface Row {
     image: string;
     amount: number;
 }
-export interface AuthenticatedRequest extends Request {
-    user?: User; // You can replace `any` with the specific type of your user object
-  }
 
 interface OrderProductInput {
     id: number
