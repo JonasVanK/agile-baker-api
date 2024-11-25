@@ -15,7 +15,7 @@ export function GetRefreshToken(req: Request, res: Response): void {
   const refreshtoken = req.cookies?.refreshToken;
 
   if (!refreshtoken) {
-    res.status(401).json({ error: 'Invalid refresh token' })
+    res.status(401).json({ errors: [{ message:'Invalid refresh token' }] });
     return
   }
 
