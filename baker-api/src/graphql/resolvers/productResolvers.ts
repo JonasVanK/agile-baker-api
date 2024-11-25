@@ -107,13 +107,13 @@ export const productResolvers = {
       } catch (err) {
         if (err instanceof Error) {
           if (err.message === 'INVALID_DAY_OF_WEEK') {
-            throw new Error('Failed to create product, Invalid day of week');
+            throw new Error('Failed to create product, invalid day of week');
           }
           if (err.message === 'NOT_AUTHENTICATED') {
             throw new Error('Failed to create product, user is not authenticated');
           }
           if (err.message === 'NO_PERMISSION') {
-            throw new Error('Failed to create product, admin permission required');
+            throw new Error('Failed to create product, admin permissions required');
           }
         }
         throw new Error('Failed to create product, unexpected error occurred');

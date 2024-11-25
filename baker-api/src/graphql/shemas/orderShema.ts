@@ -32,15 +32,15 @@ export const orderShema = buildSchema(`
   type Order {
     id: ID!
     price: Float!
-    payed: Boolean!
+    paid: Boolean!
     completed: Boolean!
     order_placed_date: String!
     order_date: String!
-    order_handeled_date: String
+    order_handled_date: String
     payment_type: String
     people: Person
     employees_created_order: Employee!
-    employees_handeled_order: Employee
+    employees_handled_order: Employee
     site: Site
     products: [Product!]!
   }
@@ -58,7 +58,7 @@ export const orderShema = buildSchema(`
 
   input OrderInput {
     price: Float!
-    payed: Boolean!
+    paid: Boolean!
     completed: Boolean!
     payment_type: String
     order_date: String!

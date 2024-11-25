@@ -134,13 +134,13 @@ export const employeeResolvers = {
             throw new Error('Failed to create employee, user is not authenticated');
           }
           if (err.message === 'NO_PERMISSION') {
-            throw new Error('Failed to create employee, admin permission required');
+            throw new Error('Failed to create employee, admin permissions required');
           }
           if (err.message === 'MISSING_FIELDS') {
             throw new Error('Failed to create employee, missing required fields');
           }
           if (err.message === 'EXISTS') {
-            throw new Error('Failed to create employee, person already employee')
+            throw new Error('Failed to create employee, person already is an employee')
           }
         }
         throw new Error('Failed to create employee, unexpected error occurred');

@@ -14,11 +14,11 @@ export const orderResolvers = {
           SELECT 
           o.id AS order_id,
           o.price,
-          o.payed,
+          o.paid,
           o.completed,
           o.order_placed_date,
           o.order_date,
-          o.order_handeled_date,
+          o.order_handled_date,
           o.payment_type,
 
           -- People data
@@ -50,15 +50,15 @@ export const orderResolvers = {
           po.price AS product_price,
           po.image AS product_image,
           po.day_of_week,
-          COALESCE(ohp.amount, 0) AS amount      
+          COALESCE(orders_has_products.amount, 0) AS amount      
 
           FROM "Baker"."orders" o
           LEFT JOIN "Baker"."people" p ON o.people_id = p.id
           LEFT JOIN "Baker"."employees" ec ON o.employees_created_order_id = ec.people_id
-          LEFT JOIN "Baker"."employees" eh ON o.employees_handeled_order_id = eh.people_id
+          LEFT JOIN "Baker"."employees" eh ON o.employees_handled_order_id = eh.people_id
           LEFT JOIN "Baker"."sites" s ON o.sites_id = s.id
-          LEFT JOIN "Baker"."orders_has_products" ohp ON ohp.orders_id = o.id
-          LEFT JOIN "Baker"."products" po ON ohp.products_id = po.id
+          LEFT JOIN "Baker"."orders_has_products" orders_has_products ON orders_has_products.orders_id = o.id
+          LEFT JOIN "Baker"."products" po ON orders_has_products.products_id = po.id
           ORDER BY o.id;
         `);
 
@@ -72,11 +72,11 @@ export const orderResolvers = {
             ordersMap.set(row.order_id, {
               id: row.order_id,
               price: row.price,
-              payed: row.payed,
+              paid: row.paid,
               completed: row.completed,
               order_placed_date: new Date(row.order_placed_date).toISOString(),
               order_date: new Date(row.order_date).toISOString(),
-              order_handeled_date: row.order_handeled_date ? new Date(row.order_handeled_date).toISOString() : null,
+              order_handled_date: row.order_handled_date ? new Date(row.order_handled_date).toISOString() : null,
               payment_type: row.payment_type,
               people: row.person_id ? {
                 id: row.person_id,
@@ -94,7 +94,7 @@ export const orderResolvers = {
                 active: row.created_employee_active,
                 difficulty: row.created_employee_difficulty
               },
-              employees_handeled_order: row.handled_employee_id ? {
+              employees_handled_order: row.handled_employee_id ? {
                 people_id: row.handled_employee_id,
                 is_admin: row.handled_employee_is_admin,
                 image: row.handled_employee_image,
@@ -131,11 +131,11 @@ export const orderResolvers = {
           SELECT 
           o.id AS order_id,
           o.price,
-          o.payed,
+          o.paid,
           o.completed,
           o.order_placed_date,
           o.order_date,
-          o.order_handeled_date,
+          o.order_handled_date,
           o.payment_type,
 
           -- People data
@@ -167,15 +167,15 @@ export const orderResolvers = {
           po.price AS product_price,
           po.image AS product_image,
           po.day_of_week,
-          COALESCE(ohp.amount, 0) AS amount      
+          COALESCE(orders_has_products.amount, 0) AS amount      
 
           FROM "Baker"."orders" o
           LEFT JOIN "Baker"."people" p ON o.people_id = p.id
           LEFT JOIN "Baker"."employees" ec ON o.employees_created_order_id = ec.people_id
-          LEFT JOIN "Baker"."employees" eh ON o.employees_handeled_order_id = eh.people_id
+          LEFT JOIN "Baker"."employees" eh ON o.employees_handled_order_id = eh.people_id
           LEFT JOIN "Baker"."sites" s ON o.sites_id = s.id
-          LEFT JOIN "Baker"."orders_has_products" ohp ON ohp.orders_id = o.id
-          LEFT JOIN "Baker"."products" po ON ohp.products_id = po.id
+          LEFT JOIN "Baker"."orders_has_products" orders_has_products ON orders_has_products.orders_id = o.id
+          LEFT JOIN "Baker"."products" po ON orders_has_products.products_id = po.id
           WHERE order_date = $1
           ORDER BY o.id`, [date]
         );
@@ -190,11 +190,11 @@ export const orderResolvers = {
             ordersMap.set(row.order_id, {
               id: row.order_id,
               price: row.price,
-              payed: row.payed,
+              paid: row.paid,
               completed: row.completed,
               order_placed_date: new Date(row.order_placed_date).toISOString(),
               order_date: new Date(row.order_date).toISOString(),
-              order_handeled_date: row.order_handeled_date ? new Date(row.order_handeled_date).toISOString() : null,
+              order_handled_date: row.order_handled_date ? new Date(row.order_handled_date).toISOString() : null,
               payment_type: row.payment_type,
               people: row.person_id ? {
                 id: row.person_id,
@@ -212,7 +212,7 @@ export const orderResolvers = {
                 active: row.created_employee_active,
                 difficulty: row.created_employee_difficulty
               },
-              employees_handeled_order: row.handled_employee_id ? {
+              employees_handled_order: row.handled_employee_id ? {
                 people_id: row.handled_employee_id,
                 is_admin: row.handled_employee_is_admin,
                 image: row.handled_employee_image,
@@ -249,11 +249,11 @@ export const orderResolvers = {
           SELECT 
           o.id AS order_id,
           o.price,
-          o.payed,
+          o.paid,
           o.completed,
           o.order_placed_date,
           o.order_date,
-          o.order_handeled_date,
+          o.order_handled_date,
           o.payment_type,
 
           -- People data
@@ -285,15 +285,15 @@ export const orderResolvers = {
           po.price AS product_price,
           po.image AS product_image,
           po.day_of_week,
-          COALESCE(ohp.amount, 0) AS amount      
+          COALESCE(orders_has_products.amount, 0) AS amount      
 
           FROM "Baker"."orders" o
           LEFT JOIN "Baker"."people" p ON o.people_id = p.id
           LEFT JOIN "Baker"."employees" ec ON o.employees_created_order_id = ec.people_id
-          LEFT JOIN "Baker"."employees" eh ON o.employees_handeled_order_id = eh.people_id
+          LEFT JOIN "Baker"."employees" eh ON o.employees_handled_order_id = eh.people_id
           LEFT JOIN "Baker"."sites" s ON o.sites_id = s.id
-          LEFT JOIN "Baker"."orders_has_products" ohp ON ohp.orders_id = o.id
-          LEFT JOIN "Baker"."products" po ON ohp.products_id = po.id
+          LEFT JOIN "Baker"."orders_has_products" orders_has_products ON orders_has_products.orders_id = o.id
+          LEFT JOIN "Baker"."products" po ON orders_has_products.products_id = po.id
           WHERE o.id = $1
           `, [id.toString()]
         );
@@ -308,11 +308,11 @@ export const orderResolvers = {
             orderMap.set(row.order_id, {
               id: row.order_id,
               price: row.price,
-              payed: row.payed,
+              paid: row.paid,
               completed: row.completed,
               order_placed_date: new Date(row.order_placed_date).toISOString(),
               order_date: new Date(row.order_date).toISOString(),
-              order_handeled_date: row.order_handeled_date ? new Date(row.order_handeled_date).toISOString() : null,
+              order_handled_date: row.order_handled_date ? new Date(row.order_handled_date).toISOString() : null,
               payment_type: row.payment_type,
               people: row.person_id ? {
                 id: row.person_id,
@@ -330,7 +330,7 @@ export const orderResolvers = {
                 active: row.created_employee_active,
                 difficulty: row.created_employee_difficulty
               },
-              employees_handeled_order: row.handled_employee_id ? {
+              employees_handled_order: row.handled_employee_id ? {
                 people_id: row.handled_employee_id,
                 is_admin: row.handled_employee_is_admin,
                 image: row.handled_employee_image,
@@ -377,14 +377,14 @@ export const orderResolvers = {
         const orderHasProductsRepository = AppDataSource.getRepository(order_has_products);
         const validPaymentType = ["payconiq", "cash"];
 
-        if ((!order.payment_type && order.payed) || (!validPaymentType.includes(order.payment_type) && order.payed)) {
+        if ((!order.payment_type && order.paid) || (!validPaymentType.includes(order.payment_type) && order.paid)) {
           throw new Error("INVALID_PAYMENT_TYPE");
         }
 
-        let order_handeled_date: Date | undefined = undefined
+        let order_handled_date: Date | undefined = undefined
 
         if (order.completed) {
-          order_handeled_date = new Date()
+          order_handled_date = new Date()
         }
 
         const employee = await employeeRepository.findOne({
@@ -396,11 +396,11 @@ export const orderResolvers = {
 
         const newOrder = orderRepository.create({
           price: order.price,
-          payed: order.payed,
+          paid: order.paid,
           completed: order.completed,
           order_placed_date: new Date(),
           order_date: order.order_date,
-          order_handeled_date,
+          order_handled_date,
           payment_type: order.payment_type,
           created_by_employee: employee,
         })
@@ -431,7 +431,7 @@ export const orderResolvers = {
             "person",
             "site",
             "created_by_employee",
-            "handeled_by_employee",
+            "handled_by_employee",
             "orderHasProducts",
             "orderHasProducts.product",
           ],
@@ -441,24 +441,24 @@ export const orderResolvers = {
           throw new Error("SAVE_FAILED");
         }
 
-        const productsWithAmount = completeOrder.orderHasProducts.map((ohp) => ({
-          id: ohp.product.id,
-          product_name: ohp.product.product_name,
-          price: ohp.product.price,
-          image: ohp.product.image,
-          day_of_week: ohp.product.day_of_week,
-          amount: ohp.amount,
+        const productsWithAmount = completeOrder.orderHasProducts.map((orders_has_products) => ({
+          id: orders_has_products.product.id,
+          product_name: orders_has_products.product.product_name,
+          price: orders_has_products.product.price,
+          image: orders_has_products.product.image,
+          day_of_week: orders_has_products.product.day_of_week,
+          amount: orders_has_products.amount,
         }));
 
         return {
           id: completeOrder.id,
           price: completeOrder.price,
-          payed: completeOrder.payed,
+          paid: completeOrder.paid,
           completed: completeOrder.completed,
           order_placed_date: completeOrder.order_placed_date.toISOString(),
           order_date: completeOrder.order_date.toISOString(),
-          order_handeled_date: completeOrder.order_handeled_date
-            ? completeOrder.order_handeled_date.toISOString()
+          order_handled_date: completeOrder.order_handled_date
+            ? completeOrder.order_handled_date.toISOString()
             : null,
           payment_type: completeOrder.payment_type,
           people:
@@ -475,12 +475,12 @@ export const orderResolvers = {
             active: completeOrder.created_by_employee.active,
             difficulty: completeOrder.created_by_employee.difficulty,
           },
-          employees_handeled_order: {
-            people_id: completeOrder.handeled_by_employee.people_id,
-            is_admin: completeOrder.handeled_by_employee.is_admin,
-            image: completeOrder.handeled_by_employee.image,
-            active: completeOrder.handeled_by_employee.active,
-            difficulty: completeOrder.handeled_by_employee.difficulty,
+          employees_handled_order: {
+            people_id: completeOrder.handled_by_employee.people_id,
+            is_admin: completeOrder.handled_by_employee.is_admin,
+            image: completeOrder.handled_by_employee.image,
+            active: completeOrder.handled_by_employee.active,
+            difficulty: completeOrder.handled_by_employee.difficulty,
           }
           ,
           site: {
@@ -499,19 +499,19 @@ export const orderResolvers = {
             throw new Error('No recipient was given, set either people_id or site_id')
           }
           if (err.message === 'TO_MANY_RECIPIENTS') {
-            throw new Error('To many recipients are given, either set people_id or site_id not both')
+            throw new Error('Too many recipients were given, either set people_id or site_id not both')
           }
           if (err.message.toString().includes("id")) {
-            throw new Error(`Failed to creat order, no product with ${err.message} exists`)
+            throw new Error(`Failed to create order, no product with ${err.message} exists`)
           }
           if (err.message === 'SAVE_FAILED') {
             throw new Error('Failed to save order')
           }
           if (err.message === 'NO_PRICE') {
-            throw new Error('Failed to creat order, no price is given')
+            throw new Error('Failed to create order, no price was given')
           }
           if (err.message === 'NO_EMPLOYEE') {
-            throw new Error(`Failed to creat order, no employee with id ${order.employee_id} exists`)
+            throw new Error(`Failed to create order, no employee with id ${order.employee_id} exists`)
           }
         }
         throw new Error('Failed to create order, unexpected error occurred');

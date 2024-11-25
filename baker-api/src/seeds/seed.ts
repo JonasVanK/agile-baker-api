@@ -1,6 +1,6 @@
 import AppDataSource from '../ormconfig';
 import { people } from '../entities/peopleEntity';
-import { hashPassword} from '../utils/hashPassword'
+import { hashPassword } from '../utils/hashPassword'
 import { products } from '../entities/productsEntity';
 import { employees } from '../entities/employeesEntity';
 import { sites } from '../entities/sitesEntity';
@@ -34,8 +34,8 @@ async function seedProducts() {
         { product_name: 'Bread', price: 2.5, image: 'bread.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
         { product_name: 'Croissant', price: 1.2, image: 'croissant.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
         { product_name: 'Baguette', price: 1.8, image: 'baguette.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { product_name: 'Muffin', price: 2.0, image: 'muffin.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'},
-        { product_name: 'Cake', price: 10.0, image: 'cake.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'}
+        { product_name: 'Muffin', price: 2.0, image: 'muffin.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
+        { product_name: 'Cake', price: 10.0, image: 'cake.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' }
     ];
     const productsEntities = productsData.map(data => productRepository.create(data));
     await productRepository.save(productsEntities);
@@ -47,14 +47,14 @@ async function seedEmployees() {
     const peopleRepository = AppDataSource.getRepository(people);
 
     // Fetch the corresponding People objects
-    const john = await peopleRepository.findOneBy({ first_name: "john"});
+    const john = await peopleRepository.findOneBy({ first_name: "john" });
     const jane = await peopleRepository.findOneBy({ first_name: "jane" });
     const jim = await peopleRepository.findOneBy({ first_name: "jim" });
 
     if (!john || !jane || !jim) throw new Error("Required People not found.");
 
     const employeesData = [
-        { person: john, is_admin: true, password:  hashPassword('password123', john.id + "_" + john.first_name), image: 'employee1.png', active: true, difficulty: false },
+        { person: john, is_admin: true, password: hashPassword('password123', john.id + "_" + john.first_name), image: 'employee1.png', active: true, difficulty: false },
         { person: jane, is_admin: false, password: hashPassword('password456', jane.id + "_" + jane.first_name), image: 'employee2.png', active: true, difficulty: true },
         { person: jim, is_admin: false, password: hashPassword('password789', jim.id + "_" + jim.first_name), image: 'employee3.png', active: true, difficulty: false }
     ];
@@ -85,7 +85,7 @@ async function seedOrders() {
     const employeeRepository = AppDataSource.getRepository(employees);
     const siteRepository = AppDataSource.getRepository(sites);
 
-    const john = await peopleRepository.findOneBy({ first_name: "john"});
+    const john = await peopleRepository.findOneBy({ first_name: "john" });
     const jane = await peopleRepository.findOneBy({ first_name: "jane" });
     const employee1 = await employeeRepository.findOneBy({ people_id: john?.id });
     const employee2 = await employeeRepository.findOneBy({ people_id: jane?.id });
@@ -94,10 +94,11 @@ async function seedOrders() {
     if (!john || !jane || !employee1 || !employee2 || !site1) throw new Error("Required objects not found.");
 
     const ordersData = [
-        { price: 15.00, payed: true, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), payment_type: 'cash' as 'cash' | 'payconiq', person: john.id, created_by_employee: employee2.people_id },
-        { price: 20.00, payed: false, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), person: jane.id, created_by_employee: employee1.people_id },
-        { price: 30.00, payed: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handeled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq', person: john.id, created_by_employee: employee2.people_id, site: site1 },
-        { price: 0, payed: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handeled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq', person: jane.id, created_by_employee: employee1.people_id, site: site1 }
+        { price: 15.00, paid: true, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), payment_type: 'cash' as 'cash' | 'payconiq', person: john, created_by_employee: employee2 },
+        { price: 20.00, paid: false, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), person: jane, created_by_employee: employee1 },
+        { price: 30.00, paid: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq', person: john, created_by_employee: employee2, site: site1 },
+        { price: 0, paid: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq', person: jane, created_by_employee: employee1, site: site1 }
+   
     ];
 
     const orderEntities = ordersData.map(data => orderRepository.create(data));
@@ -120,8 +121,8 @@ async function seedDefaultOrders() {
 
     const defaultOrdersData = [
         { site: mainBakery, day_of_week: "monday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { site: downtownBranch, day_of_week: "tuesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'},
-        { site: uptownBranch, day_of_week: "wednesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'},
+        { site: downtownBranch, day_of_week: "tuesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
+        { site: uptownBranch, day_of_week: "wednesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
     ];
 
     const defaultOrderEntities = defaultOrdersData.map(data => defaultOrderRepository.create(data));
@@ -136,9 +137,9 @@ async function seedDefaultOrdersHasProducts() {
     const productRepository = AppDataSource.getRepository(products);
     const siteRepository = AppDataSource.getRepository(sites);
 
-    const site1 = await siteRepository.findOneBy({name: "Main Bakery"})
-    const site2 = await siteRepository.findOneBy({name: "Downtown Branch"})
-    const site3 = await siteRepository.findOneBy({name: "Uptown Branch" })
+    const site1 = await siteRepository.findOneBy({ name: "Main Bakery" })
+    const site2 = await siteRepository.findOneBy({ name: "Downtown Branch" })
+    const site3 = await siteRepository.findOneBy({ name: "Uptown Branch" })
     // Fetch required default orders and products
     const defaultOrder1 = await defaultOrderRepository.findOneBy({ id: site1?.id });
     const defaultOrder2 = await defaultOrderRepository.findOneBy({ id: site2?.id });
@@ -175,18 +176,18 @@ async function seedOrderHasProducts() {
 
     const order = await orderRepository.find({
         order: {
-            id: "DESC", 
+            id: "DESC",
         },
-        take: 3, 
+        take: 3,
     });
-    
-    
+
+
     if (order.length < 3) {
         throw new Error("Not enough orders found with a non-null price.");
     }
-    
-    const [order1, order2, order3] = order; 
-    
+
+    const [order1, order2, order3] = order;
+
 
     const product1 = await productRepository.findOneBy({ product_name: "Bread" });
     const product2 = await productRepository.findOneBy({ product_name: "Croissant" });
