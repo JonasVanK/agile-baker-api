@@ -1,7 +1,6 @@
 import { query } from '../database/db';
 import { employeeResolvers } from '../graphql/resolvers/employeeResolvers';
 
-//Const query2 = jest.fn<typeof query>()
 
 jest.mock('../database/db', () => ({
     query: jest.fn(),

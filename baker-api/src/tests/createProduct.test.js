@@ -12,27 +12,23 @@ describe('createProduct Mutation', () => {
   let mockContext;
 
   beforeEach(() => {
-    // Mock de repository met methoden
     mockRepository = {
       create: jest.fn(),
       save: jest.fn(),
     };
 
-    // Stel de mock voor AppDataSource.getRepository in
     AppDataSource.getRepository.mockReturnValue(mockRepository);
 
-    // Mock de context
     mockContext = {
       raw: {
         user: {
-          isAdmin: true, // Default naar een admingebruiker
+          isAdmin: true, 
         },
       },
     };
   });
 
   it('should create a product successfully', async () => {
-    // Stel een mock voor de repository
     mockRepository.create.mockReturnValue({
       product_name: 'Test Product',
       price: 10,

@@ -110,7 +110,7 @@ describe("GetRefreshToken middleware", () => {
     req.cookies = { refreshToken: "validToken" };
 
     jwt.verify.mockImplementation((token, secret, options, callback) => {
-      callback(null, { id: "123" }); // Missing required user fields
+      callback(null, { id: "123" }); 
     });
 
     GetRefreshToken(req, res);
