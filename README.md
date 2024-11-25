@@ -109,6 +109,17 @@ function authenticateToken(req: Request, res: Response, next: NextFunction): voi
     "accessToken": "HierDanEenAccesToken"
 }
 ```
+
+## Body Content for `/logout` Request
+### Required fields
+No body content is required for this endpoint.
+
+### Response
+```json
+{
+    "message": "logged out"
+}
+```
 # Documentation of the GraphQL endpoints
 
 ## What is GraphQL?
