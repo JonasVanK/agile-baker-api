@@ -213,7 +213,7 @@ describe('getOrdersByDate', () => {
         product_name: 'Croissant',
         product_price: 1.50,
         product_image: 'https://example.com/croissant.jpg',
-        day_of_week: 'Monday',
+        day_of_week: 'monday',
         amount: 3
       },
     ];
@@ -229,7 +229,7 @@ describe('getOrdersByDate', () => {
       product_name: 'Croissant',
       price: 1.50,
       image: 'https://example.com/croissant.jpg',
-      day_of_week: 'Monday',
+      day_of_week: 'monday',
       amount: 3
     });
   });  
