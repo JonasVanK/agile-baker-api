@@ -74,9 +74,9 @@ export async function Login(req: Request, res: Response): Promise<void> {
     }
 
     const hashedPassword = hashPassword(password, user.people_id + "_" + user.person.first_name);
-    const hashPasswordBuffer = Buffer.from(hashedPassword, 'utf8');
+    const hashedPasswordBuffer = Buffer.from(hashedPassword, 'utf8');
     const storedPasswordHashBuffer = Buffer.from(user.password, 'utf8');
-    if (hashPasswordBuffer.length !== storedPasswordHashBuffer.length || !crypto.timingSafeEqual(hashPasswordBuffer, storedPasswordHashBuffer)) {
+    if (hashedPasswordBuffer.length !== storedPasswordHashBuffer.length || !crypto.timingSafeEqual(hashedPasswordBuffer, storedPasswordHashBuffer)) {
       res.status(401).json({ errors: [{ message: 'Invalid credentials' }] });
       return
     }
