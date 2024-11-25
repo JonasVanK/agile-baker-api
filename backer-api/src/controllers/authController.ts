@@ -101,7 +101,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
 
 export async function Logout(req: Request, res: Response): Promise<void> {
   SetCookie(res, "")
-  res.json({ errors: [{ message: "Logged out" }] });
+  res.json({ message: "Logged out" });
 }
 
 

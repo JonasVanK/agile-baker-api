@@ -24,6 +24,6 @@ describe('Logout Controller', () => {
         httpOnly: true,
         secure: false, 
       })
-    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: "Logged out" }] });
+    expect(res.json).toHaveBeenCalledWith({ message: "Logged out" });
   });
 });
