@@ -3,10 +3,10 @@ import dotenv from "dotenv";
 
 dotenv.config()
 const pool = new Pool({
-  user: process.env.DB_USER, //Zet hier jouw user
-  password: process.env.DB_PASSWORD,//Zet hier jouw wachtwoord
+  user: process.env.DB_USER, 
+  password: process.env.DB_PASSWORD,
   host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT), // Default Postgres port
+  port: Number(process.env.DB_PORT),
   database: process.env.DB_NAME
 });
 
