@@ -86,7 +86,7 @@ linter:
   tags:
     - "bakkerijRunner"
   before_script:
-    - cd backer-api
+    - cd baker-api
   script:
     - npm install
     - npm run lint
@@ -105,7 +105,7 @@ build_image:
   services:
     - $DOCKER_IMAGE-dind
   before_script:
-    - cd backer-api
+    - cd baker-api
   script:
     - cp .env.example .env
     - echo $DB_PASS > pass.txt
@@ -136,7 +136,7 @@ build_image_local:
   services:
     - $DOCKER_IMAGE-dind
   before_script:
-    - cd backer-api
+    - cd baker-api
   script:
     - cp .env.example .env
     - echo $DB_PASS > pass.txt
@@ -194,7 +194,7 @@ code_tests:
   tags:
     - "bakkerijRunner"
   before_script:
-    - cd backer-api
+    - cd baker-api
     - npm install
     - cp .env.example .env
     - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
@@ -203,11 +203,11 @@ code_tests:
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
   artifacts:
     paths:
-      - backer-api/coverage/
+      - baker-api/coverage/
     when: always
     reports:
       junit:
-        - backer-api/junit.xml
+        - baker-api/junit.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
 
@@ -215,7 +215,7 @@ db_reset:
   stage: db_reset
   image: $NODE_IMAGE
   before_script:
-    - cd backer-api
+    - cd baker-api
     - npm install
     - cp .env.example .env
     - echo $DB_PASS > pass.txt
