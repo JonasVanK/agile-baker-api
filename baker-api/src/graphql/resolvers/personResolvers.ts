@@ -13,7 +13,7 @@ export const personResolvers = {
         return result.rows;
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_PEOPLE') {
-          throw new Error('No people to fetch');
+          throw new Error('Failed to fetch people, no people to fetch');
         }
         throw new Error('Failed to fetch people, unexpected error occurred');
       }

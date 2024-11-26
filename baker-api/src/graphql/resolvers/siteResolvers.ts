@@ -17,7 +17,7 @@ export const siteResolvers = {
         return result.rows;
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_SITES') {
-          throw new Error('No sites to fetch');
+          throw new Error('Failed to fetch sites, no sites to fetch');
         }
         throw new Error('Failed to fetch sites, unexpected error occurred');
       }
@@ -39,10 +39,10 @@ export const siteResolvers = {
       } catch (err) {
         if (err instanceof Error) {
           if (err.message === 'NO_SITES') {
-            throw new Error('No site to fetch');
+            throw new Error('Failed to fetch site, no site to fetch');
           }
           if (err.message === 'INVALID_ID') {
-            throw new Error(`${id} is an invalid id`);
+            throw new Error(`Failed to fetch site, ${id} is an invalid id`);
           }
         }
         throw new Error('Failed to fetch site, unexpected error occurred');
@@ -101,7 +101,7 @@ export const siteResolvers = {
 
         const entityManager = AppDataSource.manager;
         const siteRepository = AppDataSource.getRepository(sites);
-        const default_ordersRepository = AppDataSource.getRepository(default_orders);
+        const defaultOrdersRepository = AppDataSource.getRepository(default_orders);
 
         return await entityManager.transaction(async (transactionalEntityManager) => {
           const site = await siteRepository.findOneBy({ id: id });
@@ -110,7 +110,7 @@ export const siteResolvers = {
             throw new Error('NOT_FOUND');
           }
 
-          const defaultOrders = await default_ordersRepository.find({
+          const defaultOrders = await defaultOrdersRepository.find({
             where: {
               site: { id }
             }

@@ -69,13 +69,13 @@ export const defaultOrderResolvers = {
       } catch (err) {
         if (err instanceof Error) {
           if (err.message === 'SITE_ID_NOT_SET') {
-            throw new Error('Set id to fetch default orders');
+            throw new Error('Failed to fetch default orders, set id to fetch default orders');
           }
           if (err.message === 'NO_DEFAULT_ORDERS') {
-            throw new Error('No default orders to fetch');
+            throw new Error('Failed to fetch default orders, no default orders to fetch');
           }
           if (err.message === 'INVALID_ID') {
-            throw new Error(`${id} is an invalid id`);
+            throw new Error(`Failed to fetch default orders, ${id} is an invalid id`);
           }
         }
         throw new Error('Failed to fetch default orders, unexpected error occurred');
@@ -149,13 +149,13 @@ export const defaultOrderResolvers = {
       } catch (err) {
         if (err instanceof Error) {
           if (err.message === 'DAY_OF_WEEK_NOT_SET') {
-            throw new Error('Set day_of_week to fetch default orders');
+            throw new Error('Failed to fetch default orders, set day_of_week to fetch default orders');
           }
           if (err.message === 'NO_DEFAULT_ORDERS') {
-            throw new Error('No default orders to fetch');
+            throw new Error('Failed to fetch default orders, no default orders to fetch');
           }
           if (err.message === 'INVALID_DAY_OF_WEEK') {
-            throw new Error(`${day_of_week} is an invalid day_of_week`);
+            throw new Error(`Failed to fetch default orders, ${day_of_week} is an invalid day_of_week`);
           }
         }
         throw new Error('Failed to fetch default orders, unexpected error occurred');
@@ -230,13 +230,13 @@ export const defaultOrderResolvers = {
       } catch (err) {
         if (err instanceof Error) {
           if (err.message === 'ID_NOT_SET') {
-            throw new Error('Set id to fetch default order');
+            throw new Error('Failed to fetch default order, set id to fetch default order');
           }
           if (err.message === 'NO_DEFAULT_ORDER') {
-            throw new Error(`No default order with id ${id} exists`);
+            throw new Error(`Failed to fetch default order, no default order with id ${id} exists`);
           }
           if (err.message === 'INVALID_ID') {
-            throw new Error(`${id} is an invalid id`);
+            throw new Error(`Failed to fetch default order, ${id} is an invalid id`);
           }
         }
         throw new Error('Failed to fetch default order, unexpected error occurred');
