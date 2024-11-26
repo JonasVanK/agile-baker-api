@@ -59,7 +59,7 @@ describe('createOrder Mutation', () => {
   test("throws error when payment type is invalid", async () => {
     const orderInput = {
       payment_type: "credit_card",
-      payed: true,
+      paid: true,
       site_id: 1,
     };
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
@@ -69,7 +69,7 @@ describe('createOrder Mutation', () => {
     const orderInput = {
       people_id: 1,
       price: 100,
-      payed: true,
+      paid: true,
       completed: true,
       payment_type: "cash",
       products: [{ id: 1, amount: 2 }],
@@ -78,11 +78,11 @@ describe('createOrder Mutation', () => {
     const mockCompleteOrder = {
       id: 123,
       price: 100,
-      payed: true,
+      paid: true,
       completed: true,
       order_placed_date: new Date("2024-11-22T10:00:00Z"),
       order_date: new Date("2024-11-23T10:00:00Z"),
-      order_handeled_date: new Date("2024-11-24T10:00:00Z"),
+      order_handled_date: new Date("2024-11-24T10:00:00Z"),
       payment_type: "cash",
       person: {
         id: 10,
@@ -100,7 +100,7 @@ describe('createOrder Mutation', () => {
         active: true,
         difficulty: 2,
       },
-      handeled_by_employee: {
+      handled_by_employee: {
         people_id: 40,
         is_admin: false,
         image: "handler.jpg",
@@ -134,7 +134,7 @@ describe('createOrder Mutation', () => {
         "person",
         "site",
         "created_by_employee",
-        "handeled_by_employee",
+        "handled_by_employee",
         "orderHasProducts",
         "orderHasProducts.product",
       ],
@@ -155,11 +155,11 @@ describe('createOrder Mutation', () => {
       expect.objectContaining({
         id: 123,
         price: 100,
-        payed: true,
+        paid: true,
         completed: true,
         order_placed_date: "2024-11-22T10:00:00.000Z",
         order_date: "2024-11-23T10:00:00.000Z",
-        order_handeled_date: "2024-11-24T10:00:00.000Z",
+        order_handled_date: "2024-11-24T10:00:00.000Z",
         payment_type: "cash",
         people: {
           id: 10,
@@ -177,7 +177,7 @@ describe('createOrder Mutation', () => {
           active: true,
           difficulty: 2,
         },
-        employees_handeled_order: {
+        employees_handled_order: {
           people_id: 40,
           is_admin: false,
           image: "handler.jpg",
@@ -187,11 +187,11 @@ describe('createOrder Mutation', () => {
       })
     );
   });
-  test("creates order successfully with payed is false", async () => {
+  test("creates order successfully with paid is false", async () => {
     const orderInput = {
       site_id: 1,
       price: 100,
-      payed: false,
+      paid: false,
       completed: false,
       products: [{ id: 1, amount: 2 }],
     };
@@ -199,11 +199,11 @@ describe('createOrder Mutation', () => {
     const mockCompleteOrder = {
       id: 123,
       price: 100,
-      payed: false,
+      paid: false,
       completed: false,
       order_placed_date: new Date("2024-11-22T10:00:00Z"),
       order_date: new Date("2024-11-23T10:00:00Z"),
-      order_handeled_date: undefined,
+      order_handled_date: undefined,
       payment_type: null,
       person: {},
       site: {
@@ -217,7 +217,7 @@ describe('createOrder Mutation', () => {
         active: true,
         difficulty: 2,
       },
-      handeled_by_employee: {
+      handled_by_employee: {
       },
       orderHasProducts: [
         {
@@ -246,7 +246,7 @@ describe('createOrder Mutation', () => {
         "person",
         "site",
         "created_by_employee",
-        "handeled_by_employee",
+        "handled_by_employee",
         "orderHasProducts",
         "orderHasProducts.product",
       ],
@@ -267,11 +267,11 @@ describe('createOrder Mutation', () => {
       expect.objectContaining({
         id: 123,
         price: 100,
-        payed: false,
+        paid: false,
         completed: false,
         order_placed_date: "2024-11-22T10:00:00.000Z",
         order_date: "2024-11-23T10:00:00.000Z",
-        order_handeled_date: null,
+        order_handled_date: null,
         payment_type: null,
         people: {
           first_name: undefined,
@@ -289,7 +289,7 @@ describe('createOrder Mutation', () => {
           active: true,
           difficulty: 2,
         },
-        employees_handeled_order: {
+        employees_handled_order: {
           active: undefined,
           difficulty: undefined,
           image: undefined,
@@ -313,7 +313,7 @@ describe('createOrder Mutation', () => {
     const orderInput = {
       people_id: 1,
       price: 100,
-      payed: true,
+      paid: true,
       completed: true,
       payment_type: "cash",
       products: [{ id: 1, amount: 2 }],
@@ -332,7 +332,7 @@ describe('createOrder Mutation', () => {
     const orderInput = {
       people_id: 1,
       price: 100,
-      payed: true,
+      paid: true,
       completed: true,
       payment_type: "cash",
       products: [{ id: 1, amount: 2 }],
@@ -350,7 +350,7 @@ describe('createOrder Mutation', () => {
   test("Price is not set", async () => {
     const orderInput = {
       people_id: 1,
-      payed: true,
+      paid: true,
       completed: true,
       payment_type: "cash",
       products: [{ id: 1, amount: 2 }],
@@ -368,7 +368,7 @@ describe('createOrder Mutation', () => {
   test("Employee does not exists", async () => {
     const orderInput = {
       people_id: 1,
-      payed: true,
+      paid: true,
       completed: true,
       payment_type: "cash",
       products: [{ id: 1, amount: 2 }],
