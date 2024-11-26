@@ -35,7 +35,7 @@ describe('get default orders by day of week', () => {
     it('Should return no default order error', async () => {
         const mockRows = [];
           query.mockResolvedValue({ rows: mockRows });
-          await expect(defaultOrderResolvers.Query.getDefaultOrder(null, { id: 1 })).rejects.toThrow('No default order with id 1 to fetch')
+          await expect(defaultOrderResolvers.Query.getDefaultOrder(null, { id: 1 })).rejects.toThrow('Failed to fetch default order, no default order with id 1 exists')
     })
     it('Should return invalid id error', async () => {
         const mockRows = [];
@@ -45,6 +45,6 @@ describe('get default orders by day of week', () => {
     it('Should return invalid id error when id is not given', async () => {
         const mockRows = [];
           query.mockResolvedValue({ rows: mockRows });
-          await expect(defaultOrderResolvers.Query.getDefaultOrder(null, { i: 1 })).rejects.toThrow('set id to fetch values')
+          await expect(defaultOrderResolvers.Query.getDefaultOrder(null, { i: 1 })).rejects.toThrow('Failed to fetch default order, set id to fetch default order')
     })
 })

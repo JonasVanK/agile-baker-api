@@ -40,7 +40,7 @@ describe('get default orders', () => {
     it('Should return no default orders error', async () => {
         const mockRows = [];
           query.mockResolvedValue({ rows: mockRows });
-          await expect(defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { id: 1 })).rejects.toThrow('No default orders to fetch')
+          await expect(defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { id: 1 })).rejects.toThrow('Failed to fetch default orders, no default orders to fetch')
     })
     it('Should return invalid id error', async () => {
         const mockRows = [];
@@ -50,6 +50,6 @@ describe('get default orders', () => {
     it('Should return invalid id error when id is not given', async () => {
         const mockRows = [];
           query.mockResolvedValue({ rows: mockRows });
-          await expect(defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { i: 1 })).rejects.toThrow('set id to fetch values')
+          await expect(defaultOrderResolvers.Query.getDefaultOrdersBySite(null, { i: 1 })).rejects.toThrow('Failed to fetch default orders, set id to fetch default orders')
     })
 })

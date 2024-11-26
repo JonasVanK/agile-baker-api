@@ -28,7 +28,7 @@ describe('get active employees', () => {
     it('Should return no active employees', async () => {
         const mockRows = []
         query.mockResolvedValue({ rows: mockRows });
-        await expect(employeeResolvers.Query.getActiveEmployees()).rejects.toThrow('There are no active employees');
+        await expect(employeeResolvers.Query.getActiveEmployees()).rejects.toThrow('Failed to fetch employees, no active employees');
     })
     it('Should return error', async () => {
         query.mockRejectedValue(new Error('Database query failed'));
