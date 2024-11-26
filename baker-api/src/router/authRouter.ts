@@ -1,11 +1,10 @@
 import { Router } from "express"
 import { GetRefreshToken, Login, Logout } from "../controllers/authController"
 
-const authRoute = Router()
+const authRouter = Router()
 
-authRoute.post('/refresh-tokens', GetRefreshToken)
-authRoute.post('/login', Login)
-authRoute.post('/logout', Logout)
+authRouter.post('/refresh-token', GetRefreshToken)
+authRouter.post('/login', Login)
+authRouter.post('/logout', Logout)
 
-
-export default authRoute
+export default authRouter
