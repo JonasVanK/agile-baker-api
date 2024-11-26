@@ -402,11 +402,11 @@ fetch("/graphql", {
 ### Possible fields
 - id 
 - price 
-- payed 
+- paid 
 - completed 
 - order_placed_date 
 - order_date
-- order_handeled_date 
+- order_handled_date 
 - payment_type 
 - people  
   - id 
@@ -416,7 +416,7 @@ fetch("/graphql", {
   - people_id 
   - is_admin image 
   - active difficulty 
-- employees_handeled_order 
+- employees_handled_order 
   - people_id 
   - is_admin 
   - image 
@@ -437,7 +437,7 @@ fetch("/graphql", {
 
 ```json
 {
-  "query": "{ getOrders { id price payed completed order_placed_date order_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+  "query": "{ getOrders { id price paid completed order_placed_date order_date order_handled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
 }
 ```
 ## Body Content for `getOrderByDate` Request
@@ -448,11 +448,11 @@ fetch("/graphql", {
 ### Possible fields
 - id 
 - price 
-- payed 
+- paid 
 - completed 
 - order_placed_date 
 - order_date
-- order_handeled_date 
+- order_handled_date 
 - payment_type 
 - people  
   - id 
@@ -462,7 +462,7 @@ fetch("/graphql", {
   - people_id 
   - is_admin image 
   - active difficulty 
-- employees_handeled_order 
+- employees_handled_order 
   - people_id 
   - is_admin 
   - image 
@@ -483,7 +483,7 @@ fetch("/graphql", {
 
 ```json
 {
-  "query": "{ getOrdersByDate (date: \"2024-11-02\"){ id price payed completed order_placed_date order_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+  "query": "{ getOrdersByDate (date: \"2024-11-02\"){ id price paid completed order_placed_date order_date order_handled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
 }
 ```
 ## Body Content for `getOrder` Request
@@ -494,11 +494,11 @@ fetch("/graphql", {
 ### Possible fields
 - id 
 - price 
-- payed 
+- paid 
 - completed 
 - order_placed_date 
 - order_date
-- order_handeled_date 
+- order_handled_date 
 - payment_type 
 - people  
   - id 
@@ -508,7 +508,7 @@ fetch("/graphql", {
   - people_id 
   - is_admin image 
   - active difficulty 
-- employees_handeled_order 
+- employees_handled_order 
   - people_id 
   - is_admin 
   - image 
@@ -529,7 +529,7 @@ fetch("/graphql", {
 
 ```json
 {
-  "query": "{ getOrder (id: 1) { id price payed completed order_placed_date order_date order_handeled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handeled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+  "query": "{ getOrder (id: 1) { id price paid completed order_placed_date order_date order_handled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
 }
 ```
 # Mutation 
@@ -632,7 +632,7 @@ fetch("/graphql", {
 
 ### Required Input Fields
 - price
-- payed
+- paid
 - completed
 - payment_type
 - order_date
@@ -646,11 +646,11 @@ fetch("/graphql", {
 ### Possible outputfields
 - id 
 - price 
-- payed 
+- paid 
 - completed 
 - order_placed_date 
 - order_date
-- order_handeled_date 
+- order_handled_date 
 - payment_type 
 - people  
   - id 
@@ -660,7 +660,7 @@ fetch("/graphql", {
   - people_id 
   - is_admin image 
   - active difficulty 
-- employees_handeled_order 
+- employees_handled_order 
   - people_id 
   - is_admin 
   - image 
@@ -681,6 +681,6 @@ fetch("/graphql", {
 
 ```json
 {
-  "query": "mutation { createOrder(order: { price: 150.5, payed: true, completed: false, payment_type: \"cash\", order_date: \"2024-11-21\", people_id: \"1\", employee_id: \"3\", products: [ { id: \"10\", amount: 2 }, { id: \"20\", amount: 1 } ] }) { id price payed completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }"
+  "query": "mutation { createOrder(order: { price: 150.5, paid: true, completed: false, payment_type: \"cash\", order_date: \"2024-11-21\", people_id: \"1\", employee_id: \"3\", products: [ { id: \"10\", amount: 2 }, { id: \"20\", amount: 1 } ] }) { id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }"
 }
 ```
