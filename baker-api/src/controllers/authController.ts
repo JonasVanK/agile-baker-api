@@ -35,8 +35,8 @@ export function GetRefreshToken(req: Request, res: Response): void {
 
     const userType: User = { id: user.id, first_name: user.first_name, last_name: user.last_name, is_admin: user.is_admin, difficulty: user.difficulty, active: user.active, image: user.image } as User
     const accessToken = generateAccessToken(userType, false)
-    const resetRefreshtoken = generateAccessToken(userType, true)
-    SetCookie(res, resetRefreshtoken)
+    const resetRefreshToken = generateAccessToken(userType, true)
+    SetCookie(res, resetRefreshToken)
     res.json({ accessToken })
   })
 }
@@ -91,8 +91,8 @@ export async function Login(req: Request, res: Response): Promise<void> {
     } as User
 
     const accessToken = generateAccessToken(userType, false)
-    const resetRefreshtoken = generateAccessToken(userType, true)
-    SetCookie(res, resetRefreshtoken)
+    const resetRefreshToken = generateAccessToken(userType, true)
+    SetCookie(res, resetRefreshToken)
     res.json({ accessToken })
   } catch (err) {
     if (err instanceof Error) {
@@ -106,11 +106,9 @@ export async function Logout(req: Request, res: Response): Promise<void> {
   SetCookie(res, "")
   res.json({ message: "Logged out" });
 }
-
-
-function SetCookie(res: Response, resetRefreshtoken: string) {
+function SetCookie(res: Response, resetRefreshToken: string) {
   if (process.env.DEV_ENV !== 'dev_local')
-    res.cookie('refreshToken', resetRefreshtoken, { httpOnly: true, secure: true, sameSite: "none" })
+    res.cookie('refreshToken', resetRefreshToken, { httpOnly: true, secure: true, sameSite: "none" })
   else
-    res.cookie('refreshToken', resetRefreshtoken, { httpOnly: true, secure: false })
+    res.cookie('refreshToken', resetRefreshToken, { httpOnly: true, secure: false })
 }
