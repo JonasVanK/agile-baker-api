@@ -201,7 +201,6 @@ code_tests:
     - npm install
     - cp .env.example .env
     - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
-    - cat .env
   script:
     - npm run test:ci
   coverage: /All files[^|]*\|[^|]*\s+([\d\.]+)/
