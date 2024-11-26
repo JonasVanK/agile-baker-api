@@ -16,7 +16,7 @@ export const productResolvers = {
         return result.rows;
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_PRODUCTS') {
-          throw new Error('No products to fetch');
+          throw new Error('Failed to fetch products, no products to fetch');
         }
         throw new Error('Failed to fetch products, unexpected error occurred');
       }
@@ -40,7 +40,7 @@ export const productResolvers = {
       } catch (err) {
         if (err instanceof Error) {
           if (err.message === 'NO_PRODUCTS') {
-            throw new Error('No products to fetch');
+            throw new Error('Failed to fetch products, no products to fetch');
           }
           if (err.message === 'INVALID_DAY') {
             throw new Error(`Failed to fetch products, ${day_of_week} is an invalid day of week`);
@@ -66,10 +66,10 @@ export const productResolvers = {
       } catch (err) {
         if (err instanceof Error) {
           if (err.message === 'NO_PRODUCT') {
-            throw new Error(`No product with id ${id} exists`);
+            throw new Error(`Failed to fetch product, no product with id ${id} exists`);
           }
           if (err.message === 'INVALID_ID') {
-            throw new Error(`${id} is an invalid id`);
+            throw new Error(`Failed to fetch product, ${id} is an invalid id`);
           }
         }
         throw new Error('Failed to fetch product, unexpected error occurred');

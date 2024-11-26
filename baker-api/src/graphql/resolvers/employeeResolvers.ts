@@ -18,7 +18,7 @@ export const employeeResolvers = {
         return result.rows;
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
-          throw new Error('No employees to fetch');
+          throw new Error('Failed to fetch employees, no employees to fetch');
         }
         throw new Error('Failed to fetch employees, unexpected error occurred');
       }
@@ -40,10 +40,10 @@ export const employeeResolvers = {
       } catch (err) {
         if (err instanceof Error) {
           if (err.message === 'NO_EMPLOYEES') {
-            throw new Error(`No employee with id ${id} exists`);
+            throw new Error(`Failed to fetch employee, no employee with id ${id} exists`);
           }
           if (err.message === 'INVALID_ID') {
-            throw new Error(`${id} is an invalid id`);
+            throw new Error(`Failed to fetch employee, ${id} is an invalid id`);
           }
         }
         throw new Error('Failed to fetch employee, unexpected error occurred');
@@ -60,7 +60,7 @@ export const employeeResolvers = {
         return result.rows;
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
-          throw new Error('No active employees');
+          throw new Error('Failed to fetch employees, no active employees');
         }
         throw new Error('Failed to fetch employees, unexpected error occurred');
       }

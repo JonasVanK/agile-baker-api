@@ -119,7 +119,7 @@ export const orderResolvers = {
         return Array.from(ordersMap.values());
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_ORDERS') {
-          throw new Error('No orders to fetch');
+          throw new Error('Failed to fetch orders, no orders to fetch');
         }
         throw new Error('Failed to fetch orders, unexpected error occurred');
       }
@@ -237,7 +237,7 @@ export const orderResolvers = {
         return Array.from(ordersMap.values());
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_ORDERS') {
-          throw new Error('No orders to fetch');
+          throw new Error('Failed to fetch orders, no orders to fetch');
         }
         throw new Error('Failed to fetch orders, unexpected error occurred');
       }
@@ -354,7 +354,7 @@ export const orderResolvers = {
         return Array.from(orderMap.values()).at(0);
       } catch (err) {
         if (err instanceof Error && err.message === 'NO_ORDER') {
-          throw new Error(`No order with id ${id} exists`);
+          throw new Error(`Failed to fetch order, no order with id ${id} exists`);
         }
         throw new Error('Failed to fetch order, unexpected error occurred');
       }
@@ -496,16 +496,16 @@ export const orderResolvers = {
             throw new Error('Failed to create order, invalid payment type');
           }
           if (err.message === 'NO_RECIPIENT') {
-            throw new Error('No recipient was given, set either people_id or site_id')
+            throw new Error('Failed to create order, no recipient was given set either people_id or site_id')
           }
           if (err.message === 'TO_MANY_RECIPIENTS') {
-            throw new Error('Too many recipients were given, either set people_id or site_id not both')
+            throw new Error('Failed to create order, too many recipients were given set either people_id or site_id not both')
           }
           if (err.message.toString().includes("id")) {
             throw new Error(`Failed to create order, no product with ${err.message} exists`)
           }
           if (err.message === 'SAVE_FAILED') {
-            throw new Error('Failed to save order')
+            throw new Error('Failed to create order, an error occurred while saving')
           }
           if (err.message === 'NO_PRICE') {
             throw new Error('Failed to create order, no price was given')
