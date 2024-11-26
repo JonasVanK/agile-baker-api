@@ -9,7 +9,7 @@ export interface User {
     image: string
 }
 export interface AuthenticatedRequest extends Request {
-    user?: User; // You can replace `any` with the specific type of your user object
+    user?: User;
 }
 export interface Product {
     id: number;
@@ -32,17 +32,6 @@ export interface Order {
     site_id: number;
     day_of_week: string;
     products: Product[];
-}
-
-export interface Row {
-    default_order_id: number;
-    site_id: number;
-    day_of_week: string;
-    product_id: number;
-    product_name: string;
-    price: number;
-    image: string;
-    amount: number;
 }
 
 interface OrderProductInput {

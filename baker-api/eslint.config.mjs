@@ -7,7 +7,6 @@ export default [
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    // update this to match your test files
     files: ['**/*.spec.js', '**/*.test.js'],
     plugins: { jest: pluginJest },
     languageOptions: {

@@ -15,23 +15,23 @@ export function GetRefreshToken(req: Request, res: Response): void {
   const refreshtoken = req.cookies?.refreshToken;
 
   if (!refreshtoken) {
-    res.status(401).json({ errors: [{ message:'Invalid refresh token' }] });
+    res.status(401).json({ errors: [{ message:'Failed to re-authenticate, invalid refresh token' }] });
     return
   }
 
   jwt.verify(refreshtoken, process.env.REFRESH_TOKEN_SECRET as string, verifyOptions, (err: VerifyErrors | null, user: JwtPayload | string | undefined) => {
     if (err) {
       if (err.name === 'TokenExpiredError') {
-        return res.status(403).json({ errors: [{ message: 'Refresh token expired' }] });
+        return res.status(403).json({ errors: [{ message: 'Failed to re-authenticate, refresh token expired' }] });
       } else if (err.name === 'JsonWebTokenError') {
-        return res.status(403).json({ errors: [{ message: 'Invalid token' }] });
+        return res.status(403).json({ errors: [{ message: 'Failed to re-authenticate, invalid token' }] });
       } else {
-        return res.status(500).json({ errors: [{ message: 'Internal server error' }] });
+        return res.status(500).json({ errors: [{ message: 'Failed to re-authenticate, internal server error' }] });
       }
     }
 
     if (!user || typeof user !== 'object' || !('first_name' in user)) {
-      return res.status(403).json({ errors: [{ message: 'Invalid user' }] });
+      return res.status(403).json({ errors: [{ message: 'Failed to re-authenticate, invalid user' }] });
     }
 
     const userType: User = { id: user.id, first_name: user.first_name, last_name: user.last_name, is_admin: user.is_admin, difficulty: user.difficulty, active: user.active, image: user.image } as User
@@ -46,23 +46,23 @@ export async function Login(req: Request, res: Response): Promise<void> {
   try {
     const { username, password } = req.body;
     if (!username || typeof username !== 'string' || username.length > 100) {
-      res.status(400).json({ errors: [{ message: 'Invalid username format, username cannot exceed 100 characters' }] });
+      res.status(400).json({ errors: [{ message: 'Failed to login, invalid username format username cannot exceed 100 characters' }] });
       return;
     }
 
     if (!username || !username.includes('.')) {
-      res.status(400).json({ errors: [{ message: 'Invalid username format, use first_name.last_name' }] });
+      res.status(400).json({ errors: [{ message: 'Failed to login, invalid username format use first_name.last_name' }] });
       return
     }
 
     if (!password || typeof password !== 'string') {
-      res.status(400).json({ errors: [{ message: 'No password given' }] });
+      res.status(400).json({ errors: [{ message: 'Failed to login, no password given' }] });
       return
     }
 
     const [first_name, last_name] = username.toLowerCase().split('.', 2);
     if (!first_name || !last_name || first_name.trim().length === 0 || last_name.trim().length === 0) {
-      res.status(400).json({ errors: [{ message: 'Invalid username format, first and last name are required' }] });
+      res.status(400).json({ errors: [{ message: 'Failed to login, invalid username format first and last name are required' }] });
       return;
     }
 
@@ -70,7 +70,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
 
     const user = await userRepo.findOne({ where: { person: { first_name, last_name } }, relations: ['person'] })
     if (!user) {
-      res.status(404).json({ errors: [{ message: 'Invalid credentials' }] });
+      res.status(404).json({ errors: [{ message: 'Failed to login, invalid credentials' }] });
       return
     }
 
@@ -78,7 +78,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
     const hashedPasswordBuffer = Buffer.from(hashedPassword, 'utf8');
     const storedPasswordHashBuffer = Buffer.from(user.password, 'utf8');
     if (hashedPasswordBuffer.length !== storedPasswordHashBuffer.length || !crypto.timingSafeEqual(hashedPasswordBuffer, storedPasswordHashBuffer)) {
-      res.status(401).json({ errors: [{ message: 'Invalid credentials' }] });
+      res.status(401).json({ errors: [{ message: 'Failed to login, invalid credentials' }] });
       return
     }
 
