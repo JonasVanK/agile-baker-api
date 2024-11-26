@@ -6,6 +6,8 @@ import { User } from '../types/index'
 import { employees } from "../entities/employeesEntity";
 import AppDataSource from "../ormconfig";
 import { hashPassword } from "../utils/hashPassword"
+
+
 const verifyOptions: VerifyOptions = {
   algorithms: ['HS256']
 };
@@ -106,6 +108,7 @@ export async function Logout(req: Request, res: Response): Promise<void> {
   SetCookie(res, "")
   res.json({ message: "Logged out" });
 }
+
 function SetCookie(res: Response, resetRefreshToken: string) {
   if (process.env.DEV_ENV !== 'dev_local')
     res.cookie('refreshToken', resetRefreshToken, { httpOnly: true, secure: true, sameSite: "none" })
