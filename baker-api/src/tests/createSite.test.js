@@ -30,7 +30,7 @@ describe('createSite Mutation', () => {
   });
 
   it('should create a site successfully', async () => {
-    mockRepository.findOneBy.mockResolvedValue(null); 
+    mockRepository.findOneBy.mockResolvedValue(null);
     mockRepository.create.mockReturnValue({ name: 'Test Site' });
     mockRepository.save.mockResolvedValue({ id: 1, name: 'Test Site' });
 
@@ -46,8 +46,7 @@ describe('createSite Mutation', () => {
 
     expect(result).toEqual({ id: 1, name: 'Test Site' });
   });
-
-  it('should throw an error if site already exists', async () => {
+  it('should throw a failed to create error if site already exists', async () => {
     mockRepository.findOneBy.mockResolvedValue({ id: 1, name: 'Test Site' });
 
     await expect(
@@ -61,8 +60,7 @@ describe('createSite Mutation', () => {
     expect(mockRepository.create).not.toHaveBeenCalled();
     expect(mockRepository.save).not.toHaveBeenCalled();
   });
-
-  it('should throw an error if user is not admin', async () => {
+  it('should throw an authenticated error if user is not an admin', async () => {
     mockContext.raw.user.is_admin = false;
 
     await expect(
@@ -76,5 +74,29 @@ describe('createSite Mutation', () => {
     expect(mockRepository.findOneBy).not.toHaveBeenCalled();
     expect(mockRepository.create).not.toHaveBeenCalled();
     expect(mockRepository.save).not.toHaveBeenCalled();
+  });
+  it('should throw an authenticated error if user is not authenticated', async () => {
+    mockContext.raw.user = null;
+
+    await expect(
+      siteResolvers.Mutation.createSite(
+        undefined,
+        { site: { name: 'Test Site' } },
+        mockContext
+      )
+    ).rejects.toThrow('Failed to create site, user is not authenticated');
+  });
+  it('should throw an unexpected error for unexpected exceptions', async () => {
+    mockRepository.save.mockImplementation(() => {
+      throw new Error('Database connection failed');
+    });
+
+    await expect(
+      siteResolvers.Mutation.createSite(
+        undefined,
+        { site: { name: 'Test Site' } },
+        mockContext
+      )
+    ).rejects.toThrow('Failed to create site, unexpected error occurred');
   });
 });

@@ -37,46 +37,42 @@ describe('Login Controller', () => {
   afterEach(() => {
     jest.clearAllMocks();
   })
-  it('Should return 400 if invalid username format', async () => {
+  it('should return 400 if invalid username format', async () => {
     req.body.username = "";
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format username cannot exceed 100 characters' }] });
   });
-
-  it('Should return 400 if username to long', async () => {
+  it('should return 400 if username to long', async () => {
     req.body.username = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format username cannot exceed 100 characters' }] });
   });
-
-  it('Should return 400 if username has no . sign', async () => {
+  it('should return 400 if username has no . sign', async () => {
     req.body.username = "papa";
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format use first_name.last_name' }] });
   });
-
-  it('Should return 400 if username has no last name', async () => {
+  it('should return 400 if username has no last name', async () => {
     req.body.username = "papa. ";
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format first and last name are required' }] });
   });
-
-  it('Should return 400 if password not given', async () => {
+  it('should return 400 if password not given', async () => {
     req.body.password = "";
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, no password given' }] });
   })
-  it('Should return 404 if user is not found', async () => {
+  it('should return 404 if user is not found', async () => {
     const mockFindOne = jest.fn().mockResolvedValue(null);
     AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
 
@@ -89,8 +85,7 @@ describe('Login Controller', () => {
     expect(res.status).toHaveBeenCalledWith(404);
     expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
   });
-
-  it('Should find user and continue if user exists', async () => {
+  it('should find user and continue if user exists', async () => {
     const mockUser = {
       people_id: 1,
       person: { first_name: 'john', last_name: 'doe' },
@@ -109,8 +104,7 @@ describe('Login Controller', () => {
 
     expect(res.status).not.toHaveBeenCalledWith(404);
   });
-
-  it('Should return 401 if invalid credentials', async () => {
+  it('should return 401 if invalid credentials', async () => {
     req.body.password = "123";
     const mockUser = {
       people_id: 1,
@@ -125,8 +119,7 @@ describe('Login Controller', () => {
     expect(res.status).toHaveBeenCalledWith(401);
     expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
   });
-
-  it('Should return 401 if invalid credentials with the same length', async () => {
+  it('should return 401 if invalid credentials with the same length', async () => {
     req.body.password = "hashedPasswor2";
     const mockUser = {
       people_id: 1,
@@ -141,8 +134,7 @@ describe('Login Controller', () => {
     expect(res.status).toHaveBeenCalledWith(401);
     expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
   });
-
-  it('Should generate access and refresh tokens, set refresh token cookie and respond with access token', async () => {
+  it('should generate access and refresh tokens, set refresh token cookie and respond with access token', async () => {
     const mockUser = {
       people_id: 1,
       person: { first_name: 'John', last_name: 'Doe' },
@@ -169,7 +161,6 @@ describe('Login Controller', () => {
 
     expect(res.status).not.toHaveBeenCalledWith(500);
   });
-
   it('should handle errors and return 500 status code', async () => {
     const mockError = new Error('Database error');
 

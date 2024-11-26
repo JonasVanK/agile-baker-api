@@ -60,8 +60,8 @@ describe("GetRefreshToken middleware", () => {
     jwt.verify.mockImplementation((token, secret, options, callback) => {
       callback(null, { 
         id: 1,
-        firstName: "John",
-        lastName: "Doe",
+        first_name: "john",
+        last_name: "doe",
         is_admin: true,
         difficulty: true,
         active: true,
@@ -73,11 +73,11 @@ describe("GetRefreshToken middleware", () => {
       .mockReturnValueOnce("newRefreshToken")
 
     GetRefreshToken(req, res);
-
     expect(res.cookie).toHaveBeenCalledWith("refreshToken", "newRefreshToken", {
       httpOnly: true,
       secure: false 
     });
+    
     expect(res.json).toHaveBeenCalledWith({ accessToken: "newAccessToken" });
   });
  

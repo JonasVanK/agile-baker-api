@@ -40,23 +40,21 @@ describe('createOrder Mutation', () => {
     });
 
   });
-
-  test("throws error when no recipient is provided", async () => {
+  it("should throw a failed to create error when no recipient is provided", async () => {
     const orderInput = {
       people_id: null,
       site_id: null,
     };
     await expect(orderResolvers.Mutation.createOrder(undefined, { order: orderInput })).rejects.toThrow("Failed to create order, no recipient was given set either people_id or site_id");
   });
-  test("throws error when both people_id and site_id are provided", async () => {
+  it("should throw a failed to create error when both people_id and site_id are provided", async () => {
     const orderInput = {
       people_id: 1,
       site_id: 1,
     };
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput })).rejects.toThrow("Failed to create order, too many recipients were given set either people_id or site_id not both");
   });
-
-  test("throws error when payment type is invalid", async () => {
+  it("should throw a failed to create error when payment type is invalid", async () => {
     const orderInput = {
       payment_type: "credit_card",
       paid: true,
@@ -65,7 +63,7 @@ describe('createOrder Mutation', () => {
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
       .rejects.toThrow("Failed to create order, invalid payment type");
   });
-  test("creates order successfully", async () => {
+  it("should create an order successfully", async () => {
     const orderInput = {
       people_id: 1,
       price: 100,
@@ -187,7 +185,7 @@ describe('createOrder Mutation', () => {
       })
     );
   });
-  test("creates order successfully with paid is false", async () => {
+  it("should create an order successfully when paid is false", async () => {
     const orderInput = {
       site_id: 1,
       price: 100,
@@ -309,7 +307,7 @@ describe('createOrder Mutation', () => {
       })
     );
   });
-  test("product id does not exist", async () => {
+  it("should throw a failed to create error when product id does not exist", async () => {
     const orderInput = {
       people_id: 1,
       price: 100,
@@ -328,7 +326,7 @@ describe('createOrder Mutation', () => {
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
       .rejects.toThrow("Failed to create order, no product with id 1 exists");
   });
-  test("Order failed to save", async () => {
+  it("should throw a failed to create error when order failed to save", async () => {
     const orderInput = {
       people_id: 1,
       price: 100,
@@ -347,7 +345,7 @@ describe('createOrder Mutation', () => {
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
       .rejects.toThrow("Failed to create order, an error occurred while saving");
   });
-  test("Price is not set", async () => {
+  it("should throw a failed to create error when price is not set", async () => {
     const orderInput = {
       people_id: 1,
       paid: true,
@@ -365,7 +363,7 @@ describe('createOrder Mutation', () => {
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
       .rejects.toThrow("Failed to create order, no price was given");
   });
-  test("Employee does not exists", async () => {
+  it("should throw a failed to create error when employee does not exists", async () => {
     const orderInput = {
       people_id: 1,
       paid: true,
@@ -383,5 +381,23 @@ describe('createOrder Mutation', () => {
 
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
       .rejects.toThrow("Failed to create order, no employee with id 100000 exists");
+  });
+  it("should throw an unexpected error for unexpected exceptions", async () => {
+    mockEmployeeRepository.findOne.mockResolvedValue(new Error('Unexpected error'));
+    mockProductRepository.findOneBy.mockResolvedValue(new Error('Unexpected error'));
+    mockOrderRepository.findOne.mockResolvedValue(new Error('Unexpected error'))
+    mockOrderRepository.save.mockResolvedValue(new Error('Unexpected error'));
+
+    const orderInput = {
+      people_id: 1,
+      paid: true,
+      price: 1,
+      completed: true,
+      payment_type: "cash",
+      products: [{ id: 1, amount: 2 }],
+      employee_id: 100000,
+    };
+
+    await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput })).rejects.toThrow('Failed to create order, unexpected error occurred');
   });
 })

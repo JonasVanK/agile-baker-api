@@ -6,7 +6,7 @@ jest.mock('../ormconfig', () => ({
 }));
 jest.mock('../database/db', () => ({
     query: jest.fn(),
-  }));
+}));
 describe('createEmployee Mutation', () => {
     let mockPersonRepository;
     let mockEmployeeRepository;
@@ -33,7 +33,7 @@ describe('createEmployee Mutation', () => {
         mockContext = {
             raw: {
                 user: {
-                    is_admin: true, 
+                    is_admin: true,
                 },
             },
         };
@@ -101,7 +101,7 @@ describe('createEmployee Mutation', () => {
         });
         expect(mockPersonRepository.save).toHaveBeenCalled();
         expect(mockEmployeeRepository.create).toHaveBeenCalledWith({
-            password: expect.any(String), 
+            password: expect.any(String),
             is_admin: true,
             image: 'test-image.jpg',
             active: true,
@@ -120,7 +120,7 @@ describe('createEmployee Mutation', () => {
         });
     });
 
-    it('should throw an error if the user is not admin', async () => {
+    it('should throw an authenticated error if the user is not admin', async () => {
         mockContext.raw.user.is_admin = false;
 
         await expect(
@@ -142,7 +142,7 @@ describe('createEmployee Mutation', () => {
         ).rejects.toThrow('Failed to create employee, admin permissions required');
     });
 
-    it('should throw an error if user is not authenticated', async () => {
+    it('should throw an authenticated error if user is not authenticated', async () => {
         mockContext.raw.user = null;
 
         await expect(
@@ -164,7 +164,7 @@ describe('createEmployee Mutation', () => {
         ).rejects.toThrow('Failed to create employee, user is not authenticated');
     });
 
-    it('should throw an error for a person who is already an employee', async () => {
+    it('should throw a failed to create error for a person who is already an employee', async () => {
         mockPersonRepository.findOneBy.mockResolvedValue({
             id: 1,
             first_name: 'john',
@@ -195,7 +195,7 @@ describe('createEmployee Mutation', () => {
         ).rejects.toThrow('Failed to create employee, person already is an employee');
     });
 
-    it('should throw an error for missing required fields', async () => {
+    it('should throw a failed to create error for missing required fields', async () => {
         await expect(
             employeeResolvers.Mutation.createEmployee(
                 undefined,
@@ -266,7 +266,7 @@ describe('createEmployee Mutation', () => {
         expect(mockEmployeeRepository.save).toHaveBeenCalled();
     });
 
-    it('should throw an error for unexpected exceptions', async () => {
+    it('should throw an unexpected error for unexpected exceptions', async () => {
         mockEmployeeRepository.save.mockImplementation(() => {
             throw new Error('Database connection failed');
         });

@@ -6,7 +6,7 @@ jest.mock('../database/db', () => ({
     query: jest.fn(),
   }));
 describe('get product', () => {
-    it('Should return value', async () => {
+    it('should return a product with a given id', async () => {
       const mockRows = [
             {
               id: 1,
@@ -19,16 +19,16 @@ describe('get product', () => {
             expect(result).toHaveProperty('name');  
             expect(result.id).toBe(1);     
     })
-    it('Should return no site to fetch', async () => {
+    it('should return no site to fetch when there is no site with given id', async () => {
       const mockRows = [];
       query.mockResolvedValue({ rows: mockRows });
       await expect(siteResolvers.Query.getSite(null, { id: 1 })).rejects.toThrow('no site to fetch');
   })
-    it('Should return error', async () => {
+    it('should return failed to fetch when the database fails', async () => {
         query.mockRejectedValue(new Error('Database query failed'));
         await expect(siteResolvers.Query.getSite(null, { id: 1 })).rejects.toThrow('Failed to fetch site');
     })
-    it('Should return error when inputting invalid id', async () => {
+    it('should return error when inputing invalid id', async () => {
       query.mockRejectedValue(new Error('Database query failed'));
       await expect(siteResolvers.Query.getSite(null, { id: -69 })).rejects.toThrow('-69 is an invalid id');
   })
