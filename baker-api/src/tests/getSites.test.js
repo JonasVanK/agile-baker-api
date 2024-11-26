@@ -5,7 +5,7 @@ jest.mock('../database/db', () => ({
     query: jest.fn(),
   }));
 describe('get sites', () => {
-    it('Should return values', async () => {
+    it('should return a list of sites', async () => {
       const mockRows = {
         data: {
           sites: [
@@ -35,12 +35,12 @@ describe('get sites', () => {
             expect(sites).toHaveProperty('name');
         });
     })
-    it('Should return no sites to fetch', async () => {
+    it('should return no sites to fetch when there are no sites in the database', async () => {
       const mockRows = [];
       query.mockResolvedValue({ rows: mockRows });
       await expect(siteResolvers.Query.getSites()).rejects.toThrow('no sites to fetch');
   })
-    it('Should return error', async () => {
+    it('should return failed to fetch when the database fails', async () => {
         query.mockRejectedValue(new Error('Database query failed'));
         await expect(siteResolvers.Query.getSites()).rejects.toThrow('Failed to fetch sites');
     })

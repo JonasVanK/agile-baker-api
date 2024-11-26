@@ -1,12 +1,12 @@
 import AppDataSource from '../ormconfig';
-import {productResolvers} from '../graphql/resolvers/productResolvers'
+import { productResolvers } from '../graphql/resolvers/productResolvers'
 
 jest.mock('../ormconfig', () => ({
-    getRepository: jest.fn(),
-  }));
-  jest.mock('../database/db', () => ({
-    query: jest.fn(),
-  }));
+  getRepository: jest.fn(),
+}));
+jest.mock('../database/db', () => ({
+  query: jest.fn(),
+}));
 describe('createProduct Mutation', () => {
   let mockRepository;
   let mockContext;
@@ -22,7 +22,7 @@ describe('createProduct Mutation', () => {
     mockContext = {
       raw: {
         user: {
-          is_admin: true, 
+          is_admin: true,
         },
       },
     };
@@ -71,10 +71,9 @@ describe('createProduct Mutation', () => {
       day_of_week: 'monday',
     });
   });
-
-  it('should throw an error for invalid day of week', async () => {
+  it('should throw failed to create error for invalid day of week', async () => {
     await expect(
-        productResolvers.Mutation.createProduct(
+      productResolvers.Mutation.createProduct(
         undefined,
         {
           product: {
@@ -88,12 +87,11 @@ describe('createProduct Mutation', () => {
       )
     ).rejects.toThrow('Failed to create product, invalid day of week');
   });
-
-  it('should throw an error if user is not admin', async () => {
+  it('should throw an authenticated error if the user is not an admin', async () => {
     mockContext.raw.user.is_admin = false;
 
     await expect(
-        productResolvers.Mutation.createProduct(
+      productResolvers.Mutation.createProduct(
         undefined,
         {
           product: {
@@ -106,5 +104,43 @@ describe('createProduct Mutation', () => {
         mockContext
       )
     ).rejects.toThrow('Failed to create product, admin permissions required');
+  });
+  it('should throw an authenticated  error if user is not authenticated', async () => {
+    mockContext.raw.user = null;
+
+    await expect(
+      productResolvers.Mutation.createProduct(
+        undefined,
+        {
+          product: {
+            product_name: 'Test Product',
+            price: 10,
+            image: 'test-image.jpg',
+            day_of_week: 'monday',
+          },
+        },
+        mockContext
+      )
+    ).rejects.toThrow('Failed to create product, user is not authenticated');
+  });
+  it('should throw an unexpected error for unexpected exceptions', async () => {
+    mockRepository.save.mockImplementation(() => {
+      throw new Error('Database connection failed');
+    });
+
+    await expect(
+      productResolvers.Mutation.createProduct(
+        undefined,
+        {
+          product: {
+            product_name: 'Test Product',
+            price: 10,
+            image: 'test-image.jpg',
+            day_of_week: 'monday',
+          },
+        },
+        mockContext
+      )
+    ).rejects.toThrow('Failed to create product, unexpected error occurred');
   });
 });

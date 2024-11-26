@@ -6,7 +6,7 @@ jest.mock('../database/db', () => ({
     query: jest.fn(),
   }));
 describe('get products by day of week', () => {
-    it('Should return values', async () => {
+    it('should return products on the given day of the week', async () => {
       const mockRows = {
         data: {
           products: [
@@ -47,16 +47,16 @@ describe('get products by day of week', () => {
             expect(product).toHaveProperty('day_of_week');
         });
     })
-    it('Should return no products to fetch', async () => {
+    it('should return no products to fetch when there are no products on the given day of the week', async () => {
       const mockRows = [];
       query.mockResolvedValue({ rows: mockRows });
       await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friday' })).rejects.toThrow('no products to fetch');
   })
-    it('Should return error', async () => {
+    it('should return failed to fetch when the database fails', async () => {
         query.mockRejectedValue(new Error('Database query failed'));
         await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friday' })).rejects.toThrow('Failed to fetch products');
     })
-    it('Should return error when inputting invalid day', async () => {
+    it('should return error when inputing invalid day', async () => {
       query.mockRejectedValue(new Error('Database query failed'));
       await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friyay' })).rejects.toThrow('friyay is an invalid day of week');
   })

@@ -40,14 +40,12 @@ describe('authenticateToken middleware', () => {
 
     expect(res.status).toHaveBeenCalledWith(401);
   });
-
   it('should return 401 if the authorization header is empty', () => {
     req.headers.authorization = '';
     authenticateToken(req, res, next);
 
     expect(res.status).toHaveBeenCalledWith(401);
   });
-
   it('should return 403 if the token is invalid', () => {
     req.headers.authorization = 'Bearer invalidToken';
 
@@ -60,7 +58,6 @@ describe('authenticateToken middleware', () => {
 
     expect(res.status).toHaveBeenCalledWith(403);
   });
-
   it('should return 401 if the token is expired', () => {
     req.headers.authorization = 'Bearer expiredToken';
 
@@ -74,7 +71,6 @@ describe('authenticateToken middleware', () => {
     expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
   });
-  
   it('should return 500 if unexpected error ocured', () => {
     req.headers.authorization = 'Bearer Token';
 
@@ -88,7 +84,6 @@ describe('authenticateToken middleware', () => {
     expect(res.status).toHaveBeenCalledWith(500);
     expect(next).not.toHaveBeenCalled();
   });
-  
   it('should attach the user to the request body and call next if token is valid', () => {
     req.headers.authorization = 'Bearer validToken';
 

@@ -131,10 +131,10 @@ export const siteResolvers = {
       } catch (err) {
         if (err instanceof Error) {
           if (err.message === 'NOT_AUTHENTICATED') {
-            throw new Error('Failed to delete product, user is not authenticated');
+            throw new Error('Failed to delete site, user is not authenticated');
           }
           if (err.message === 'NO_PERMISSION') {
-            throw new Error('Failed to delete product, admin permissions required');
+            throw new Error('Failed to delete site, admin permissions required');
           }
           if (err.message === 'NOT_FOUND') {
             throw new Error('Failed to delete site, site not found');

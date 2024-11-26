@@ -9,7 +9,7 @@ jest.mock('../ormconfig', () => ({
 }));
 jest.mock('../database/db', () => ({
     query: jest.fn(),
-  }));
+}));
 describe('deleteSite Mutation', () => {
     let mockSiteRepository;
     let mockDefaultOrdersRepository;
@@ -27,13 +27,13 @@ describe('deleteSite Mutation', () => {
             delete: jest.fn(),
         };
 
-        AppDataSource.getRepository.mockReturnValueOnce(mockSiteRepository); 
+        AppDataSource.getRepository.mockReturnValueOnce(mockSiteRepository);
         AppDataSource.getRepository.mockReturnValueOnce(mockDefaultOrdersRepository);
 
         mockContext = {
             raw: {
                 user: {
-                    is_admin: true, 
+                    is_admin: true,
                 },
             },
         };
@@ -48,7 +48,7 @@ describe('deleteSite Mutation', () => {
 
     it('should delete a site successfully', async () => {
         mockSiteRepository.findOneBy.mockResolvedValue({ id: 1, name: 'Test Site' });
-        mockDefaultOrdersRepository.find.mockResolvedValue([{ id: 1, site: { id: 1 } }]); 
+        mockDefaultOrdersRepository.find.mockResolvedValue([{ id: 1, site: { id: 1 } }]);
 
         const result = await siteResolvers.Mutation.deleteSite(
             undefined,
@@ -64,9 +64,8 @@ describe('deleteSite Mutation', () => {
 
         expect(result).toEqual({ id: 1, name: 'Test Site' });
     });
-
-    it('should throw an error if site does not exist', async () => {
-        mockSiteRepository.findOneBy.mockResolvedValue(null); 
+    it('should throw a failed to delete error if site does not exist', async () => {
+        mockSiteRepository.findOneBy.mockResolvedValue(null);
 
         await expect(
             siteResolvers.Mutation.deleteSite(undefined, { id: 1 }, mockContext)
@@ -75,32 +74,41 @@ describe('deleteSite Mutation', () => {
         expect(mockSiteRepository.delete).not.toHaveBeenCalled();
         expect(mockDefaultOrdersRepository.delete).not.toHaveBeenCalled();
     });
-
-    it('should throw an error if user is not admin', async () => {
+    it('should throw an authenticated error if user is not an admin', async () => {
         mockContext.raw.user.is_admin = false;
         await expect(
             siteResolvers.Mutation.deleteSite(undefined, { id: 1 }, mockContext)
-        ).rejects.toThrow('Failed to delete product, admin permissions required');
+        ).rejects.toThrow('Failed to delete site, admin permissions required');
 
         expect(mockSiteRepository.findOneBy).not.toHaveBeenCalled();
         expect(mockDefaultOrdersRepository.find).not.toHaveBeenCalled();
         expect(AppDataSource.manager.transaction).not.toHaveBeenCalled();
     });
+    it('should throw an unexpected error for unexpected exceptions', async () => {
+        mockSiteRepository.findOneBy.mockResolvedValueOnce(new Error('Unexpected error'));
+        mockDefaultOrdersRepository.find.mockResolvedValueOnce(new Error('Unexpected error'));
+        mockDefaultOrdersRepository.delete.mockRejectedValueOnce(new Error('Unexpected error'));
 
-    it('should throw an unexpected error', async () => {
-        mockSiteRepository.findOneBy.mockResolvedValueOnce(new Error('Unexpected error')); 
-        mockDefaultOrdersRepository.find.mockResolvedValueOnce(new Error('Unexpected error')); 
-        mockDefaultOrdersRepository.delete.mockRejectedValueOnce(new Error('Unexpected error')); 
-    
         try {
             await siteResolvers.Mutation.deleteSite(undefined, { id: 1 }, mockContext);
-          } catch (error) {
+        } catch (error) {
             expect(error.message).toBe('Failed to delete site, unexpected error occurred');
-          }
-    
+        }
+
         expect(mockSiteRepository.findOneBy).toHaveBeenCalledWith({ id: 1 });
         expect(mockDefaultOrdersRepository.find).toHaveBeenCalledWith({
-          where: { site: { id: 1 } },
+            where: { site: { id: 1 } },
         });
-      });
+    });
+    it('should throw an authenticated error if user is not authenticated', async () => {
+        mockContext.raw.user = null;
+
+        await expect(
+            siteResolvers.Mutation.deleteSite(
+                undefined,
+                { site: { name: 'Test Site' } },
+                mockContext
+            )
+        ).rejects.toThrow('Failed to delete site, user is not authenticated');
+    });
 });

@@ -52,49 +52,49 @@ describe('getOrdersByDate', () => {
 
     query.mockResolvedValue({ rows: mockRows });
 
-    const result = await orderResolvers.Query.getOrdersByDate(null,{date : "2024-11-08"});
+    const result = await orderResolvers.Query.getOrdersByDate(null, { date: "2024-11-08" });
     result.forEach((order) => {
-    expect(order).toHaveProperty('id');
-    expect(order).toHaveProperty('price');
-    expect(order).toHaveProperty('paid');
-    expect(order).toHaveProperty('completed');
-    expect(order).toHaveProperty('order_placed_date');
-    expect(order).toHaveProperty('order_handled_date');
-    expect(order).toHaveProperty('payment_type');
+      expect(order).toHaveProperty('id');
+      expect(order).toHaveProperty('price');
+      expect(order).toHaveProperty('paid');
+      expect(order).toHaveProperty('completed');
+      expect(order).toHaveProperty('order_placed_date');
+      expect(order).toHaveProperty('order_handled_date');
+      expect(order).toHaveProperty('payment_type');
 
-    order.products.forEach((product)=>{
-      expect(product).toHaveProperty('id');
-      expect(product).toHaveProperty('product_name');
-      expect(product).toHaveProperty('price');
-      expect(product).toHaveProperty('image');
-      expect(product).toHaveProperty('day_of_week');
-      expect(product).toHaveProperty('amount');
-    }) 
+      order.products.forEach((product) => {
+        expect(product).toHaveProperty('id');
+        expect(product).toHaveProperty('product_name');
+        expect(product).toHaveProperty('price');
+        expect(product).toHaveProperty('image');
+        expect(product).toHaveProperty('day_of_week');
+        expect(product).toHaveProperty('amount');
+      })
 
-    if(order.people){
-      expect(order.people).toHaveProperty('id');
-      expect(order.people).toHaveProperty('first_name');
-      expect(order.people).toHaveProperty('last_name');
-    }
+      if (order.people) {
+        expect(order.people).toHaveProperty('id');
+        expect(order.people).toHaveProperty('first_name');
+        expect(order.people).toHaveProperty('last_name');
+      }
 
-    expect(order.employees_created_order).toHaveProperty('people_id');
-    expect(order.employees_created_order).toHaveProperty('is_admin');
-    expect(order.employees_created_order).toHaveProperty('image');
-    expect(order.employees_created_order).toHaveProperty('active');
-    expect(order.employees_created_order).toHaveProperty('difficulty');
+      expect(order.employees_created_order).toHaveProperty('people_id');
+      expect(order.employees_created_order).toHaveProperty('is_admin');
+      expect(order.employees_created_order).toHaveProperty('image');
+      expect(order.employees_created_order).toHaveProperty('active');
+      expect(order.employees_created_order).toHaveProperty('difficulty');
 
-    if(order.employees_handled_order){
-      expect(order.employees_handled_order).toHaveProperty('people_id');
-      expect(order.employees_handled_order).toHaveProperty('is_admin');
-      expect(order.employees_handled_order).toHaveProperty('image');
-      expect(order.employees_handled_order).toHaveProperty('active');
-      expect(order.employees_handled_order).toHaveProperty('difficulty');
-    }
-    if(order.site){
-      expect(order.site).toHaveProperty('id');
-      expect(order.site).toHaveProperty('name');
-    }
-  });
+      if (order.employees_handled_order) {
+        expect(order.employees_handled_order).toHaveProperty('people_id');
+        expect(order.employees_handled_order).toHaveProperty('is_admin');
+        expect(order.employees_handled_order).toHaveProperty('image');
+        expect(order.employees_handled_order).toHaveProperty('active');
+        expect(order.employees_handled_order).toHaveProperty('difficulty');
+      }
+      if (order.site) {
+        expect(order.site).toHaveProperty('id');
+        expect(order.site).toHaveProperty('name');
+      }
+    });
   });
   it('should return orders with their associated data even if products are empty', async () => {
     const mockRows = [
@@ -142,54 +142,52 @@ describe('getOrdersByDate', () => {
 
     query.mockResolvedValue({ rows: mockRows });
 
-    const result = await orderResolvers.Query.getOrdersByDate(null,{date : "2024-11-08"});
+    const result = await orderResolvers.Query.getOrdersByDate(null, { date: "2024-11-08" });
     result.forEach((order) => {
-    expect(order).toHaveProperty('id');
-    expect(order).toHaveProperty('price');
-    expect(order).toHaveProperty('paid');
-    expect(order).toHaveProperty('completed');
-    expect(order).toHaveProperty('order_placed_date');
-    expect(order).toHaveProperty('order_date');
-    expect(order).toHaveProperty('order_handled_date');
-    expect(order).toHaveProperty('payment_type');
-    
-    expect(order.products).toStrictEqual([]);
-    
-    if(order.people){
-      expect(order.people).toHaveProperty('id');
-      expect(order.people).toHaveProperty('first_name');
-      expect(order.people).toHaveProperty('last_name');
-    }
+      expect(order).toHaveProperty('id');
+      expect(order).toHaveProperty('price');
+      expect(order).toHaveProperty('paid');
+      expect(order).toHaveProperty('completed');
+      expect(order).toHaveProperty('order_placed_date');
+      expect(order).toHaveProperty('order_date');
+      expect(order).toHaveProperty('order_handled_date');
+      expect(order).toHaveProperty('payment_type');
 
-    expect(order.employees_created_order).toHaveProperty('people_id');
-    expect(order.employees_created_order).toHaveProperty('is_admin');
-    expect(order.employees_created_order).toHaveProperty('image');
-    expect(order.employees_created_order).toHaveProperty('active');
-    expect(order.employees_created_order).toHaveProperty('difficulty');
+      expect(order.products).toStrictEqual([]);
 
-    if(order.employees_handled_order){
-      expect(order.employees_handled_order).toHaveProperty('people_id');
-      expect(order.employees_handled_order).toHaveProperty('is_admin');
-      expect(order.employees_handled_order).toHaveProperty('image');
-      expect(order.employees_handled_order).toHaveProperty('active');
-      expect(order.employees_handled_order).toHaveProperty('difficulty');
-    }
-    if(order.site){
-      expect(order.site).toHaveProperty('id');
-      expect(order.site).toHaveProperty('name');
-    }
+      if (order.people) {
+        expect(order.people).toHaveProperty('id');
+        expect(order.people).toHaveProperty('first_name');
+        expect(order.people).toHaveProperty('last_name');
+      }
+
+      expect(order.employees_created_order).toHaveProperty('people_id');
+      expect(order.employees_created_order).toHaveProperty('is_admin');
+      expect(order.employees_created_order).toHaveProperty('image');
+      expect(order.employees_created_order).toHaveProperty('active');
+      expect(order.employees_created_order).toHaveProperty('difficulty');
+
+      if (order.employees_handled_order) {
+        expect(order.employees_handled_order).toHaveProperty('people_id');
+        expect(order.employees_handled_order).toHaveProperty('is_admin');
+        expect(order.employees_handled_order).toHaveProperty('image');
+        expect(order.employees_handled_order).toHaveProperty('active');
+        expect(order.employees_handled_order).toHaveProperty('difficulty');
+      }
+      if (order.site) {
+        expect(order.site).toHaveProperty('id');
+        expect(order.site).toHaveProperty('name');
+      }
+    });
   });
-  });
-  it('should return no orders to fetch', async () => {
+  it('should return no orders to fetch when there are no orders on the given date', async () => {
     query.mockResolvedValue({ rows: [] });
-    await expect(orderResolvers.Query.getOrdersByDate(null,{date : "2024-01-08"})).rejects.toThrow('no orders to fetch');
+    await expect(orderResolvers.Query.getOrdersByDate(null, { date: "2024-01-08" })).rejects.toThrow('no orders to fetch');
   });
-
-  it('should return error if query fails', async () => {
+  it('should return failed to fetch when the database fails', async () => {
     query.mockRejectedValue(new Error('Database query failed'));
-    await expect(orderResolvers.Query.getOrdersByDate(null,{dte : "2024-11-08"})).rejects.toThrow('Failed to fetch orders');
+    await expect(orderResolvers.Query.getOrdersByDate(null, { dte: "2024-11-08" })).rejects.toThrow('Failed to fetch orders');
   });
-
   it('should add products to orders if product_id is present', async () => {
     const mockRows = [
       {
@@ -217,13 +215,13 @@ describe('getOrdersByDate', () => {
         amount: 3
       },
     ];
-  
+
     query.mockResolvedValue({ rows: mockRows });
-  
+
     const result = await orderResolvers.Query.getOrdersByDate(null, { date: '2024-11-08' }),
-  
-     order = result.find(order => order.id === 1);
-    expect(order.products).toHaveLength(1); 
+
+      order = result.find(order => order.id === 1);
+    expect(order.products).toHaveLength(1);
     expect(order.products[0]).toEqual({
       id: 101,
       product_name: 'Croissant',
@@ -232,5 +230,5 @@ describe('getOrdersByDate', () => {
       day_of_week: 'monday',
       amount: 3
     });
-  });  
+  });
 });

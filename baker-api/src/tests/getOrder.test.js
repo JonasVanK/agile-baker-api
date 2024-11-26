@@ -6,7 +6,7 @@ jest.mock('../database/db', () => ({
 }));
 
 describe('getOrder', () => {
-  it('should return order with its associated data', async () => {
+  it('should return a order with its associated data with a given id', async () => {
     const mockRows = [
       {
         order_id: 1,
@@ -35,7 +35,7 @@ describe('getOrder', () => {
 
     query.mockResolvedValue({ rows: mockRows });
 
-    const order = await orderResolvers.Query.getOrder(null,{id : 1});
+    const order = await orderResolvers.Query.getOrder(null, { id: 1 });
 
     expect(order).toHaveProperty('id');
     expect(order).toHaveProperty('price');
@@ -45,16 +45,16 @@ describe('getOrder', () => {
     expect(order).toHaveProperty('order_handled_date');
     expect(order).toHaveProperty('payment_type');
 
-    order.products.forEach((product)=>{
+    order.products.forEach((product) => {
       expect(product).toHaveProperty('id');
       expect(product).toHaveProperty('product_name');
       expect(product).toHaveProperty('price');
       expect(product).toHaveProperty('image');
       expect(product).toHaveProperty('day_of_week');
       expect(product).toHaveProperty('amount');
-    }) 
+    })
 
-    if(order.people){
+    if (order.people) {
       expect(order.people).toHaveProperty('id');
       expect(order.people).toHaveProperty('first_name');
       expect(order.people).toHaveProperty('last_name');
@@ -67,19 +67,19 @@ describe('getOrder', () => {
     expect(order.employees_created_order).toHaveProperty('difficulty');
 
 
-    if(order.employees_handled_order){
+    if (order.employees_handled_order) {
       expect(order.employees_handled_order).toHaveProperty('people_id');
       expect(order.employees_handled_order).toHaveProperty('is_admin');
       expect(order.employees_handled_order).toHaveProperty('image');
       expect(order.employees_handled_order).toHaveProperty('active');
       expect(order.employees_handled_order).toHaveProperty('difficulty');
     }
-    if(order.site){
+    if (order.site) {
       expect(order.site).toHaveProperty('id');
       expect(order.site).toHaveProperty('name');
     }
   });
-  it('should return order with their associated data even if products are empty', async () => {
+  it('should return order with its associated data even if products are empty', async () => {
     const mockRows = [
       {
         order_id: 1,
@@ -102,7 +102,7 @@ describe('getOrder', () => {
 
     query.mockResolvedValue({ rows: mockRows });
 
-    const order = await orderResolvers.Query.getOrder(null,{id : 1});
+    const order = await orderResolvers.Query.getOrder(null, { id: 1 });
 
     expect(order).toHaveProperty('id');
     expect(order).toHaveProperty('price');
@@ -112,11 +112,11 @@ describe('getOrder', () => {
     expect(order).toHaveProperty('order_date');
     expect(order).toHaveProperty('order_handled_date');
     expect(order).toHaveProperty('payment_type');
-    
-    expect(order.products).toStrictEqual([]);
-    
 
-    if(order.people){
+    expect(order.products).toStrictEqual([]);
+
+
+    if (order.people) {
       expect(order.people).toHaveProperty('id');
       expect(order.people).toHaveProperty('first_name');
       expect(order.people).toHaveProperty('last_name');
@@ -129,27 +129,27 @@ describe('getOrder', () => {
     expect(order.employees_created_order).toHaveProperty('difficulty');
 
 
-    if(order.employees_handled_order){
+    if (order.employees_handled_order) {
       expect(order.employees_handled_order).toHaveProperty('people_id');
       expect(order.employees_handled_order).toHaveProperty('is_admin');
       expect(order.employees_handled_order).toHaveProperty('image');
       expect(order.employees_handled_order).toHaveProperty('active');
       expect(order.employees_handled_order).toHaveProperty('difficulty');
-    }else{
+    } else {
       expect(order.employees_handled_order).toStrictEqual(null);
     }
-    if(order.site){
+    if (order.site) {
       expect(order.site).toHaveProperty('id');
       expect(order.site).toHaveProperty('name');
     }
   });
-  it('should return no order to fetch', async () => {
+  it('should return no order to fetch when there is no order with the given id', async () => {
     query.mockResolvedValue({ rows: [] });
-    await expect(orderResolvers.Query.getOrder(null,{id : 1})).rejects.toThrow('Failed to fetch order, no order with id 1 exists');
+    await expect(orderResolvers.Query.getOrder(null, { id: 1 })).rejects.toThrow('Failed to fetch order, no order with id 1 exists');
   });
-  it('should return error if query fails', async () => {
+  it('should return failed to fetch when the database fails', async () => {
     query.mockRejectedValue(new Error('Database query failed'));
-    await expect(orderResolvers.Query.getOrder(null,{dte : 1})).rejects.toThrow('Failed to fetch order');
+    await expect(orderResolvers.Query.getOrder(null, { dte: 1 })).rejects.toThrow('Failed to fetch order');
   });
   it('should add products to order if product_id is present', async () => {
     const mockRows = [
@@ -178,12 +178,12 @@ describe('getOrder', () => {
         amount: 3
       },
     ];
-  
+
     query.mockResolvedValue({ rows: mockRows });
-  
-    const order = await orderResolvers.Query.getOrder(null, { id: 1});
-  
-    expect(order.products).toHaveLength(1); 
+
+    const order = await orderResolvers.Query.getOrder(null, { id: 1 });
+
+    expect(order.products).toHaveLength(1);
     expect(order.products[0]).toEqual({
       id: 101,
       product_name: 'Croissant',
@@ -192,5 +192,5 @@ describe('getOrder', () => {
       day_of_week: 'monday',
       amount: 3
     });
-  });  
+  });
 });

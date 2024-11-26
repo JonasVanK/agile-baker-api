@@ -6,7 +6,7 @@ jest.mock('../database/db', () => ({
     query: jest.fn(),
   }));
 describe('get products', () => {
-    it('Should return values', async () => {
+    it('should return products', async () => {
       const mockRows = {
         data: {
           products: [
@@ -47,12 +47,12 @@ describe('get products', () => {
             expect(product).toHaveProperty('day_of_week');
         });
     })
-    it('Should return no products to fetch', async () => {
+    it('should return no products to fetch when there are no products in the database', async () => {
       const mockRows = [];
       query.mockResolvedValue({ rows: mockRows });
       await expect(productResolvers.Query.getProducts()).rejects.toThrow('no products to fetch');
   })
-    it('Should return error', async () => {
+    it('should return failed to fetch when the database fails', async () => {
         query.mockRejectedValue(new Error('Database query failed'));
         await expect(productResolvers.Query.getProducts()).rejects.toThrow('Failed to fetch products');
     })
