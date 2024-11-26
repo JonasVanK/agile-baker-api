@@ -71,7 +71,7 @@ describe('createSite Mutation', () => {
         { site: { name: 'Test Site' } },
         mockContext
       )
-    ).rejects.toThrow('Failed to create site, you need to be admin or higher');
+    ).rejects.toThrow('Failed to create site, admin permission required');
 
     expect(mockRepository.findOneBy).not.toHaveBeenCalled();
     expect(mockRepository.create).not.toHaveBeenCalled();

@@ -23,7 +23,7 @@ describe('get employee', () => {
     it('Should return There is no employee with id', async () => {
         const mockRows = []
         query.mockResolvedValue({ rows: mockRows });
-        await expect(employeeResolvers.Query.getEmployee(null, { id: 1 })).rejects.toThrow('There is no employee with id 1');
+        await expect(employeeResolvers.Query.getEmployee(null, { id: 1 })).rejects.toThrow('Failed to fetch employee, no employee with id 1 exists');
     })
     it('Should return invalid id', async () => {
         const mockRows = []

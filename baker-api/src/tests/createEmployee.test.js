@@ -139,7 +139,7 @@ describe('createEmployee Mutation', () => {
                 },
                 mockContext
             )
-        ).rejects.toThrow('Failed to create employee, admin permission required');
+        ).rejects.toThrow('Failed to create employee, admin permissions required');
     });
 
     it('should throw an error if user is not authenticated', async () => {

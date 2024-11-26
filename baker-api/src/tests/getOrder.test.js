@@ -11,11 +11,11 @@ describe('getOrder', () => {
       {
         order_id: 1,
         price: 25.50,
-        payed: true,
+        paid: true,
         completed: true,
         order_placed_date: '2024-11-08T14:30:00.000Z',
         order_date: '2024-11-09T10:00:00.000Z',
-        order_handeled_date: '2024-11-10T16:00:00.000Z',
+        order_handled_date: '2024-11-10T16:00:00.000Z',
         payment_type: 'Credit Card',
         person_id: 1,
         first_name: 'John',
@@ -39,10 +39,10 @@ describe('getOrder', () => {
 
     expect(order).toHaveProperty('id');
     expect(order).toHaveProperty('price');
-    expect(order).toHaveProperty('payed');
+    expect(order).toHaveProperty('paid');
     expect(order).toHaveProperty('completed');
     expect(order).toHaveProperty('order_placed_date');
-    expect(order).toHaveProperty('order_handeled_date');
+    expect(order).toHaveProperty('order_handled_date');
     expect(order).toHaveProperty('payment_type');
 
     order.products.forEach((product)=>{
@@ -67,12 +67,12 @@ describe('getOrder', () => {
     expect(order.employees_created_order).toHaveProperty('difficulty');
 
 
-    if(order.employees_handeled_order){
-      expect(order.employees_handeled_order).toHaveProperty('people_id');
-      expect(order.employees_handeled_order).toHaveProperty('is_admin');
-      expect(order.employees_handeled_order).toHaveProperty('image');
-      expect(order.employees_handeled_order).toHaveProperty('active');
-      expect(order.employees_handeled_order).toHaveProperty('difficulty');
+    if(order.employees_handled_order){
+      expect(order.employees_handled_order).toHaveProperty('people_id');
+      expect(order.employees_handled_order).toHaveProperty('is_admin');
+      expect(order.employees_handled_order).toHaveProperty('image');
+      expect(order.employees_handled_order).toHaveProperty('active');
+      expect(order.employees_handled_order).toHaveProperty('difficulty');
     }
     if(order.site){
       expect(order.site).toHaveProperty('id');
@@ -84,11 +84,11 @@ describe('getOrder', () => {
       {
         order_id: 1,
         price: 25.50,
-        payed: true,
+        paid: true,
         completed: false,
         order_placed_date: '2024-11-08T14:30:00.000Z',
         order_date: '2024-11-09T10:00:00.000Z',
-        order_handeled_date: null,
+        order_handled_date: null,
         payment_type: 'Credit Card',
         created_employee_id: 2,
         created_employee_is_admin: false,
@@ -106,11 +106,11 @@ describe('getOrder', () => {
 
     expect(order).toHaveProperty('id');
     expect(order).toHaveProperty('price');
-    expect(order).toHaveProperty('payed');
+    expect(order).toHaveProperty('paid');
     expect(order).toHaveProperty('completed');
     expect(order).toHaveProperty('order_placed_date');
     expect(order).toHaveProperty('order_date');
-    expect(order).toHaveProperty('order_handeled_date');
+    expect(order).toHaveProperty('order_handled_date');
     expect(order).toHaveProperty('payment_type');
     
     expect(order.products).toStrictEqual([]);
@@ -129,14 +129,14 @@ describe('getOrder', () => {
     expect(order.employees_created_order).toHaveProperty('difficulty');
 
 
-    if(order.employees_handeled_order){
-      expect(order.employees_handeled_order).toHaveProperty('people_id');
-      expect(order.employees_handeled_order).toHaveProperty('is_admin');
-      expect(order.employees_handeled_order).toHaveProperty('image');
-      expect(order.employees_handeled_order).toHaveProperty('active');
-      expect(order.employees_handeled_order).toHaveProperty('difficulty');
+    if(order.employees_handled_order){
+      expect(order.employees_handled_order).toHaveProperty('people_id');
+      expect(order.employees_handled_order).toHaveProperty('is_admin');
+      expect(order.employees_handled_order).toHaveProperty('image');
+      expect(order.employees_handled_order).toHaveProperty('active');
+      expect(order.employees_handled_order).toHaveProperty('difficulty');
     }else{
-      expect(order.employees_handeled_order).toStrictEqual(null);
+      expect(order.employees_handled_order).toStrictEqual(null);
     }
     if(order.site){
       expect(order.site).toHaveProperty('id');
@@ -145,7 +145,7 @@ describe('getOrder', () => {
   });
   it('should return no order to fetch', async () => {
     query.mockResolvedValue({ rows: [] });
-    await expect(orderResolvers.Query.getOrder(null,{id : 1})).rejects.toThrow('no order to fetch');
+    await expect(orderResolvers.Query.getOrder(null,{id : 1})).rejects.toThrow('Failed to fetch order, no order with id 1 exists');
   });
   it('should return error if query fails', async () => {
     query.mockRejectedValue(new Error('Database query failed'));
@@ -156,11 +156,11 @@ describe('getOrder', () => {
       {
         order_id: 1,
         price: 25.50,
-        payed: true,
+        paid: true,
         completed: false,
         order_placed_date: '2024-11-08T14:30:00.000Z',
         order_date: '2024-11-09T10:00:00.000Z',
-        order_handeled_date: '2024-11-10T16:00:00.000Z',
+        order_handled_date: '2024-11-10T16:00:00.000Z',
         payment_type: 'Credit Card',
         person_id: 1,
         first_name: 'John',

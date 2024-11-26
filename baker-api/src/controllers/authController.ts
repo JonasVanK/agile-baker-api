@@ -97,7 +97,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
     res.json({ accessToken })
   } catch (err) {
     if (err instanceof Error) {
-      res.status(500).json({ errors: [{ message: err.message }] });
+      res.status(500).json({ errors: [{ message: `Failed to login, ${err.message.toLowerCase()}` }] });
     }
     return
   }

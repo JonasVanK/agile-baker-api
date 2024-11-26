@@ -28,7 +28,7 @@ describe('get product', () => {
     it('Should return no product to fetch', async () => {
       const mockRows = [];
       query.mockResolvedValue({ rows: mockRows });
-      await expect(productResolvers.Query.getProduct(null, { id: 1 })).rejects.toThrow('no product to fetch');
+      await expect(productResolvers.Query.getProduct(null, { id: 1 })).rejects.toThrow('Failed to fetch product, no product with id 1 exists');
   })
     it('Should return error', async () => {
         query.mockRejectedValue(new Error('Database query failed'));

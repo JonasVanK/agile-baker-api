@@ -1,9 +1,9 @@
 import AppDataSource from '../ormconfig';
 import { orderResolvers } from '../graphql/resolvers/orderResolvers';
-import { products } from "../entities/productEntity";
-import { orders } from "../entities/orderEntity";
-import { employees } from "../entities/employeeEntity";
-import { order_has_product } from "../entities/orderHasProductEntity";
+import { products } from "../entities/productsEntity";
+import { orders } from "../entities/ordersEntity";
+import { employees } from "../entities/employeesEntity";
+import { order_has_product } from "../entities/orderHasProductsEntity";
 jest.mock('../ormconfig', () => ({
   getRepository: jest.fn(),
 }));
@@ -46,14 +46,14 @@ describe('createOrder Mutation', () => {
       people_id: null,
       site_id: null,
     };
-    await expect(orderResolvers.Mutation.createOrder(undefined, { order: orderInput })).rejects.toThrow("No recipient was given, set either people_id or site_id");
+    await expect(orderResolvers.Mutation.createOrder(undefined, { order: orderInput })).rejects.toThrow("Failed to create order, no recipient was given set either people_id or site_id");
   });
   test("throws error when both people_id and site_id are provided", async () => {
     const orderInput = {
       people_id: 1,
       site_id: 1,
     };
-    await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput })).rejects.toThrow("To many recipients are given, either set people_id or site_id");
+    await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput })).rejects.toThrow("Failed to create order, too many recipients were given set either people_id or site_id not both");
   });
 
   test("throws error when payment type is invalid", async () => {
@@ -63,7 +63,7 @@ describe('createOrder Mutation', () => {
       site_id: 1,
     };
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
-      .rejects.toThrow("Failed to create order, Invalid payment type");
+      .rejects.toThrow("Failed to create order, invalid payment type");
   });
   test("creates order successfully", async () => {
     const orderInput = {
@@ -326,7 +326,7 @@ describe('createOrder Mutation', () => {
 
 
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
-      .rejects.toThrow("Product with ID 1 does not exist");
+      .rejects.toThrow("Failed to create order, no product with id 1 exists");
   });
   test("Order failed to save", async () => {
     const orderInput = {
@@ -363,7 +363,7 @@ describe('createOrder Mutation', () => {
 
 
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
-      .rejects.toThrow("No price is given");
+      .rejects.toThrow("Failed to create order, no price was given");
   });
   test("Employee does not exists", async () => {
     const orderInput = {
@@ -382,6 +382,6 @@ describe('createOrder Mutation', () => {
 
 
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
-      .rejects.toThrow("No employee with id 100000 exists");
+      .rejects.toThrow("Failed to create order, no employee with id 100000 exists");
   });
 })

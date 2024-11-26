@@ -86,7 +86,7 @@ describe('createProduct Mutation', () => {
         },
         mockContext
       )
-    ).rejects.toThrow('Failed to create product, Invalid day of week');
+    ).rejects.toThrow('Failed to create product, invalid day of week');
   });
 
   it('should throw an error if user is not admin', async () => {
@@ -105,6 +105,6 @@ describe('createProduct Mutation', () => {
         },
         mockContext
       )
-    ).rejects.toThrow('Failed to create product, you need to be admin or higher');
+    ).rejects.toThrow('Failed to create product, admin permissions required');
   });
 });

@@ -80,7 +80,7 @@ describe('deleteSite Mutation', () => {
         mockContext.raw.user.isAdmin = false;
         await expect(
             siteResolvers.Mutation.deleteSite(undefined, { id: 1 }, mockContext)
-        ).rejects.toThrow('Failed to delete site, you need to be admin or higher');
+        ).rejects.toThrow('Failed to delete product, admin permissions required');
 
         expect(mockSiteRepository.findOneBy).not.toHaveBeenCalled();
         expect(mockDefaultOrdersRepository.find).not.toHaveBeenCalled();

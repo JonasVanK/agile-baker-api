@@ -5,23 +5,23 @@ import jwt from 'jsonwebtoken';
 import { hashPassword } from '../utils/hashPassword'
 
 jest.mock('../ormconfig', () => ({
-    getRepository: jest.fn(),
-  }));
+  getRepository: jest.fn(),
+}));
 jest.mock('../services/JwtHandler', () => ({
-    generateAccessToken: jest.fn(),
-  }));
+  generateAccessToken: jest.fn(),
+}));
 jest.mock('jsonwebtoken', () => ({
-    sign: jest.fn(),
-    verify: jest.fn(),
-  }));
-  jest.mock('../utils/hashPassword', () => ({
-    hashPassword: jest.fn()
-  }))
+  sign: jest.fn(),
+  verify: jest.fn(),
+}));
+jest.mock('../utils/hashPassword', () => ({
+  hashPassword: jest.fn()
+}))
 describe('Login Controller', () => {
   let req;
   let res;
 
-beforeEach(() => {
+  beforeEach(() => {
     req = {
       body: {
         username: 'john.doe',
@@ -34,15 +34,15 @@ beforeEach(() => {
       cookie: jest.fn()
     };
   });
-afterEach(() => {
-  jest.clearAllMocks();
-})
+  afterEach(() => {
+    jest.clearAllMocks();
+  })
   it('Should return 400 if invalid username format', async () => {
     req.body.username = "";
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid username format. Username cannot exceed 100 characters.' });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format username cannot exceed 100 characters' }] });
   });
 
   it('Should return 400 if username to long', async () => {
@@ -50,7 +50,7 @@ afterEach(() => {
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid username format. Username cannot exceed 100 characters.' });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format username cannot exceed 100 characters' }] });
   });
 
   it('Should return 400 if username has no . sign', async () => {
@@ -58,7 +58,7 @@ afterEach(() => {
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid username format. Use firstname.lastname.' });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format use first_name.last_name' }] });
   });
 
   it('Should return 400 if username has no last name', async () => {
@@ -66,7 +66,7 @@ afterEach(() => {
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid username format. First and last name are required.' });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format first and last name are required' }] });
   });
 
   it('Should return 400 if password not given', async () => {
@@ -74,9 +74,8 @@ afterEach(() => {
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ message: 'No password given.' });
-  });
-
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, no password given' }] });
+  })
   it('Should return 404 if user is not found', async () => {
     const mockFindOne = jest.fn().mockResolvedValue(null);
     AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
@@ -88,7 +87,7 @@ afterEach(() => {
       relations: ['person']
     });
     expect(res.status).toHaveBeenCalledWith(404);
-    expect(res.json).toHaveBeenCalledWith({ message: 'User not found' });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
   });
 
   it('Should find user and continue if user exists', async () => {
@@ -114,35 +113,35 @@ afterEach(() => {
   it('Should return 401 if invalid credentials', async () => {
     req.body.password = "123";
     const mockUser = {
-        people_id: 1,
-        person: { first_name: 'john', last_name: 'doe' },
-        password: 'hashedPassword'
-      };
-      hashPassword.mockReturnValue("fuuuuck")
-      const mockFindOne = jest.fn().mockResolvedValue(mockUser);
-      AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+      people_id: 1,
+      person: { first_name: 'john', last_name: 'doe' },
+      password: 'hashedPassword'
+    };
+    hashPassword.mockReturnValue("fuuuuck")
+    const mockFindOne = jest.fn().mockResolvedValue(mockUser);
+    AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid credentials' });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
   });
 
   it('Should return 401 if invalid credentials with the same length', async () => {
     req.body.password = "hashedPasswor2";
     const mockUser = {
-        people_id: 1,
-        person: { first_name: 'john', last_name: 'doe' },
-        password: 'hashedPassword'
-      };
-      hashPassword.mockReturnValue("hashedPasswor2")
-      const mockFindOne = jest.fn().mockResolvedValue(mockUser);
-      AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+      people_id: 1,
+      person: { first_name: 'john', last_name: 'doe' },
+      password: 'hashedPassword'
+    };
+    hashPassword.mockReturnValue("hashedPasswor2")
+    const mockFindOne = jest.fn().mockResolvedValue(mockUser);
+    AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid credentials' });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
   });
-  
+
   it('Should generate access and refresh tokens, set refresh token cookie and respond with access token', async () => {
     const mockUser = {
       people_id: 1,
@@ -181,6 +180,6 @@ afterEach(() => {
 
     expect(res.status).toHaveBeenCalledWith(500);
 
-    expect(res.json).toHaveBeenCalledWith({ message: 'Database error' });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: "Failed to login, database error" }] });
   });
 });
