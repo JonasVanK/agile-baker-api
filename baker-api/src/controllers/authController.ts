@@ -17,56 +17,59 @@ export function GetRefreshToken(req: Request, res: Response): void {
     res.status(401).json({ error: 'Invalid refresh token' })
     return
   }
+
   jwt.verify(refreshtoken, process.env.REFRESH_TOKEN_SECRET as string, verifyOptions, (err: VerifyErrors | null, user: JwtPayload | string | undefined) => {
     if (err) {
       if (err.name === 'TokenExpiredError') {
-        return res.status(403).json({ error: 'Refresh token expired' });
-
+        return res.status(403).json({ errors: [{ message: 'Refresh token expired' }] });
       } else if (err.name === 'JsonWebTokenError') {
-        return res.status(403).json({ error: 'Invalid token' });
+        return res.status(403).json({ errors: [{ message: 'Invalid token' }] });
       } else {
-        return res.status(500).json({ error: 'Internal Server Error' });
+        return res.status(500).json({ errors: [{ message: 'Internal server error' }] });
       }
     }
 
-    if (!user || typeof user !== 'object' || !('firstName' in user)) {
-      return res.status(403).json({ error: 'Invalid user' });
-
+    if (!user || typeof user !== 'object' || !('first_name' in user)) {
+      return res.status(403).json({ errors: [{ message: 'Invalid user' }] });
     }
-    const userType: User = { id: user.id, firstName: user.firstName, lastName: user.lastName, isAdmin: user.isAdmin, difficulty: user.difficulty, active: user.active, image: user.image } as User
+
+    const userType: User = { id: user.id, first_name: user.first_name, last_name: user.last_name, is_admin: user.is_admin, difficulty: user.difficulty, active: user.active, image: user.image } as User
     const accessToken = generateAccessToken(userType, false)
     const resetRefreshtoken = generateAccessToken(userType, true)
     SetCookie(res, resetRefreshtoken)
     res.json({ accessToken })
-
   })
 }
+
 export async function Login(req: Request, res: Response): Promise<void> {
   try {
     const { username, password } = req.body;
     if (!username || typeof username !== 'string' || username.length > 100) {
-      res.status(400).json({ message: 'Invalid username format. Username cannot exceed 100 characters.' });
+      res.status(400).json({ errors: [{ message: 'Invalid username format, username cannot exceed 100 characters' }] });
       return;
     }
+
     if (!username || !username.includes('.')) {
-      res.status(400).json({ message: 'Invalid username format. Use firstname.lastname.' });
+      res.status(400).json({ errors: [{ message: 'Invalid username format, use first_name.last_name' }] });
       return
     }
 
     if (!password || typeof password !== 'string') {
-      res.status(400).json({ message: 'No password given.' });
+      res.status(400).json({ errors: [{ message: 'No password given' }] });
       return
     }
-    const [firstName, lastName] = username.split('.', 2);
-    if (!firstName || !lastName || firstName.trim().length === 0 || lastName.trim().length === 0) {
-      res.status(400).json({ message: 'Invalid username format. First and last name are required.' });
+
+    const [first_name, last_name] = username.split('.', 2);
+    if (!first_name || !last_name || first_name.trim().length === 0 || last_name.trim().length === 0) {
+      res.status(400).json({ errors: [{ message: 'Invalid username format, first and last name are required' }] });
       return;
     }
+
     const userRepo = AppDataSource.getRepository(employees)
 
-    const user = await userRepo.findOne({ where: { person: { first_name: firstName, last_name: lastName } }, relations: ['person'] })
+    const user = await userRepo.findOne({ where: { person: { first_name, last_name } }, relations: ['person'] })
     if (!user) {
-      res.status(404).json({ message: 'User not found' });
+      res.status(404).json({ errors: [{ message: 'Invalid credentials' }] });
       return
     }
 
@@ -74,26 +77,26 @@ export async function Login(req: Request, res: Response): Promise<void> {
     const hashPasswordBuffer = Buffer.from(hashedPassword, 'utf8');
     const storedPasswordHashBuffer = Buffer.from(user.password, 'utf8');
     if (hashPasswordBuffer.length !== storedPasswordHashBuffer.length || !crypto.timingSafeEqual(hashPasswordBuffer, storedPasswordHashBuffer)) {
-
-      res.status(401).json({ message: 'Invalid credentials' });
+      res.status(401).json({ errors: [{ message: 'Invalid credentials' }] });
       return
     }
 
     const userType: User = {
       id: user.people_id,
-      firstName: user.person.first_name,
-      lastName: user.person.last_name,
-      isAdmin: user.is_admin,
+      first_name: user.person.first_name,
+      last_name: user.person.last_name,
+      is_admin: user.is_admin,
       active: user.active,
       image: user.image
     } as User
+
     const accessToken = generateAccessToken(userType, false)
     const resetRefreshtoken = generateAccessToken(userType, true)
     SetCookie(res, resetRefreshtoken)
     res.json({ accessToken })
   } catch (err) {
     if (err instanceof Error) {
-      res.status(500).json({ message: err.message });
+      res.status(500).json({ errors: [{ message: err.message }] });
     }
     return
   }
