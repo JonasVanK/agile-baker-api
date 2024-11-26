@@ -62,7 +62,7 @@ describe("GetRefreshToken middleware", () => {
         id: 1,
         firstName: "John",
         lastName: "Doe",
-        isAdmin: true,
+        is_admin: true,
         difficulty: true,
         active: true,
         image: "profile.jpg" });

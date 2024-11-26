@@ -96,7 +96,7 @@ describe('authenticateToken middleware', () => {
         id: 1,
         firstname: "John",
         lastName: "Doe",
-        isAdmin: true,
+        is_admin: true,
         difficulty: true,
         active: true,
         image: "profile.jpg" };

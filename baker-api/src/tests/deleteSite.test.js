@@ -33,7 +33,7 @@ describe('deleteSite Mutation', () => {
         mockContext = {
             raw: {
                 user: {
-                    isAdmin: true, 
+                    is_admin: true, 
                 },
             },
         };
@@ -77,7 +77,7 @@ describe('deleteSite Mutation', () => {
     });
 
     it('should throw an error if user is not admin', async () => {
-        mockContext.raw.user.isAdmin = false;
+        mockContext.raw.user.is_admin = false;
         await expect(
             siteResolvers.Mutation.deleteSite(undefined, { id: 1 }, mockContext)
         ).rejects.toThrow('Failed to delete product, admin permissions required');

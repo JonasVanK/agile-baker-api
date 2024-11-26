@@ -33,7 +33,7 @@ describe('createEmployee Mutation', () => {
         mockContext = {
             raw: {
                 user: {
-                    isAdmin: true, 
+                    is_admin: true, 
                 },
             },
         };
@@ -121,7 +121,7 @@ describe('createEmployee Mutation', () => {
     });
 
     it('should throw an error if the user is not admin', async () => {
-        mockContext.raw.user.isAdmin = false;
+        mockContext.raw.user.is_admin = false;
 
         await expect(
             employeeResolvers.Mutation.createEmployee(
@@ -192,7 +192,7 @@ describe('createEmployee Mutation', () => {
                 },
                 mockContext
             )
-        ).rejects.toThrow('Failed to create employee, person already employee');
+        ).rejects.toThrow('Failed to create employee, person already is an employee');
     });
 
     it('should throw an error for missing required fields', async () => {

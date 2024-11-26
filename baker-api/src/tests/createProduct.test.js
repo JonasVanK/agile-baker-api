@@ -22,7 +22,7 @@ describe('createProduct Mutation', () => {
     mockContext = {
       raw: {
         user: {
-          isAdmin: true, 
+          is_admin: true, 
         },
       },
     };
@@ -90,7 +90,7 @@ describe('createProduct Mutation', () => {
   });
 
   it('should throw an error if user is not admin', async () => {
-    mockContext.raw.user.isAdmin = false;
+    mockContext.raw.user.is_admin = false;
 
     await expect(
         productResolvers.Mutation.createProduct(
