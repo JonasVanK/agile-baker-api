@@ -54,7 +54,7 @@ describe("GetRefreshToken middleware", () => {
     expect(res.status).toHaveBeenCalledWith(403);
   });
 
-  it("should generate and respond with a new access token on success DEV_ENV local", () => {
+  it("should generate and respond with a new access token on success when DEV_ENV is dev_local", () => {
     req.cookies = { refreshToken: "validToken" };
 
     jwt.verify.mockImplementation((token, secret, options, callback) => {

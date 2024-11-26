@@ -438,7 +438,6 @@ export const orderResolvers = {
         });
 
         if (!completeOrder) {
-          console.log('shit')
           throw new Error("SAVE_FAILED");
         }
 

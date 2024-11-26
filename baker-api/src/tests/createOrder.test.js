@@ -3,7 +3,7 @@ import { orderResolvers } from '../graphql/resolvers/orderResolvers';
 import { products } from "../entities/productsEntity";
 import { orders } from "../entities/ordersEntity";
 import { employees } from "../entities/employeesEntity";
-import { order_has_product } from "../entities/orderHasProductsEntity";
+import { order_has_products } from "../entities/orderHasProductsEntity";
 jest.mock('../ormconfig', () => ({
   getRepository: jest.fn(),
 }));
@@ -36,7 +36,7 @@ describe('createOrder Mutation', () => {
       if (entity === orders) return mockOrderRepository;
       if (entity === products) return mockProductRepository;
       if (entity === employees) return mockEmployeeRepository;
-      if (entity === order_has_product) return mockOrderHasProductsRepository;
+      if (entity === order_has_products) return mockOrderHasProductsRepository;
     });
 
   });
@@ -345,7 +345,7 @@ describe('createOrder Mutation', () => {
 
 
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
-      .rejects.toThrow("Failed to save order");
+      .rejects.toThrow("Failed to create order, an error occurred while saving");
   });
   test("Price is not set", async () => {
     const orderInput = {
