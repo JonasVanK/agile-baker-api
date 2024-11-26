@@ -1,0 +1,152 @@
+# Mutation 
+## Body Content for `createProduct` Mutation
+
+`createProduct` is the endpoint for adding a new product to the system.
+
+### Required Input Fields
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Possible outputfields
+- id
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createProduct(product: { product_name: \"Brood\", price: 3.5, image: \"brood.jpg\", day_of_week: \"monday\" }) { id product_name price image day_of_week } }"
+}
+```
+
+## Body Content for `createSite` Mutation
+
+`createSite` is the endpoint for adding a new site to the system.
+
+### Required Input Fields
+- name 
+
+### Possible outputfields
+- id
+- name
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createSite(site: {name: \"My New azertgSite\"}) { id name } }"
+}
+```
+
+## Body Content for `deleteSite` Mutation
+
+`deleteSite` is the endpoint for deleting a site from the system.
+
+### Required Input Fields
+- id 
+
+### Possible outputfields
+- id
+- name
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteSite(id: \"1\") { id name }}"
+}
+```
+
+## Body Content for `createEmployee` Mutation
+
+`createEmployee` is the endpoint for adding a new employee to the system.
+
+### Required Input Fields
+- first_name
+- last_name
+- password
+- is_admin
+- image
+- active
+- difficulty
+
+### Possible outputfields
+- id
+- first_name
+- last_name
+- is_admin
+- image
+- active
+- difficulty
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createEmployee(employee: { first_name: \"o\", last_name: \"o\", password: \"password123\", is_admin: true,     image: \"https://example.com/image.jpg\", active: true, difficulty: false }) { id first_name last_name is_admin image active difficulty } }"
+}
+```
+
+## Body Content for `createOrder` Mutation
+
+`createOrder` is the endpoint for adding a new order to the system.
+
+### Required Input Fields
+- price
+- paid
+- completed
+- payment_type
+- order_date
+- people_id
+- site_id
+- employee_id
+- products
+  - id
+  - amount
+
+### Possible outputfields
+- id 
+- price 
+- paid 
+- completed 
+- order_placed_date 
+- order_date
+- order_handled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createOrder(order: { price: 150.5, paid: true, completed: false, payment_type: \"cash\", order_date: \"2024-11-21\", people_id: \"1\", employee_id: \"3\", products: [ { id: \"10\", amount: 2 }, { id: \"20\", amount: 1 } ] }) { id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }"
+}
+```
