@@ -79,7 +79,7 @@ include:
       - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
   
   - template: Jobs/Container-Scanning.gitlab-ci.yml
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.latest.gitlab-ci.yml
     rules:
       - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 
