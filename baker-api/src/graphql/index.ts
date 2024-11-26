@@ -13,7 +13,6 @@ import { orderShema } from './shemas/orderShema'
 import { orderResolvers } from './resolvers/orderResolvers';
 import { GraphQLSchema } from 'graphql';
 
-// Combine schemas and resolvers
 export const schema : GraphQLSchema = stitchSchemas({
     subschemas: [personShema, productShema, employeeShema, siteShema, defaultOrderShema, orderShema],
     resolvers: [personResolvers, productResolvers, employeeResolvers, siteResolvers, defaultOrderResolvers, orderResolvers],
