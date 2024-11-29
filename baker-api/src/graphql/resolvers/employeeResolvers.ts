@@ -2,7 +2,7 @@ import { query } from '../../database/db';
 import { employees } from '../../entities/employeesEntity';
 import { people } from '../../entities/peopleEntity';
 import AppDataSource from '../../ormconfig';
-import { AuthenticatedRequest } from '../../types';
+import { AuthenticatedRequest, EmployeeInput, ID } from '../../types';
 import { hashPassword } from '../../utils/hashPassword';
 
 export const employeeResolvers = {
@@ -23,8 +23,7 @@ export const employeeResolvers = {
         throw new Error('Failed to fetch employees, unexpected error occurred');
       }
     },
-    getEmployee: async (_parent: unknown, args: { id: number; }) => {
-      const { id } = args
+    getEmployee: async (_parent: unknown, {id}: ID) => {
       try {
         if (id < 1) {
           throw new Error('INVALID_ID');
@@ -67,7 +66,8 @@ export const employeeResolvers = {
     },
   },
   Mutation: {
-    createEmployee: async (_: unknown, { employee }: { employee: { first_name: string, last_name: string, password: string, is_admin: boolean, image: string, active: boolean, difficulty: boolean } }, context: { raw: AuthenticatedRequest }) => {
+    createEmployee: async (_: unknown, { employee }: { employee: EmployeeInput}
+      , context: { raw: AuthenticatedRequest }) => {
       try {
         const user = context.raw.user; 
 

@@ -19,13 +19,6 @@ export interface Product {
     day_of_week: string;
     amount: number;
 }
-export interface ProductInput {
-    product_name: string;
-    price: number;
-    image: string;
-    day_of_week: string;
-    amount: number;
-}
 
 export interface Order {
     id: number;
@@ -48,4 +41,27 @@ export interface OrderInput {
     site_id: number
     employee_id: number
     products: [OrderProductInput]
+}
+
+export interface SiteInput {
+    name: string
+}
+export interface ID {
+    id: number
+}
+export interface ProductInput {
+    product_name: string;
+    price: number;
+    image: string;
+    day_of_week: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+}
+
+export interface EmployeeInput {
+    first_name: string,
+    last_name: string,
+    password: string,
+    is_admin: boolean,
+    image: string,
+    active: boolean,
+    difficulty: boolean
 }
