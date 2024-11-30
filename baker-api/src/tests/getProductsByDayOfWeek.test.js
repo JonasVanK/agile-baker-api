@@ -56,8 +56,8 @@ describe('get products by day of week', () => {
         query.mockRejectedValue(new Error('Database query failed'));
         await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friday' })).rejects.toThrow('Failed to fetch products');
     })
-    it('should return error when inputing invalid day', async () => {
+    it('should return error when inputting invalid day', async () => {
       query.mockRejectedValue(new Error('Database query failed'));
-      await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friyay' })).rejects.toThrow('friyay is an invalid day of week');
+      await expect(productResolvers.Query.getProductsByDayOfWeek(null, { day_of_week: 'friyay' })).rejects.toThrow('Failed to fetch products, friyay is an invalid day_of_week');
   })
 })

@@ -45,6 +45,6 @@ describe('get default order', () => {
   it('should return invalid id error when id is not given', async () => {
     const mockRows = [];
     query.mockResolvedValue({ rows: mockRows });
-    await expect(defaultOrderResolvers.Query.getDefaultOrder(null, { i: 1 })).rejects.toThrow('Failed to fetch default order, set id to fetch default order')
+    await expect(defaultOrderResolvers.Query.getDefaultOrder(null, { i: 1 })).rejects.toThrow('Failed to fetch default order, undefined is an invalid id')
   })
 })

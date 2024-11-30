@@ -85,7 +85,7 @@ describe('createEmployee Mutation', () => {
                 employee: {
                     first_name: 'John',
                     last_name: 'Doe',
-                    password: 'Password123',
+                    password: 'Password123!',
                     is_admin: true,
                     image: 'test-image.jpg',
                     active: true,
@@ -130,7 +130,7 @@ describe('createEmployee Mutation', () => {
                     employee: {
                         first_name: 'John',
                         last_name: 'Doe',
-                        password: 'Password123',
+                        password: 'Password123!',
                         is_admin: true,
                         image: 'test-image.jpg',
                         active: true,
@@ -152,7 +152,7 @@ describe('createEmployee Mutation', () => {
                     employee: {
                         first_name: 'John',
                         last_name: 'Doe',
-                        password: 'Password123',
+                        password: 'Password123!',
                         is_admin: true,
                         image: 'test-image.jpg',
                         active: true,
@@ -183,7 +183,7 @@ describe('createEmployee Mutation', () => {
                     employee: {
                         first_name: 'John',
                         last_name: 'Doe',
-                        password: 'Password123',
+                        password: 'Password123!',
                         is_admin: true,
                         image: 'test-image.jpg',
                         active: true,
@@ -203,7 +203,7 @@ describe('createEmployee Mutation', () => {
                     employee: {
                         first_name: 'John',
                         last_name: '',
-                        password: 'Password123',
+                        password: 'Password123!',
                         is_admin: true,
                         image: 'test-image.jpg',
                         active: true,
@@ -245,7 +245,7 @@ describe('createEmployee Mutation', () => {
                 employee: {
                     first_name: 'John',
                     last_name: 'Doe',
-                    password: 'Password123',
+                    password: 'Password123!',
                     is_admin: true,
                     image: 'test-image.jpg',
                     active: true,
@@ -256,7 +256,7 @@ describe('createEmployee Mutation', () => {
         );
 
         expect(mockEmployeeRepository.create).toHaveBeenCalledWith({
-            password: 'd167c21c0911e12ca99d362c5b95a57af5eccffd418d4c0ba2eca7af9610356b',
+            password: '78af3a4cb349a83d97d2b50bc808982667b7f8ca529948e9b2edb63349ad228e',
             is_admin: true,
             image: 'test-image.jpg',
             active: true,
@@ -281,7 +281,7 @@ describe('createEmployee Mutation', () => {
                     employee: {
                         first_name: 'John',
                         last_name: 'Doe',
-                        password: 'Password123',
+                        password: 'Password123!',
                         is_admin: true,
                         image: 'test-image.jpg',
                         active: true,

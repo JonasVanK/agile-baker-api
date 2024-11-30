@@ -85,7 +85,7 @@ describe('createProduct Mutation', () => {
         },
         mockContext
       )
-    ).rejects.toThrow('Failed to create product, invalid day of week');
+    ).rejects.toThrow('Failed to create product, funday is an invalid day_of_week');
   });
   it('should throw an authenticated error if the user is not an admin', async () => {
     mockContext.raw.user.is_admin = false;

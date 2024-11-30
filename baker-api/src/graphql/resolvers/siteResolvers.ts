@@ -3,6 +3,7 @@ import { AuthenticatedRequest, ID, SiteInput } from '../../types';
 import AppDataSource from '../../ormconfig';
 import { sites } from '../../entities/sitesEntity'
 import { default_orders } from '../../entities/defaultOrdersEntity';
+import { CheckNumericField, UserIsAdmin } from '../../utils/validator'
 
 export const siteResolvers = {
   Query: {
@@ -24,7 +25,7 @@ export const siteResolvers = {
     },
     getSite: async (_parent: unknown, { id }: ID) => {
       try {
-        if (id < 1) {
+        if (CheckNumericField(id,false,false, false).length > 0) {
           throw new Error(`Failed to fetch site, ${id} is an invalid id`);
         }
 
@@ -48,12 +49,7 @@ export const siteResolvers = {
       try {
         const user = context.raw.user;
 
-        if (!user) {
-          throw new Error('Failed to create site, user is not authenticated');
-        }
-        if (!user.is_admin) {
-          throw new Error('Failed to create site, admin permission required');
-        }
+        UserIsAdmin(user, "site", false)
 
         const siteRepository = AppDataSource.getRepository(sites);
         const existingSite = await siteRepository.findOneBy({ name: site.name });
@@ -78,12 +74,7 @@ export const siteResolvers = {
       try {
         const user = context.raw.user;
 
-        if (!user) {
-          throw new Error('Failed to delete site, user is not authenticated');
-        }
-        if (!user.is_admin) {
-          throw new Error('Failed to delete site, admin permissions required');
-        }
+        UserIsAdmin(user, "site", true)
 
         const entityManager = AppDataSource.manager;
         const siteRepository = AppDataSource.getRepository(sites);
