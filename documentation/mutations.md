@@ -66,6 +66,14 @@
 
 `createEmployee` is the endpoint for adding a new employee to the system.
 
+**NOTE** the password needs to follow these rules:
+- minimum length of 8 characters
+- maximum length of 64 characters
+- include a special character
+- include an upper case character
+- include a lower case character
+- include a number
+
 ### Required Input Fields
 - first_name
 - last_name
