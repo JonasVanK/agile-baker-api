@@ -1,10 +1,9 @@
 import { query } from '../../database/db';
-import { Order } from '../../types';
+import { ID, Order } from '../../types';
 
 export const defaultOrderResolvers = {
   Query: {
-    getDefaultOrdersBySite: async (_parent: unknown, args: { id: number; }) => {
-      const { id } = args
+    getDefaultOrdersBySite: async (_parent: unknown, {id}: ID) => {
       try {
         if (!id) {
           throw new Error('Failed to fetch default orders, set id to fetch default orders');
@@ -73,8 +72,7 @@ export const defaultOrderResolvers = {
         throw new Error('Failed to fetch default orders, unexpected error occurred');
       }
     },
-    getDefaultOrdersByDayOfWeek: async (_parent: unknown, args: { day_of_week: string; }) => {
-      const { day_of_week } = args
+    getDefaultOrdersByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: string; }) => {
       try {
         const daysOfWeeks = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
@@ -145,8 +143,7 @@ export const defaultOrderResolvers = {
         throw new Error('Failed to fetch default orders, unexpected error occurred');
       }
     },
-    getDefaultOrder: async (_parent: unknown, args: { id: number; }) => {
-      const { id } = args
+    getDefaultOrder: async (_parent: unknown, {id}: ID) => {
       try {
         if (!id) {
           throw new Error('Failed to fetch default order, set id to fetch default order');
