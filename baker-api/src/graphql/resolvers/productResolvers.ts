@@ -10,13 +10,13 @@ export const productResolvers = {
         const result = await query('SELECT * FROM "Baker"."products"');
 
         if (result.rows.length === 0) {
-          throw new Error('NO_PRODUCTS');
+          throw new Error('Failed to fetch products, no products to fetch');
         }
 
         return result.rows;
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_PRODUCTS') {
-          throw new Error('Failed to fetch products, no products to fetch');
+        if (err instanceof Error) {
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch products, unexpected error occurred');
       }
@@ -27,24 +27,19 @@ export const productResolvers = {
         const dayOfWeeks = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
         if (!dayOfWeeks.includes(day_of_week)) {
-          throw new Error('INVALID_DAY');
+          throw new Error(`Failed to fetch products, ${day_of_week} is an invalid day of week`);
         }
 
         const result = await query('SELECT * FROM "Baker"."products" WHERE day_of_week = $1', [day_of_week]);
 
         if (result.rows.length === 0) {
-          throw new Error('NO_PRODUCTS');
+          throw new Error('Failed to fetch products, no products to fetch');
         }
 
         return result.rows;
       } catch (err) {
         if (err instanceof Error) {
-          if (err.message === 'NO_PRODUCTS') {
-            throw new Error('Failed to fetch products, no products to fetch');
-          }
-          if (err.message === 'INVALID_DAY') {
-            throw new Error(`Failed to fetch products, ${day_of_week} is an invalid day of week`);
-          }
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch products, unexpected error occurred');
       }
@@ -53,24 +48,19 @@ export const productResolvers = {
       const { id } = args
       try {
         if (id < 1) {
-          throw new Error('INVALID_ID');
+          throw new Error(`Failed to fetch product, ${id} is an invalid id`);
         }
 
         const result = await query('SELECT * FROM "Baker"."products" WHERE id = $1', [id.toString()]);
 
         if (result.rows.length === 0) {
-          throw new Error('NO_PRODUCT');
+          throw new Error(`Failed to fetch product, no product with id ${id} exists`);
         }
 
         return result.rows[0];
       } catch (err) {
         if (err instanceof Error) {
-          if (err.message === 'NO_PRODUCT') {
-            throw new Error(`Failed to fetch product, no product with id ${id} exists`);
-          }
-          if (err.message === 'INVALID_ID') {
-            throw new Error(`Failed to fetch product, ${id} is an invalid id`);
-          }
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch product, unexpected error occurred');
       }
@@ -83,17 +73,17 @@ export const productResolvers = {
         const user = context.raw.user;
 
         if (!user) {
-          throw new Error('NOT_AUTHENTICATED');
+          throw new Error('Failed to create product, user is not authenticated');
         }
         if (!user.is_admin) {
-          throw new Error('NO_PERMISSION');
+          throw new Error('Failed to create product, admin permissions required');
         }
 
         const productRepository = AppDataSource.getRepository(products);
         const validDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
         if (!validDays.includes(product.day_of_week)) {
-          throw new Error("INVALID_DAY_OF_WEEK");
+          throw new Error('Failed to create product, invalid day of week');
         }
 
         const newProduct = productRepository.create({
@@ -106,15 +96,7 @@ export const productResolvers = {
         return productRepository.save(newProduct);
       } catch (err) {
         if (err instanceof Error) {
-          if (err.message === 'INVALID_DAY_OF_WEEK') {
-            throw new Error('Failed to create product, invalid day of week');
-          }
-          if (err.message === 'NOT_AUTHENTICATED') {
-            throw new Error('Failed to create product, user is not authenticated');
-          }
-          if (err.message === 'NO_PERMISSION') {
-            throw new Error('Failed to create product, admin permissions required');
-          }
+          throw new Error(err.message)
         }
         throw new Error('Failed to create product, unexpected error occurred');
       }

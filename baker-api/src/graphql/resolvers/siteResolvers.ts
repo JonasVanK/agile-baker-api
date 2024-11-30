@@ -26,24 +26,19 @@ export const siteResolvers = {
       const { id } = args
       try {
         if (id < 1) {
-          throw new Error('INVALID_ID');
+          throw new Error(`Failed to fetch site, ${id} is an invalid id`);
         }
 
         const result = await query('SELECT * FROM "Baker"."sites" WHERE id = $1', [id.toString()]);
 
         if (result.rows.length === 0) {
-          throw new Error('NO_SITES');
+          throw new Error('Failed to fetch site, no site to fetch');
         }
 
         return result.rows[0];
       } catch (err) {
         if (err instanceof Error) {
-          if (err.message === 'NO_SITES') {
-            throw new Error('Failed to fetch site, no site to fetch');
-          }
-          if (err.message === 'INVALID_ID') {
-            throw new Error(`Failed to fetch site, ${id} is an invalid id`);
-          }
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch site, unexpected error occurred');
       }
@@ -55,17 +50,17 @@ export const siteResolvers = {
         const user = context.raw.user;
 
         if (!user) {
-          throw new Error('NOT_AUTHENTICATED');
+          throw new Error('Failed to create site, user is not authenticated');
         }
         if (!user.is_admin) {
-          throw new Error('NO_PERMISSION');
+          throw new Error('Failed to create site, admin permission required');
         }
 
         const siteRepository = AppDataSource.getRepository(sites);
         const existingSite = await siteRepository.findOneBy({ name: site.name });
 
         if (existingSite) {
-          throw new Error('EXISTS');
+          throw new Error('Failed to create site, site already exists');
         }
 
         const newSite = siteRepository.create({
@@ -75,15 +70,7 @@ export const siteResolvers = {
         return siteRepository.save(newSite);
       } catch (err) {
         if (err instanceof Error) {
-          if (err.message === 'EXISTS') {
-            throw new Error('Failed to create site, site already exists');
-          }
-          if (err.message === 'NOT_AUTHENTICATED') {
-            throw new Error('Failed to create site, user is not authenticated');
-          }
-          if (err.message === 'NO_PERMISSION') {
-            throw new Error('Failed to create site, admin permission required');
-          }
+          throw new Error(err.message)
         }
         throw new Error('Failed to create site, unexpected error occurred');
       }
@@ -93,10 +80,10 @@ export const siteResolvers = {
         const user = context.raw.user;
 
         if (!user) {
-          throw new Error('NOT_AUTHENTICATED');
+          throw new Error('Failed to delete site, user is not authenticated');
         }
         if (!user.is_admin) {
-          throw new Error('NO_PERMISSION');
+          throw new Error('Failed to delete site, admin permissions required');
         }
 
         const entityManager = AppDataSource.manager;
@@ -107,7 +94,7 @@ export const siteResolvers = {
           const site = await siteRepository.findOneBy({ id: id });
 
           if (!site) {
-            throw new Error('NOT_FOUND');
+            throw new Error('Failed to delete site, site not found');
           }
 
           const defaultOrders = await defaultOrdersRepository.find({
@@ -130,15 +117,7 @@ export const siteResolvers = {
         });
       } catch (err) {
         if (err instanceof Error) {
-          if (err.message === 'NOT_AUTHENTICATED') {
-            throw new Error('Failed to delete site, user is not authenticated');
-          }
-          if (err.message === 'NO_PERMISSION') {
-            throw new Error('Failed to delete site, admin permissions required');
-          }
-          if (err.message === 'NOT_FOUND') {
-            throw new Error('Failed to delete site, site not found');
-          }
+          throw new Error(err.message)
         }
         throw new Error('Failed to delete site, unexpected error occurred');
       }
