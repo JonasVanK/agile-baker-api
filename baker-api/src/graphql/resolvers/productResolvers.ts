@@ -1,7 +1,7 @@
 import { query } from '../../database/db';
 import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
-import { AuthenticatedRequest } from '../../types';
+import { AuthenticatedRequest, ID, ProductInput } from '../../types';
 
 export const productResolvers = {
   Query: {
@@ -21,8 +21,7 @@ export const productResolvers = {
         throw new Error('Failed to fetch products, unexpected error occurred');
       }
     },
-    getProductsByDayOfWeek: async (_parent: unknown, args: { day_of_week: string; }) => {
-      const { day_of_week } = args;
+    getProductsByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" }) => {
       try {
         const dayOfWeeks = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
@@ -49,8 +48,7 @@ export const productResolvers = {
         throw new Error('Failed to fetch products, unexpected error occurred');
       }
     },
-    getProduct: async (_parent: unknown, args: { id: number; }) => {
-      const { id } = args
+    getProduct: async (_parent: unknown, { id }: ID) => {
       try {
         if (id < 1) {
           throw new Error('INVALID_ID');
@@ -77,7 +75,7 @@ export const productResolvers = {
     },
   },
   Mutation: {
-    createProduct: async (_: unknown, { product }: { product: { product_name: string; price: number; image: string; day_of_week: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" } }
+    createProduct: async (_: unknown, { product }: { product: ProductInput }
       , context: { raw: AuthenticatedRequest }) => {
       try {
         const user = context.raw.user;

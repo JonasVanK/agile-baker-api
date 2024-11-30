@@ -1,5 +1,5 @@
 import { query } from '../../database/db';
-import { AuthenticatedRequest } from '../../types';
+import { AuthenticatedRequest, ID, SiteInput } from '../../types';
 import AppDataSource from '../../ormconfig';
 import { sites } from '../../entities/sitesEntity'
 import { default_orders } from '../../entities/defaultOrdersEntity';
@@ -22,8 +22,7 @@ export const siteResolvers = {
         throw new Error('Failed to fetch sites, unexpected error occurred');
       }
     },
-    getSite: async (_parent: unknown, args: { id: number; }) => {
-      const { id } = args
+    getSite: async (_parent: unknown, { id }: ID) => {
       try {
         if (id < 1) {
           throw new Error('INVALID_ID');
@@ -50,7 +49,7 @@ export const siteResolvers = {
     },
   },
   Mutation: {
-    createSite: async (_: unknown, { site }: { site: { name: string; } }, context: { raw: AuthenticatedRequest }) => {
+    createSite: async (_: unknown, { site }: { site: SiteInput }, context: { raw: AuthenticatedRequest }) => {
       try {
         const user = context.raw.user;
 
@@ -88,7 +87,7 @@ export const siteResolvers = {
         throw new Error('Failed to create site, unexpected error occurred');
       }
     },
-    deleteSite: async (_: unknown, { id }: { id: number }, context: { raw: AuthenticatedRequest }) => {
+    deleteSite: async (_: unknown, { id }: ID, context: { raw: AuthenticatedRequest }) => {
       try {
         const user = context.raw.user;
 

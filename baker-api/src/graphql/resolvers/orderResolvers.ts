@@ -4,7 +4,7 @@ import { orders } from '../../entities/ordersEntity';
 import { order_has_products } from '../../entities/orderHasProductsEntity';
 import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
-import { OrderInput } from '../../types';
+import { ID, OrderInput } from '../../types';
 
 export const orderResolvers = {
   Query: {
@@ -124,8 +124,7 @@ export const orderResolvers = {
         throw new Error('Failed to fetch orders, unexpected error occurred');
       }
     },
-    getOrdersByDate: async (_parent: unknown, args: { date: string; }) => {
-      const { date } = args;
+    getOrdersByDate: async (_parent: unknown, {date}: { date: string; }) => {
       try {
         const result = await query(`
           SELECT 
@@ -242,8 +241,7 @@ export const orderResolvers = {
         throw new Error('Failed to fetch orders, unexpected error occurred');
       }
     },
-    getOrder: async (_parent: unknown, args: { id: number; }) => {
-      const { id } = args;
+    getOrder: async (_parent: unknown, {id}: ID) => {
       try {
         const result = await query(`
           SELECT 
@@ -359,7 +357,6 @@ export const orderResolvers = {
         throw new Error('Failed to fetch order, unexpected error occurred');
       }
     },
-
   },
   Mutation: {
     createOrder: async (_: unknown, { order }: { order: OrderInput }) => {
