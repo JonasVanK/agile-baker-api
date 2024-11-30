@@ -87,10 +87,7 @@ describe('createOrder Mutation', () => {
         first_name: "John",
         last_name: "Doe",
       },
-      site: {
-        id: 20,
-        name: "Test Site",
-      },
+      site: null,
       created_by_employee: {
         people_id: 30,
         is_admin: true,
@@ -164,10 +161,7 @@ describe('createOrder Mutation', () => {
           first_name: "John",
           last_name: "Doe",
         },
-        site: {
-          id: 20,
-          name: "Test Site",
-        },
+        site: null,
         employees_created_order: {
           people_id: 30,
           is_admin: true,
@@ -203,7 +197,7 @@ describe('createOrder Mutation', () => {
       order_date: new Date("2024-11-23T10:00:00Z"),
       order_handled_date: undefined,
       payment_type: null,
-      person: {},
+      person: null,
       site: {
         id: 20,
         name: "Test Site",
@@ -215,8 +209,7 @@ describe('createOrder Mutation', () => {
         active: true,
         difficulty: 2,
       },
-      handled_by_employee: {
-      },
+      handled_by_employee: null,
       orderHasProducts: [
         {
           product: {
@@ -271,11 +264,7 @@ describe('createOrder Mutation', () => {
         order_date: "2024-11-23T10:00:00.000Z",
         order_handled_date: null,
         payment_type: null,
-        people: {
-          first_name: undefined,
-          id: undefined,
-          last_name: undefined,
-        },
+        people: null,
         site: {
           id: 20,
           name: "Test Site",
@@ -287,13 +276,7 @@ describe('createOrder Mutation', () => {
           active: true,
           difficulty: 2,
         },
-        employees_handled_order: {
-          active: undefined,
-          difficulty: undefined,
-          image: undefined,
-          is_admin: undefined,
-          people_id: undefined,
-        },
+        employees_handled_order: null,
         products: [
           {
             amount: 2,

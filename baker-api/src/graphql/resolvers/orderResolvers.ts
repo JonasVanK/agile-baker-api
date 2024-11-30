@@ -126,6 +126,7 @@ export const orderResolvers = {
     },
     getOrdersByDate: async (_parent: unknown, args: { date: string; }) => {
       const { date } = args;
+      
       try {
         const result = await query(`
           SELECT 
@@ -426,7 +427,7 @@ export const orderResolvers = {
 
           await orderHasProductsRepository.save(orderHasProduct);
         }
-
+        console.log(savedOrder)
         const completeOrder = await orderRepository.findOne({
           where: { id: savedOrder.id },
           relations: [
@@ -438,7 +439,7 @@ export const orderResolvers = {
             "orderHasProducts.product",
           ],
         });
-
+        console.log(completeOrder)
         if (!completeOrder) {
           throw new Error('Failed to create order, an error occurred while saving')
         }
@@ -463,12 +464,12 @@ export const orderResolvers = {
             ? completeOrder.order_handled_date.toISOString()
             : null,
           payment_type: completeOrder.payment_type,
-          people:
+          people: completeOrder.person?
           {
             id: completeOrder.person.id,
             first_name: completeOrder.person.first_name,
             last_name: completeOrder.person.last_name,
-          }
+          } : null
           ,
           employees_created_order: {
             people_id: completeOrder.created_by_employee.people_id,
@@ -477,18 +478,18 @@ export const orderResolvers = {
             active: completeOrder.created_by_employee.active,
             difficulty: completeOrder.created_by_employee.difficulty,
           },
-          employees_handled_order: {
+          employees_handled_order: completeOrder.handled_by_employee? {
             people_id: completeOrder.handled_by_employee.people_id,
             is_admin: completeOrder.handled_by_employee.is_admin,
             image: completeOrder.handled_by_employee.image,
             active: completeOrder.handled_by_employee.active,
             difficulty: completeOrder.handled_by_employee.difficulty,
-          }
+          }:null
           ,
-          site: {
+          site: completeOrder.site? {
             id: completeOrder.site.id,
             name: completeOrder.site.name,
-          }
+          }: null
           ,
           products: productsWithAmount,
         };
