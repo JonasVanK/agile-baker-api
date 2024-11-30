@@ -55,18 +55,24 @@ describe('createOrder Mutation', () => {
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput })).rejects.toThrow("Failed to create order, too many recipients were given set either people_id or site_id not both");
   });
   it("should throw a failed to create error when payment type is invalid", async () => {
+    let date = new Date()
+    date.setDate(date.getDate() + 1)
     const orderInput = {
       payment_type: "credit_card",
       paid: true,
+      order_date: date.toISOString().split("T")[0],
       site_id: 1,
     };
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
       .rejects.toThrow("Failed to create order, invalid payment type");
   });
   it("should create an order successfully", async () => {
+    let date = new Date()
+    date.setDate(date.getDate() + 1)
     const orderInput = {
       people_id: 1,
       price: 100,
+      order_date: date.toISOString().split("T")[0],
       paid: true,
       completed: true,
       payment_type: "cash",
@@ -180,9 +186,12 @@ describe('createOrder Mutation', () => {
     );
   });
   it("should create an order successfully when paid is false", async () => {
+    let date = new Date()
+    date.setDate(date.getDate() + 1)
     const orderInput = {
       site_id: 1,
       price: 100,
+      order_date: date.toISOString().split("T")[0],
       paid: false,
       completed: false,
       products: [{ id: 1, amount: 2 }],
@@ -291,9 +300,12 @@ describe('createOrder Mutation', () => {
     );
   });
   it("should throw a failed to create error when product id does not exist", async () => {
+    let date = new Date()
+    date.setDate(date.getDate() + 1)
     const orderInput = {
       people_id: 1,
       price: 100,
+      order_date: date.toISOString().split("T")[0],
       paid: true,
       completed: true,
       payment_type: "cash",
@@ -310,9 +322,12 @@ describe('createOrder Mutation', () => {
       .rejects.toThrow("Failed to create order, no product with id 1 exists");
   });
   it("should throw a failed to create error when order failed to save", async () => {
+    let date = new Date()
+    date.setDate(date.getDate() + 1)
     const orderInput = {
       people_id: 1,
       price: 100,
+      order_date: date.toISOString().split("T")[0],
       paid: true,
       completed: true,
       payment_type: "cash",
@@ -329,8 +344,11 @@ describe('createOrder Mutation', () => {
       .rejects.toThrow("Failed to create order, an error occurred while saving");
   });
   it("should throw a failed to create error when price is not set", async () => {
+    let date = new Date()
+    date.setDate(date.getDate() + 1)
     const orderInput = {
       people_id: 1,
+      order_date: date.toISOString().split("T")[0],
       paid: true,
       completed: true,
       payment_type: "cash",
@@ -347,8 +365,11 @@ describe('createOrder Mutation', () => {
       .rejects.toThrow("Failed to create order, no price was given");
   });
   it("should throw a failed to create error when employee does not exists", async () => {
+    let date = new Date()
+    date.setDate(date.getDate() + 1)
     const orderInput = {
       people_id: 1,
+      order_date: date.toISOString().split("T")[0],
       paid: true,
       completed: true,
       payment_type: "cash",
@@ -370,11 +391,13 @@ describe('createOrder Mutation', () => {
     mockProductRepository.findOneBy.mockRejectedValue(new Error('Database query failed'));
     mockOrderRepository.findOne.mockRejectedValue(new Error('Database query failed'))
     mockOrderRepository.save.mockRejectedValue(new Error('Database query failed'));
-
+    let date = new Date()
+    date.setDate(date.getDate() + 1)
     const orderInput = {
       people_id: 1,
       paid: true,
       price: 1,
+      order_date: date.toISOString().split("T")[0],
       completed: true,
       payment_type: "cash",
       products: [{ id: 1, amount: 2 }],

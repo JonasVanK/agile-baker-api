@@ -5,6 +5,7 @@ import { order_has_products } from '../../entities/orderHasProductsEntity';
 import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
 import { ID, OrderInput } from '../../types';
+import { CheckDateTime, CheckNumericField, ValidateOrderInput } from '../../utils/validator';
 
 export const orderResolvers = {
   Query: {
@@ -126,6 +127,14 @@ export const orderResolvers = {
     },
     getOrdersByDate: async (_parent: unknown, {date}: { date: string; }) => {
       try {
+        try {
+          CheckDateTime(date, true, true, undefined)
+        } catch (err){
+          if (err instanceof Error) {
+            throw new Error(`Failed to fetch orders, ${err.message}`)
+          }
+        }
+        
         const result = await query(`
           SELECT 
           o.id AS order_id,
@@ -243,6 +252,9 @@ export const orderResolvers = {
     },
     getOrder: async (_parent: unknown, {id}: ID) => {
       try {
+        if (CheckNumericField(id,false,false, false).length > 0) {
+          throw new Error(`Failed to fetch order, ${id} is an invalid id`);
+        }
         const result = await query(`
           SELECT 
           o.id AS order_id,
@@ -361,13 +373,7 @@ export const orderResolvers = {
   Mutation: {
     createOrder: async (_: unknown, { order }: { order: OrderInput }) => {
       try {
-        if (!order.people_id && !order.site_id) {
-          throw new Error('Failed to create order, no recipient was given set either people_id or site_id')
-        }
-        if (order.people_id && order.site_id) {
-          throw new Error('Failed to create order, too many recipients were given set either people_id or site_id not both')
-        }
-
+        ValidateOrderInput(order)
         const orderRepository = AppDataSource.getRepository(orders);
         const productRepository = AppDataSource.getRepository(products);
         const employeeRepository = AppDataSource.getRepository(employees);

@@ -2,6 +2,7 @@ import { query } from '../../database/db';
 import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
 import { AuthenticatedRequest, ID, ProductInput } from '../../types';
+import { CheckDayOfWeek, CheckNumericField, UserIsAdmin, ValidateProductInput } from '../../utils/validator';
 
 export const productResolvers = {
   Query: {
@@ -23,11 +24,14 @@ export const productResolvers = {
     },
     getProductsByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" }) => {
       try {
-        const dayOfWeeks = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
-
-        if (!dayOfWeeks.includes(day_of_week)) {
-          throw new Error(`Failed to fetch products, ${day_of_week} is an invalid day of week`);
+        try{
+          CheckDayOfWeek(day_of_week)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(`Failed to fetch products, ${err.message}`)
+          }
         }
+        
 
         const result = await query('SELECT * FROM "Baker"."products" WHERE day_of_week = $1', [day_of_week]);
 
@@ -45,7 +49,7 @@ export const productResolvers = {
     },
     getProduct: async (_parent: unknown, { id }: ID) => {
       try {
-        if (id < 1) {
+        if (CheckNumericField(id,false,false, false).length > 0) {
           throw new Error(`Failed to fetch product, ${id} is an invalid id`);
         }
 
@@ -69,21 +73,18 @@ export const productResolvers = {
       , context: { raw: AuthenticatedRequest }) => {
       try {
         const user = context.raw.user;
-
-        if (!user) {
-          throw new Error('Failed to create product, user is not authenticated');
+        try {
+          UserIsAdmin(user)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(
+              `Failed to create product, ${err.message}`
+            );
+          }
         }
-        if (!user.is_admin) {
-          throw new Error('Failed to create product, admin permissions required');
-        }
-
+        ValidateProductInput(product)
         const productRepository = AppDataSource.getRepository(products);
-        const validDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
-
-        if (!validDays.includes(product.day_of_week)) {
-          throw new Error('Failed to create product, invalid day of week');
-        }
-
+        
         const newProduct = productRepository.create({
           product_name: product.product_name,
           price: product.price,

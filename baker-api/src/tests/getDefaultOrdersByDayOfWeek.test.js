@@ -51,6 +51,6 @@ describe('get default orders by day of week', () => {
   it('should return invalid day of week error when day of week is not given', async () => {
     const mockRows = [];
     query.mockResolvedValue({ rows: mockRows });
-    await expect(defaultOrderResolvers.Query.getDefaultOrdersByDayOfWeek(null, { i: 1 })).rejects.toThrow('Failed to fetch default orders, set day_of_week to fetch default orders')
+    await expect(defaultOrderResolvers.Query.getDefaultOrdersByDayOfWeek(null, { i: 1 })).rejects.toThrow('Failed to fetch default orders, null is an invalid day_of_week')
   })
 })

@@ -147,6 +147,9 @@ describe('getOrder', () => {
     query.mockResolvedValue({ rows: [] });
     await expect(orderResolvers.Query.getOrder(null, { id: 1 })).rejects.toThrow('Failed to fetch order, no order with id 1 exists');
   });
+  it('should return an invalid id error', async () => {
+    await expect(orderResolvers.Query.getOrder(null, { id: -1 })).rejects.toThrow('Failed to fetch order, -1 is an invalid id');
+  });
   it('should return failed to fetch when the database fails', async () => {
     query.mockRejectedValue(new Error('Database query failed'));
     await expect(orderResolvers.Query.getOrder(null, { id: 1 })).rejects.toThrow('Failed to fetch order, unexpected error occurred');

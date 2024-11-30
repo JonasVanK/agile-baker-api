@@ -4,6 +4,7 @@ import { people } from '../../entities/peopleEntity';
 import AppDataSource from '../../ormconfig';
 import { AuthenticatedRequest, EmployeeInput, ID } from '../../types';
 import { hashPassword } from '../../utils/hashPassword';
+import { CheckNumericField, UserIsAdmin, ValidateEmployeeInput } from '../../utils/validator';
 
 export const employeeResolvers = {
   Query: {
@@ -25,7 +26,7 @@ export const employeeResolvers = {
     },
     getEmployee: async (_parent: unknown, {id}: ID) => {
       try {
-        if (id < 1) {
+        if (CheckNumericField(id,false,false, false).length > 0) {
           throw new Error(`Failed to fetch employee, ${id} is an invalid id`);
         }
 
@@ -66,20 +67,16 @@ export const employeeResolvers = {
       try {
         const user = context.raw.user;
 
-        if (!user) {
-          throw new Error('Failed to create employee, user is not authenticated');
+        try {
+          UserIsAdmin(user)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(
+              `Failed to create employee, ${err.message}`
+            );
+          }
         }
-        if (!user.is_admin) {
-          throw new Error('Failed to create employee, admin permissions required');
-        }
-
-        employee.first_name = employee.first_name.trim()
-        employee.last_name = employee.last_name.trim()
-        employee.password = employee.password.trim()
-
-        if (!employee.first_name || !employee.last_name || !employee.image || typeof employee.is_admin === 'undefined' || typeof employee.active === 'undefined' || typeof employee.difficulty === 'undefined') {
-          throw new Error('Failed to create employee, missing required fields');
-        }
+        ValidateEmployeeInput(employee)
 
         employee.first_name = employee.first_name.toLowerCase()
         employee.last_name = employee.last_name.toLowerCase()

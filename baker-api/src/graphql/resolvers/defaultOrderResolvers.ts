@@ -1,14 +1,12 @@
 import { query } from '../../database/db';
 import { ID, Order } from '../../types';
+import { CheckDayOfWeek, CheckNumericField } from '../../utils/validator';
 
 export const defaultOrderResolvers = {
   Query: {
     getDefaultOrdersBySite: async (_parent: unknown, {id}: ID) => {
       try {
-        if (!id) {
-          throw new Error('Failed to fetch default orders, set id to fetch default orders');
-        }
-        if (id < 1) {
+        if (CheckNumericField(id,false,false, false).length > 0) {
           throw new Error(`Failed to fetch default orders, ${id} is an invalid id`);
         }
 
@@ -74,14 +72,14 @@ export const defaultOrderResolvers = {
     },
     getDefaultOrdersByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: string; }) => {
       try {
-        const daysOfWeeks = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
-
-        if (!day_of_week) {
-          throw new Error('Failed to fetch default orders, set day_of_week to fetch default orders');
+        try {
+          CheckDayOfWeek(day_of_week)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(`Failed to fetch default orders, ${err.message}`)
+          }
         }
-        if (!daysOfWeeks.includes(day_of_week)) {
-          throw new Error(`Failed to fetch default orders, ${day_of_week} is an invalid day_of_week`);
-        }
+        
 
         const result = await query(
           `SELECT 
@@ -145,10 +143,7 @@ export const defaultOrderResolvers = {
     },
     getDefaultOrder: async (_parent: unknown, {id}: ID) => {
       try {
-        if (!id) {
-          throw new Error('Failed to fetch default order, set id to fetch default order');
-        }
-        if (id < 1) {
+        if (CheckNumericField(id,false,false, false).length > 0) {
           throw new Error(`Failed to fetch default order, ${id} is an invalid id`);
         }
 
