@@ -427,7 +427,6 @@ export const orderResolvers = {
 
           await orderHasProductsRepository.save(orderHasProduct);
         }
-        console.log(savedOrder)
         const completeOrder = await orderRepository.findOne({
           where: { id: savedOrder.id },
           relations: [
@@ -439,7 +438,6 @@ export const orderResolvers = {
             "orderHasProducts.product",
           ],
         });
-        console.log(completeOrder)
         if (!completeOrder) {
           throw new Error('Failed to create order, an error occurred while saving')
         }

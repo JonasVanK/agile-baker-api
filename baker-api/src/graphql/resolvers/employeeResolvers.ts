@@ -88,7 +88,6 @@ export const employeeResolvers = {
         const personRepository = AppDataSource.getRepository(people);
         let existPerson = await personRepository.findOneBy({ first_name, last_name })
         const employeeRepository = AppDataSource.getRepository(employees);
-console.log('shit')
         if (existPerson === null) {
           existPerson = personRepository.create({
             first_name,
