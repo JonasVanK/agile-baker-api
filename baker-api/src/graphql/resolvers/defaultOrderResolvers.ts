@@ -67,7 +67,7 @@ export const defaultOrderResolvers = {
 
         return Array.from(defaultOrdersMap.values());
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message);
         }
         throw new Error('Failed to fetch default orders, unexpected error occurred');
@@ -139,7 +139,7 @@ export const defaultOrderResolvers = {
 
         return Array.from(defaultOrdersMap.values());
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message);
         }
         throw new Error('Failed to fetch default orders, unexpected error occurred');
@@ -212,7 +212,7 @@ export const defaultOrderResolvers = {
 
         return Array.from(defaultOrderMap.values()).at(0)
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message);
         }
         throw new Error('Failed to fetch default order, unexpected error occurred');

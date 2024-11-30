@@ -149,7 +149,7 @@ describe('getOrder', () => {
   });
   it('should return failed to fetch when the database fails', async () => {
     query.mockRejectedValue(new Error('Database query failed'));
-    await expect(orderResolvers.Query.getOrder(null, { dte: 1 })).rejects.toThrow('Failed to fetch order');
+    await expect(orderResolvers.Query.getOrder(null, { id: 1 })).rejects.toThrow('Failed to fetch order, unexpected error occurred');
   });
   it('should add products to order if product_id is present', async () => {
     const mockRows = [

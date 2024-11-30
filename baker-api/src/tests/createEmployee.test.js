@@ -267,9 +267,12 @@ describe('createEmployee Mutation', () => {
     });
 
     it('should throw an unexpected error for unexpected exceptions', async () => {
-        mockEmployeeRepository.save.mockImplementation(() => {
+        mockEmployeeRepository.create.mockRejectedValue(() => {
             throw new Error('Database connection failed');
         });
+        mockPersonRepository.findOneBy.mockRejectedValue(() => {
+            throw new Error('Database connection failed');
+        })
 
         await expect(
             employeeResolvers.Mutation.createEmployee(

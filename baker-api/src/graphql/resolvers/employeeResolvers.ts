@@ -17,7 +17,7 @@ export const employeeResolvers = {
 
         return result.rows;
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message);
         }
         throw new Error('Failed to fetch employees, unexpected error occurred');
@@ -38,7 +38,7 @@ export const employeeResolvers = {
 
         return result.rows[0];
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch employee, unexpected error occurred');
@@ -54,7 +54,7 @@ export const employeeResolvers = {
 
         return result.rows;
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch employees, unexpected error occurred');
@@ -88,7 +88,7 @@ export const employeeResolvers = {
         const personRepository = AppDataSource.getRepository(people);
         let existPerson = await personRepository.findOneBy({ first_name, last_name })
         const employeeRepository = AppDataSource.getRepository(employees);
-
+console.log('shit')
         if (existPerson === null) {
           existPerson = personRepository.create({
             first_name,
@@ -124,7 +124,7 @@ export const employeeResolvers = {
           difficulty: createdEmployee.difficulty,
         };
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to create employee, unexpected error occurred');

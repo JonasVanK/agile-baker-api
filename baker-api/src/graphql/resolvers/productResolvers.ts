@@ -15,7 +15,7 @@ export const productResolvers = {
 
         return result.rows;
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch products, unexpected error occurred');
@@ -38,7 +38,7 @@ export const productResolvers = {
 
         return result.rows;
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch products, unexpected error occurred');
@@ -59,7 +59,7 @@ export const productResolvers = {
 
         return result.rows[0];
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch product, unexpected error occurred');
@@ -95,7 +95,7 @@ export const productResolvers = {
 
         return productRepository.save(newProduct);
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to create product, unexpected error occurred');

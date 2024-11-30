@@ -118,7 +118,7 @@ export const orderResolvers = {
 
         return Array.from(ordersMap.values());
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error  && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch orders, unexpected error occurred');
@@ -236,7 +236,7 @@ export const orderResolvers = {
 
         return Array.from(ordersMap.values());
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_ORDERS') {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch orders, unexpected error occurred');
@@ -353,7 +353,7 @@ export const orderResolvers = {
         }
         return Array.from(orderMap.values()).at(0);
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch order, unexpected error occurred');
@@ -415,7 +415,7 @@ export const orderResolvers = {
           });
 
           if (!product) {
-            throw new Error(`Failed to create order, no product withid ${productInput.id} exists`)
+            throw new Error(`Failed to create order, no product with id ${productInput.id} exists`)
           }
 
           const orderHasProduct = orderHasProductsRepository.create({
@@ -493,7 +493,7 @@ export const orderResolvers = {
           products: productsWithAmount,
         };
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to create order, unexpected error occurred');

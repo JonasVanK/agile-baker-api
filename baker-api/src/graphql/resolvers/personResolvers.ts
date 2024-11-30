@@ -12,7 +12,7 @@ export const personResolvers = {
 
         return result.rows;
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch people, unexpected error occurred');

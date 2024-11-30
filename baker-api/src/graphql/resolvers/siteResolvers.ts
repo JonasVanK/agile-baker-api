@@ -11,13 +11,13 @@ export const siteResolvers = {
         const result = await query('SELECT * FROM "Baker"."sites"');
 
         if (result.rows.length === 0) {
-          throw new Error('NO_SITES');
+          throw new Error('Failed to fetch sites, no sites to fetch');
         }
 
         return result.rows;
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_SITES') {
-          throw new Error('Failed to fetch sites, no sites to fetch');
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch sites, unexpected error occurred');
       }
@@ -37,7 +37,7 @@ export const siteResolvers = {
 
         return result.rows[0];
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch site, unexpected error occurred');
@@ -69,7 +69,7 @@ export const siteResolvers = {
 
         return siteRepository.save(newSite);
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to create site, unexpected error occurred');
@@ -116,7 +116,7 @@ export const siteResolvers = {
           return site;
         });
       } catch (err) {
-        if (err instanceof Error) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to delete site, unexpected error occurred');

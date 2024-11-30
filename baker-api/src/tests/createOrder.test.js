@@ -383,10 +383,10 @@ describe('createOrder Mutation', () => {
       .rejects.toThrow("Failed to create order, no employee with id 100000 exists");
   });
   it("should throw an unexpected error for unexpected exceptions", async () => {
-    mockEmployeeRepository.findOne.mockResolvedValue(new Error('Unexpected error'));
-    mockProductRepository.findOneBy.mockResolvedValue(new Error('Unexpected error'));
-    mockOrderRepository.findOne.mockResolvedValue(new Error('Unexpected error'))
-    mockOrderRepository.save.mockResolvedValue(new Error('Unexpected error'));
+    mockEmployeeRepository.findOne.mockRejectedValue(new Error('Database query failed'));
+    mockProductRepository.findOneBy.mockRejectedValue(new Error('Database query failed'));
+    mockOrderRepository.findOne.mockRejectedValue(new Error('Database query failed'))
+    mockOrderRepository.save.mockRejectedValue(new Error('Database query failed'));
 
     const orderInput = {
       people_id: 1,
