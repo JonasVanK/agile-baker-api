@@ -4,6 +4,10 @@ import { hashPassword } from "../utils/hashPassword";
 import crypto from "crypto";
 import { EmployeeInput, OrderInput, ProductInput, User } from "../types";
 
+const IsNull = (input: unknown): boolean => {
+  return input === null || typeof input === "undefined";
+};
+
 export const CheckNumericField = (
   input: number,
   isFloat: boolean = false,
@@ -16,7 +20,6 @@ export const CheckNumericField = (
   } else if (typeof input !== "number") {
     errors.push("Input can't be a string");
   } else {
-    
     if (!isFloat && IsFloat(input)) {
       errors.push("Input can't be a float");
     }
@@ -29,15 +32,19 @@ export const CheckNumericField = (
   }
   return errors;
 };
+
 const IsFloat = (input: number): boolean => {
   return input % 1 !== 0;
 };
+
 const IsNegative = (input: number): boolean => {
   return input < 0;
 };
+
 const IsZero = (input: number): boolean => {
   return input === 0;
 };
+
 export const CheckStringField = (
   input: string,
   maxLength: number = 64,
@@ -61,12 +68,15 @@ export const CheckStringField = (
   }
   return errors;
 };
+
 const IsLongerThen = (input: string, maxLength: number): boolean => {
   return input.length > maxLength;
 };
+
 const IsShorterThen = (input: string, minLength: number): boolean => {
   return input.length < minLength;
 };
+
 export const CheckDayOfWeek = (
   input: string,
   objectString: string,
@@ -87,6 +97,7 @@ export const CheckDayOfWeek = (
   }
   return errors;
 };
+
 const IsDayOfWeek = (input: string): boolean => {
   const dayOfWeeks = [
     "monday",
@@ -99,6 +110,7 @@ const IsDayOfWeek = (input: string): boolean => {
   ];
   return dayOfWeeks.includes(input);
 };
+
 export const CheckDateTime = (
   input: string,
   canBeInThePast: boolean = true,
@@ -107,19 +119,27 @@ export const CheckDateTime = (
   objectString: string,
   isCreate: boolean
 ): string[] => {
-  const message = isCreate? "create": "fetch"
+  const message = isCreate ? "create" : "fetch";
   const errors: string[] = [];
   if (IsNull(input)) {
-    throw new Error(`Failed to ${message} ${objectString}, invalid date format`);
+    throw new Error(
+      `Failed to ${message} ${objectString}, invalid date format`
+    );
   } else {
     if (!IsDate(input)) {
-      throw new Error(`Failed to ${message} ${objectString}, ${input} is not a valid date format`);
+      throw new Error(
+        `Failed to ${message} ${objectString}, ${input} is not a valid date format`
+      );
     }
     if (!canBeInThePast && IsInThePast(input)) {
-      throw new Error(`Failed to ${message} ${objectString}, date has to be in the future`);
+      throw new Error(
+        `Failed to ${message} ${objectString}, date has to be in the future`
+      );
     }
     if (!canBeToday && IsToday(input)) {
-      throw new Error(`Failed to ${message} ${objectString}, date can't be today`);
+      throw new Error(
+        `Failed to ${message} ${objectString}, date can't be today`
+      );
     }
     if (
       monthsInTheFuture &&
@@ -134,6 +154,7 @@ export const CheckDateTime = (
 
   return errors;
 };
+
 const IsDate = (input: string): boolean => {
   const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
   if (!dateRegex.test(input)) {
@@ -147,6 +168,7 @@ const IsDate = (input: string): boolean => {
     input === date.toISOString().split("T")[0]
   );
 };
+
 const IsInThePast = (input: string): boolean => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -155,6 +177,7 @@ const IsInThePast = (input: string): boolean => {
 
   return inputDate < today;
 };
+
 const IsToday = (input: string): boolean => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -164,12 +187,14 @@ const IsToday = (input: string): boolean => {
 
   return today.getTime() === inputDate.getTime();
 };
+
 const isWithinXMonths = (input: string, months: number): boolean => {
   const inputDate = new Date(input);
   const xMonthsLater = new Date();
   xMonthsLater.setMonth(xMonthsLater.getMonth() + months);
   return inputDate <= xMonthsLater;
 };
+
 export const CheckPasswordIsSafe = (
   input: string,
   minLength: number = 8,
@@ -208,25 +233,27 @@ export const CheckPasswordIsSafe = (
   }
   return errors;
 };
+
 const HasSpecialCharacter = (input: string): boolean => {
   const specialCharRegex = /[!@#$%^&*().?:|<>_-]/;
   return specialCharRegex.test(input);
 };
+
 const HasUpperCaseCharacters = (input: string): boolean => {
   const upperCaseRegex = /[A-Z]/;
   return upperCaseRegex.test(input);
 };
+
 const HasLowerCaseCharacters = (input: string): boolean => {
   const lowerCaseRegex = /[a-z]/;
   return lowerCaseRegex.test(input);
 };
+
 const HasNumberCharacters = (input: string): boolean => {
   const numberRegex = /[0-9]/;
   return numberRegex.test(input);
 };
-const IsNull = (input: unknown): boolean => {
-  return input === null || typeof input === "undefined";
-};
+
 export const ValidateLogin = (
   username: string,
   password: string,
@@ -279,6 +306,7 @@ export const ValidateLogin = (
   }
   return true;
 };
+
 export const ValidateHashedPassword = (
   password: string,
   user: employees,
@@ -301,6 +329,7 @@ export const ValidateHashedPassword = (
   }
   return true;
 };
+
 export const UserIsAdmin = (
   user: User | undefined,
   objectString: string,
@@ -318,6 +347,7 @@ export const UserIsAdmin = (
     );
   }
 };
+
 export const ValidateEmployeeInput = (employee: EmployeeInput) => {
   employee.first_name = employee.first_name.trim();
   employee.last_name = employee.last_name.trim();
@@ -348,6 +378,7 @@ export const ValidateEmployeeInput = (employee: EmployeeInput) => {
     );
   }
 };
+
 export const ValidateOrderInput = (order: OrderInput) => {
   if (!order.people_id && !order.site_id) {
     throw new Error(
@@ -359,14 +390,15 @@ export const ValidateOrderInput = (order: OrderInput) => {
       "Failed to create order, too many recipients were given set either people_id or site_id not both"
     );
   }
-  CheckDateTime(order.order_date, false, true, 3, "order", true)
+  CheckDateTime(order.order_date, false, true, 3, "order", true);
 };
+
 export const ValidateProductInput = (product: ProductInput) => {
   CheckDayOfWeek(product.day_of_week, "product", true);
   if (CheckNumericField(product.price, true, false, false).length > 0) {
     throw new Error("Failed to create product, invalid price");
   }
-  console.log(CheckNumericField(product.price, true, false, false))
+  console.log(CheckNumericField(product.price, true, false, false));
   if (CheckStringField(product.product_name, 64, 2).length > 0) {
     throw new Error("Failed to create product, invalid product name");
   }
