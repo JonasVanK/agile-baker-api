@@ -63,7 +63,7 @@ export const orderResolvers = {
         `);
 
         if (result.rows.length === 0) {
-          throw new Error('NO_ORDERS');
+          throw new Error('Failed to fetch orders, no orders to fetch');
         }
 
         const ordersMap = new Map();
@@ -118,8 +118,8 @@ export const orderResolvers = {
 
         return Array.from(ordersMap.values());
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_ORDERS') {
-          throw new Error('Failed to fetch orders, no orders to fetch');
+        if (err instanceof Error  && !err.message.includes('Database')) {
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch orders, unexpected error occurred');
       }
@@ -180,7 +180,7 @@ export const orderResolvers = {
         );
 
         if (result.rows.length === 0) {
-          throw new Error('NO_ORDERS');
+          throw new Error('Failed to fetch orders, no orders to fetch');
         }
 
         const ordersMap = new Map();
@@ -235,8 +235,8 @@ export const orderResolvers = {
 
         return Array.from(ordersMap.values());
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_ORDERS') {
-          throw new Error('Failed to fetch orders, no orders to fetch');
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch orders, unexpected error occurred');
       }
@@ -297,7 +297,7 @@ export const orderResolvers = {
         );
 
         if (result.rows.length === 0) {
-          throw new Error('NO_ORDER');
+          throw new Error(`Failed to fetch order, no order with id ${id} exists`);
         }
 
         const orderMap = new Map();
@@ -351,8 +351,8 @@ export const orderResolvers = {
         }
         return Array.from(orderMap.values()).at(0);
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_ORDER') {
-          throw new Error(`Failed to fetch order, no order with id ${id} exists`);
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch order, unexpected error occurred');
       }
@@ -362,10 +362,10 @@ export const orderResolvers = {
     createOrder: async (_: unknown, { order }: { order: OrderInput }) => {
       try {
         if (!order.people_id && !order.site_id) {
-          throw new Error('NO_RECIPIENT')
+          throw new Error('Failed to create order, no recipient was given set either people_id or site_id')
         }
         if (order.people_id && order.site_id) {
-          throw new Error('TO_MANY_RECIPIENTS')
+          throw new Error('Failed to create order, too many recipients were given set either people_id or site_id not both')
         }
 
         const orderRepository = AppDataSource.getRepository(orders);
@@ -375,7 +375,7 @@ export const orderResolvers = {
         const validPaymentType = ["payconiq", "cash"];
 
         if ((!order.payment_type && order.paid) || (!validPaymentType.includes(order.payment_type) && order.paid)) {
-          throw new Error("INVALID_PAYMENT_TYPE");
+          throw new Error('Failed to create order, invalid payment type');
         }
 
         let order_handled_date: Date | undefined = undefined
@@ -388,8 +388,10 @@ export const orderResolvers = {
           where: { people_id: order.employee_id }
         })
 
-        if (!employee) throw new Error("NO_EMPLOYEE");
-        if (!order.price) throw new Error("NO_PRICE");
+        if (!employee)
+          throw new Error(`Failed to create order, no employee with id ${order.employee_id} exists`)
+        if (!order.price)
+          throw new Error('Failed to create order, no price was given')
 
         const newOrder = orderRepository.create({
           price: order.price,
@@ -410,7 +412,7 @@ export const orderResolvers = {
           });
 
           if (!product) {
-            throw new Error(`id ${productInput.id}`);
+            throw new Error(`Failed to create order, no product with id ${productInput.id} exists`)
           }
 
           const orderHasProduct = orderHasProductsRepository.create({
@@ -421,7 +423,6 @@ export const orderResolvers = {
 
           await orderHasProductsRepository.save(orderHasProduct);
         }
-
         const completeOrder = await orderRepository.findOne({
           where: { id: savedOrder.id },
           relations: [
@@ -433,9 +434,8 @@ export const orderResolvers = {
             "orderHasProducts.product",
           ],
         });
-
         if (!completeOrder) {
-          throw new Error("SAVE_FAILED");
+          throw new Error('Failed to create order, an error occurred while saving')
         }
 
         const productsWithAmount = completeOrder.orderHasProducts.map((orders_has_products) => ({
@@ -458,12 +458,12 @@ export const orderResolvers = {
             ? completeOrder.order_handled_date.toISOString()
             : null,
           payment_type: completeOrder.payment_type,
-          people:
+          people: completeOrder.person?
           {
             id: completeOrder.person.id,
             first_name: completeOrder.person.first_name,
             last_name: completeOrder.person.last_name,
-          }
+          } : null
           ,
           employees_created_order: {
             people_id: completeOrder.created_by_employee.people_id,
@@ -472,44 +472,24 @@ export const orderResolvers = {
             active: completeOrder.created_by_employee.active,
             difficulty: completeOrder.created_by_employee.difficulty,
           },
-          employees_handled_order: {
+          employees_handled_order: completeOrder.handled_by_employee? {
             people_id: completeOrder.handled_by_employee.people_id,
             is_admin: completeOrder.handled_by_employee.is_admin,
             image: completeOrder.handled_by_employee.image,
             active: completeOrder.handled_by_employee.active,
             difficulty: completeOrder.handled_by_employee.difficulty,
-          }
+          }:null
           ,
-          site: {
+          site: completeOrder.site? {
             id: completeOrder.site.id,
             name: completeOrder.site.name,
-          }
+          }: null
           ,
           products: productsWithAmount,
         };
       } catch (err) {
-        if (err instanceof Error) {
-          if (err.message === 'INVALID_PAYMENT_TYPE') {
-            throw new Error('Failed to create order, invalid payment type');
-          }
-          if (err.message === 'NO_RECIPIENT') {
-            throw new Error('Failed to create order, no recipient was given set either people_id or site_id')
-          }
-          if (err.message === 'TO_MANY_RECIPIENTS') {
-            throw new Error('Failed to create order, too many recipients were given set either people_id or site_id not both')
-          }
-          if (err.message.toString().includes("id")) {
-            throw new Error(`Failed to create order, no product with ${err.message} exists`)
-          }
-          if (err.message === 'SAVE_FAILED') {
-            throw new Error('Failed to create order, an error occurred while saving')
-          }
-          if (err.message === 'NO_PRICE') {
-            throw new Error('Failed to create order, no price was given')
-          }
-          if (err.message === 'NO_EMPLOYEE') {
-            throw new Error(`Failed to create order, no employee with id ${order.employee_id} exists`)
-          }
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message)
         }
         throw new Error('Failed to create order, unexpected error occurred');
       }

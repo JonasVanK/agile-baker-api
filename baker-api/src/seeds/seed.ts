@@ -76,7 +76,7 @@ async function seedSites() {
 }
 
 function getDateOnly(date: Date): Date {
-    return new Date(date.toISOString().split('T')[0]);
+    return new Date(date.toISOString().split('T')[0] + ' 00:00:00');
 }
 
 async function seedOrders() {

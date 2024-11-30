@@ -12,13 +12,13 @@ export const employeeResolvers = {
         const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Baker"."employees" e JOIN "Baker"."people" p ON e.people_id = p.id');
 
         if (result.rows.length === 0) {
-          throw new Error('NO_EMPLOYEES');
+          throw new Error('Failed to fetch employees, no employees to fetch');
         }
 
         return result.rows;
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
-          throw new Error('Failed to fetch employees, no employees to fetch');
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message);
         }
         throw new Error('Failed to fetch employees, unexpected error occurred');
       }
@@ -26,24 +26,19 @@ export const employeeResolvers = {
     getEmployee: async (_parent: unknown, {id}: ID) => {
       try {
         if (id < 1) {
-          throw new Error('INVALID_ID');
+          throw new Error(`Failed to fetch employee, ${id} is an invalid id`);
         }
 
         const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Baker"."employees" e JOIN "Baker"."people" p ON e.people_id = p.id WHERE id = $1', [id.toString()]);
 
         if (result.rows.length === 0) {
-          throw new Error('NO_EMPLOYEES');
+          throw new Error(`Failed to fetch employee, no employee with id ${id} exists`);
         }
 
         return result.rows[0];
       } catch (err) {
-        if (err instanceof Error) {
-          if (err.message === 'NO_EMPLOYEES') {
-            throw new Error(`Failed to fetch employee, no employee with id ${id} exists`);
-          }
-          if (err.message === 'INVALID_ID') {
-            throw new Error(`Failed to fetch employee, ${id} is an invalid id`);
-          }
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch employee, unexpected error occurred');
       }
@@ -51,15 +46,15 @@ export const employeeResolvers = {
     getActiveEmployees: async () => {
       try {
         const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Baker"."employees" e JOIN "Baker"."people" p ON e.people_id = p.id WHERE active = true');
-        
+
         if (result.rows.length === 0) {
-          throw new Error('NO_EMPLOYEES');
+          throw new Error('Failed to fetch employees, no active employees');
         }
 
         return result.rows;
       } catch (err) {
-        if (err instanceof Error && err.message === 'NO_EMPLOYEES') {
-          throw new Error('Failed to fetch employees, no active employees');
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message)
         }
         throw new Error('Failed to fetch employees, unexpected error occurred');
       }
@@ -69,21 +64,21 @@ export const employeeResolvers = {
     createEmployee: async (_: unknown, { employee }: { employee: EmployeeInput}
       , context: { raw: AuthenticatedRequest }) => {
       try {
-        const user = context.raw.user; 
+        const user = context.raw.user;
 
         if (!user) {
-          throw new Error('NOT_AUTHENTICATED');
+          throw new Error('Failed to create employee, user is not authenticated');
         }
         if (!user.is_admin) {
-          throw new Error('NO_PERMISSION');
+          throw new Error('Failed to create employee, admin permissions required');
         }
-        
+
         employee.first_name = employee.first_name.trim()
         employee.last_name = employee.last_name.trim()
         employee.password = employee.password.trim()
 
         if (!employee.first_name || !employee.last_name || !employee.image || typeof employee.is_admin === 'undefined' || typeof employee.active === 'undefined' || typeof employee.difficulty === 'undefined') {
-          throw new Error('MISSING_FIELDS');
+          throw new Error('Failed to create employee, missing required fields');
         }
 
         employee.first_name = employee.first_name.toLowerCase()
@@ -93,7 +88,6 @@ export const employeeResolvers = {
         const personRepository = AppDataSource.getRepository(people);
         let existPerson = await personRepository.findOneBy({ first_name, last_name })
         const employeeRepository = AppDataSource.getRepository(employees);
-
         if (existPerson === null) {
           existPerson = personRepository.create({
             first_name,
@@ -103,7 +97,7 @@ export const employeeResolvers = {
         } else {
           const existEmployee = await employeeRepository.findOneBy({ people_id: existPerson.id })
           if (existEmployee !== null)
-            throw new Error('EXISTS')
+            throw new Error('Failed to create employee, person already is an employee')
         }
 
         employee.password = hashPassword(employee.password, existPerson.id + "_" + existPerson.first_name);
@@ -129,19 +123,8 @@ export const employeeResolvers = {
           difficulty: createdEmployee.difficulty,
         };
       } catch (err) {
-        if (err instanceof Error) {
-          if (err.message === 'NOT_AUTHENTICATED') {
-            throw new Error('Failed to create employee, user is not authenticated');
-          }
-          if (err.message === 'NO_PERMISSION') {
-            throw new Error('Failed to create employee, admin permissions required');
-          }
-          if (err.message === 'MISSING_FIELDS') {
-            throw new Error('Failed to create employee, missing required fields');
-          }
-          if (err.message === 'EXISTS') {
-            throw new Error('Failed to create employee, person already is an employee')
-          }
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message)
         }
         throw new Error('Failed to create employee, unexpected error occurred');
       }

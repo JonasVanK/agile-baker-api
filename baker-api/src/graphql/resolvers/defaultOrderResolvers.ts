@@ -6,10 +6,10 @@ export const defaultOrderResolvers = {
     getDefaultOrdersBySite: async (_parent: unknown, {id}: ID) => {
       try {
         if (!id) {
-          throw new Error('SITE_ID_NOT_SET');
+          throw new Error('Failed to fetch default orders, set id to fetch default orders');
         }
         if (id < 1) {
-          throw new Error('INVALID_ID');
+          throw new Error(`Failed to fetch default orders, ${id} is an invalid id`);
         }
 
         const result = await query(
@@ -61,21 +61,13 @@ export const defaultOrderResolvers = {
         });
 
         if (defaultOrdersMap.size === 0) {
-          throw new Error('NO_DEFAULT_ORDERS');
+          throw new Error('Failed to fetch default orders, no default orders to fetch');
         }
 
         return Array.from(defaultOrdersMap.values());
       } catch (err) {
-        if (err instanceof Error) {
-          if (err.message === 'SITE_ID_NOT_SET') {
-            throw new Error('Failed to fetch default orders, set id to fetch default orders');
-          }
-          if (err.message === 'NO_DEFAULT_ORDERS') {
-            throw new Error('Failed to fetch default orders, no default orders to fetch');
-          }
-          if (err.message === 'INVALID_ID') {
-            throw new Error(`Failed to fetch default orders, ${id} is an invalid id`);
-          }
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message);
         }
         throw new Error('Failed to fetch default orders, unexpected error occurred');
       }
@@ -85,10 +77,10 @@ export const defaultOrderResolvers = {
         const daysOfWeeks = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
         if (!day_of_week) {
-          throw new Error('DAY_OF_WEEK_NOT_SET');
+          throw new Error('Failed to fetch default orders, set day_of_week to fetch default orders');
         }
         if (!daysOfWeeks.includes(day_of_week)) {
-          throw new Error('INVALID_DAY_OF_WEEK');
+          throw new Error(`Failed to fetch default orders, ${day_of_week} is an invalid day_of_week`);
         }
 
         const result = await query(
@@ -140,21 +132,13 @@ export const defaultOrderResolvers = {
         });
 
         if (defaultOrdersMap.size === 0) {
-          throw new Error('NO_DEFAULT_ORDERS');
+          throw new Error('Failed to fetch default orders, no default orders to fetch');
         }
 
         return Array.from(defaultOrdersMap.values());
       } catch (err) {
-        if (err instanceof Error) {
-          if (err.message === 'DAY_OF_WEEK_NOT_SET') {
-            throw new Error('Failed to fetch default orders, set day_of_week to fetch default orders');
-          }
-          if (err.message === 'NO_DEFAULT_ORDERS') {
-            throw new Error('Failed to fetch default orders, no default orders to fetch');
-          }
-          if (err.message === 'INVALID_DAY_OF_WEEK') {
-            throw new Error(`Failed to fetch default orders, ${day_of_week} is an invalid day_of_week`);
-          }
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message);
         }
         throw new Error('Failed to fetch default orders, unexpected error occurred');
       }
@@ -162,10 +146,10 @@ export const defaultOrderResolvers = {
     getDefaultOrder: async (_parent: unknown, {id}: ID) => {
       try {
         if (!id) {
-          throw new Error('ID_NOT_SET');
+          throw new Error('Failed to fetch default order, set id to fetch default order');
         }
         if (id < 1) {
-          throw new Error('INVALID_ID');
+          throw new Error(`Failed to fetch default order, ${id} is an invalid id`);
         }
 
         const result = await query(
@@ -185,7 +169,7 @@ export const defaultOrderResolvers = {
           [id.toString()]);
 
         if (result.rows.length === 0) {
-          throw new Error('NO_DEFAULT_ORDER');
+          throw new Error(`Failed to fetch default order, no default order with id ${id} exists`);
         }
 
         const defaultOrderMap = new Map<number, Order>();
@@ -225,16 +209,8 @@ export const defaultOrderResolvers = {
 
         return Array.from(defaultOrderMap.values()).at(0)
       } catch (err) {
-        if (err instanceof Error) {
-          if (err.message === 'ID_NOT_SET') {
-            throw new Error('Failed to fetch default order, set id to fetch default order');
-          }
-          if (err.message === 'NO_DEFAULT_ORDER') {
-            throw new Error(`Failed to fetch default order, no default order with id ${id} exists`);
-          }
-          if (err.message === 'INVALID_ID') {
-            throw new Error(`Failed to fetch default order, ${id} is an invalid id`);
-          }
+        if (err instanceof Error && !err.message.includes('Database')) {
+          throw new Error(err.message);
         }
         throw new Error('Failed to fetch default order, unexpected error occurred');
       }
