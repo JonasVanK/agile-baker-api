@@ -49,7 +49,16 @@ export const siteResolvers = {
       try {
         const user = context.raw.user;
 
-        UserIsAdmin(user, "site", false)
+        try {
+          UserIsAdmin(user)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(
+              `Failed to create site, ${err.message}`
+            );
+          }
+        }
+        
 
         const siteRepository = AppDataSource.getRepository(sites);
         const existingSite = await siteRepository.findOneBy({ name: site.name });
@@ -74,7 +83,15 @@ export const siteResolvers = {
       try {
         const user = context.raw.user;
 
-        UserIsAdmin(user, "site", true)
+        try {
+          UserIsAdmin(user)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(
+              `Failed to delete site, ${err.message}`
+            );
+          }
+        }
 
         const entityManager = AppDataSource.manager;
         const siteRepository = AppDataSource.getRepository(sites);

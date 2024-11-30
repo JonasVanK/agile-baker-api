@@ -49,7 +49,7 @@ export const CheckStringField = (
   input: string,
   maxLength: number = 64,
   minLength: number = 3,
-  includesDot: boolean = false
+  mustIncludesDot: boolean = false
 ): string[] => {
   const errors: string[] = [];
   if (IsNull(input)) {
@@ -62,7 +62,7 @@ export const CheckStringField = (
     if (minLength !== undefined && IsShorterThen(trimmedInput, minLength)) {
       errors.push(`Input can't be shorter then ${minLength}`);
     }
-    if (includesDot && !trimmedInput.includes(".")) {
+    if (mustIncludesDot && !trimmedInput.includes(".")) {
       errors.push(`Input has to have a dot`);
     }
   }
@@ -79,19 +79,16 @@ const IsShorterThen = (input: string, minLength: number): boolean => {
 
 export const CheckDayOfWeek = (
   input: string,
-  objectString: string,
-  isCreate: boolean = false
 ): string[] => {
   const errors: string[] = [];
-  const message = isCreate ? "create" : "fetch";
   if (IsNull(input)) {
     throw new Error(
-      `Failed to ${message} ${objectString}, set day_of_week to ${message} ${objectString}`
+      `null is an invalid day_of_week`
     );
   } else {
     if (!IsDayOfWeek(input)) {
       throw new Error(
-        `Failed to ${message} ${objectString}, ${input} is an invalid day_of_week`
+        `${input} is an invalid day_of_week`
       );
     }
   }
@@ -116,38 +113,36 @@ export const CheckDateTime = (
   canBeInThePast: boolean = true,
   canBeToday: boolean = true,
   monthsInTheFuture: number = 0,
-  objectString: string,
-  isCreate: boolean
 ): string[] => {
-  const message = isCreate ? "create" : "fetch";
   const errors: string[] = [];
   if (IsNull(input)) {
     throw new Error(
-      `Failed to ${message} ${objectString}, invalid date format`
+      `invalid date format`
     );
   } else {
     if (!IsDate(input)) {
       throw new Error(
-        `Failed to ${message} ${objectString}, ${input} is not a valid date format`
-      );
-    }
-    if (!canBeInThePast && IsInThePast(input)) {
-      throw new Error(
-        `Failed to ${message} ${objectString}, date has to be in the future`
+        `${input} is not a valid date format`
       );
     }
     if (!canBeToday && IsToday(input)) {
       throw new Error(
-        `Failed to ${message} ${objectString}, date can't be today`
+        `date can't be today`
       );
     }
+    if (!canBeInThePast && IsInThePast(input)) {
+      throw new Error(
+        `date has to be in the future`
+      );
+    }
+    
     if (
       monthsInTheFuture &&
       monthsInTheFuture !== 0 &&
       !isWithinXMonths(input, monthsInTheFuture)
     ) {
       throw new Error(
-        `Failed to ${message} ${objectString}, date can't be more then ${monthsInTheFuture} months in the future`
+        `date can't be more then ${monthsInTheFuture} months in the future`
       );
     }
   }
@@ -179,13 +174,15 @@ const IsInThePast = (input: string): boolean => {
 };
 
 const IsToday = (input: string): boolean => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  let today = new Date();
+  let [year, month, day] = today.toISOString().split("T")[0].split("-");
+  today = new Date(Date.UTC(+year, +month - 1, +day));
+  
+  let inputDate = new Date();
+  [year, month, day] = new Date(input).toISOString().split("T")[0].split("-");
+  inputDate = new Date(Date.UTC(+year, +month - 1, +day));
 
-  const inputDate = new Date(input);
-  inputDate.setHours(0, 0, 0, 0);
-
-  return today.getTime() === inputDate.getTime();
+  return today.getDate() === inputDate.getDate();
 };
 
 const isWithinXMonths = (input: string, months: number): boolean => {
@@ -331,19 +328,16 @@ export const ValidateHashedPassword = (
 };
 
 export const UserIsAdmin = (
-  user: User | undefined,
-  objectString: string,
-  isDelete: boolean
+  user: User | undefined
 ) => {
-  const message = isDelete ? "delete" : "create";
   if (!user) {
     throw new Error(
-      `Failed to ${message} ${objectString}, user is not authenticated`
+      `user is not authenticated`
     );
   }
   if (!user.is_admin) {
     throw new Error(
-      `Failed to ${message} ${objectString}, admin permissions required`
+      `admin permissions required`
     );
   }
 };
@@ -390,15 +384,30 @@ export const ValidateOrderInput = (order: OrderInput) => {
       "Failed to create order, too many recipients were given set either people_id or site_id not both"
     );
   }
-  CheckDateTime(order.order_date, false, true, 3, "order", true);
+  try{
+    CheckDateTime(order.order_date, false, true, 3);
+  } catch(err) {
+    if (err instanceof Error) {
+      throw new Error(`Failed to create order, ${err.message}`)
+    }
+  }
+  
 };
 
 export const ValidateProductInput = (product: ProductInput) => {
-  CheckDayOfWeek(product.day_of_week, "product", true);
+  try{
+    CheckDayOfWeek(product.day_of_week);
+  } catch(err){
+    if (err instanceof Error) {
+      throw new Error(
+        `Failed to create product, ${err.message}`
+      );
+    }
+  }
+  
   if (CheckNumericField(product.price, true, false, false).length > 0) {
     throw new Error("Failed to create product, invalid price");
   }
-  console.log(CheckNumericField(product.price, true, false, false));
   if (CheckStringField(product.product_name, 64, 2).length > 0) {
     throw new Error("Failed to create product, invalid product name");
   }

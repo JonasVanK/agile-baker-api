@@ -24,7 +24,14 @@ export const productResolvers = {
     },
     getProductsByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" }) => {
       try {
-        CheckDayOfWeek(day_of_week, "products")
+        try{
+          CheckDayOfWeek(day_of_week)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(`Failed to fetch products, ${err.message}`)
+          }
+        }
+        
 
         const result = await query('SELECT * FROM "Baker"."products" WHERE day_of_week = $1', [day_of_week]);
 
@@ -66,7 +73,15 @@ export const productResolvers = {
       , context: { raw: AuthenticatedRequest }) => {
       try {
         const user = context.raw.user;
-        UserIsAdmin(user, "product", false)
+        try {
+          UserIsAdmin(user)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(
+              `Failed to create product, ${err.message}`
+            );
+          }
+        }
         ValidateProductInput(product)
         const productRepository = AppDataSource.getRepository(products);
         

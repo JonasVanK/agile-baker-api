@@ -67,7 +67,15 @@ export const employeeResolvers = {
       try {
         const user = context.raw.user;
 
-        UserIsAdmin(user, "employee", false)
+        try {
+          UserIsAdmin(user)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(
+              `Failed to create employee, ${err.message}`
+            );
+          }
+        }
         ValidateEmployeeInput(employee)
 
         employee.first_name = employee.first_name.toLowerCase()

@@ -72,7 +72,14 @@ export const defaultOrderResolvers = {
     },
     getDefaultOrdersByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: string; }) => {
       try {
-        CheckDayOfWeek(day_of_week, "default orders")
+        try {
+          CheckDayOfWeek(day_of_week)
+        } catch(err){
+          if (err instanceof Error) {
+            throw new Error(`Failed to fetch default orders, ${err.message}`)
+          }
+        }
+        
 
         const result = await query(
           `SELECT 

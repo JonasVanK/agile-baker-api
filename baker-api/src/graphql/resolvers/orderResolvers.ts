@@ -127,7 +127,14 @@ export const orderResolvers = {
     },
     getOrdersByDate: async (_parent: unknown, {date}: { date: string; }) => {
       try {
-        CheckDateTime(date, true, true, undefined, "orders", false)
+        try {
+          CheckDateTime(date, true, true, undefined)
+        } catch (err){
+          if (err instanceof Error) {
+            throw new Error(`Failed to fetch orders, ${err.message}`)
+          }
+        }
+        
         const result = await query(`
           SELECT 
           o.id AS order_id,
