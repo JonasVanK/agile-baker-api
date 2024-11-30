@@ -6,22 +6,25 @@ import { EmployeeInput, OrderInput, ProductInput, User } from "../types";
 
 export const CheckNumericField = (
   input: number,
-  isFloat?: boolean,
-  canBeNegative?: boolean,
-  canBeZero?: boolean
+  isFloat: boolean = false,
+  canBeNegative: boolean = false,
+  canBeZero: boolean = false
 ): string[] => {
   const errors: string[] = [];
   if (IsNull(input)) {
-    errors.push("Can't be null");
+    errors.push("Input can't be null");
+  } else if (typeof input !== "number") {
+    errors.push("Input can't be a string");
   } else {
+    
     if (!isFloat && IsFloat(input)) {
-      errors.push("Can't be a float");
+      errors.push("Input can't be a float");
     }
     if (!canBeNegative && IsNegative(input)) {
-      errors.push("Can't be negative");
+      errors.push("Input can't be negative");
     }
     if (!canBeZero && IsZero(input)) {
-      errors.push("Can't be zero");
+      errors.push("Input can't be zero");
     }
   }
   return errors;
@@ -43,17 +46,17 @@ export const CheckStringField = (
 ): string[] => {
   const errors: string[] = [];
   if (IsNull(input)) {
-    errors.push("Can't be null");
+    errors.push("Input can't be null");
   } else {
     const trimmedInput = input.trim();
     if (maxLength !== undefined && IsLongerThen(trimmedInput, maxLength)) {
-      errors.push(`Can't be longer then ${maxLength}`);
+      errors.push(`Input can't be longer then ${maxLength}`);
     }
     if (minLength !== undefined && IsShorterThen(trimmedInput, minLength)) {
-      errors.push(`Can't be shorter then ${minLength}`);
+      errors.push(`Input can't be shorter then ${minLength}`);
     }
     if (includesDot && !trimmedInput.includes(".")) {
-      errors.push(`has to have a dot`);
+      errors.push(`Input has to have a dot`);
     }
   }
   return errors;
@@ -64,14 +67,22 @@ const IsLongerThen = (input: string, maxLength: number): boolean => {
 const IsShorterThen = (input: string, minLength: number): boolean => {
   return input.length < minLength;
 };
-export const CheckDayOfWeek = (input: string, objectString: string, isCreate: boolean = false): string[] => {
+export const CheckDayOfWeek = (
+  input: string,
+  objectString: string,
+  isCreate: boolean = false
+): string[] => {
   const errors: string[] = [];
-  const message = isCreate? "create": "fetch"
+  const message = isCreate ? "create" : "fetch";
   if (IsNull(input)) {
-    throw new Error(`Failed to ${message} ${objectString}, set day_of_week to ${message} ${objectString}`);
+    throw new Error(
+      `Failed to ${message} ${objectString}, set day_of_week to ${message} ${objectString}`
+    );
   } else {
     if (!IsDayOfWeek(input)) {
-      throw new Error(`Failed to ${message} ${objectString}, ${input} is an invalid day_of_week`);
+      throw new Error(
+        `Failed to ${message} ${objectString}, ${input} is an invalid day_of_week`
+      );
     }
   }
   return errors;
@@ -90,30 +101,33 @@ const IsDayOfWeek = (input: string): boolean => {
 };
 export const CheckDateTime = (
   input: string,
-  canBeInThePast?: boolean,
-  canBeToday?: boolean,
-  monthsInTheFuture?: number
+  canBeInThePast: boolean = true,
+  canBeToday: boolean = true,
+  monthsInTheFuture: number = 0,
+  objectString: string,
+  isCreate: boolean
 ): string[] => {
+  const message = isCreate? "create": "fetch"
   const errors: string[] = [];
   if (IsNull(input)) {
-    errors.push("Can't be null");
+    throw new Error(`Failed to ${message} ${objectString}, invalid date format`);
   } else {
     if (!IsDate(input)) {
-      errors.push(`${input} is not a valid date format`);
+      throw new Error(`Failed to ${message} ${objectString}, ${input} is not a valid date format`);
     }
     if (!canBeInThePast && IsInThePast(input)) {
-      errors.push("Date has to be in the future");
+      throw new Error(`Failed to ${message} ${objectString}, date has to be in the future`);
     }
     if (!canBeToday && IsToday(input)) {
-      errors.push("Date can't be today");
+      throw new Error(`Failed to ${message} ${objectString}, date can't be today`);
     }
     if (
       monthsInTheFuture &&
       monthsInTheFuture !== 0 &&
       !isWithinXMonths(input, monthsInTheFuture)
     ) {
-      errors.push(
-        `Date can't be more then ${monthsInTheFuture} months in the future`
+      throw new Error(
+        `Failed to ${message} ${objectString}, date can't be more then ${monthsInTheFuture} months in the future`
       );
     }
   }
@@ -121,12 +135,12 @@ export const CheckDateTime = (
   return errors;
 };
 const IsDate = (input: string): boolean => {
-  const regex = /^\d{4}-\d{2}-\d{2}$/;
-  if (!regex.test(input)) {
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+  if (!dateRegex.test(input)) {
     return false;
   }
-
-  const date = new Date(input);
+  const [year, month, day] = input.split("-");
+  const date = new Date(Date.UTC(+year, +month - 1, +day));
   return (
     date instanceof Date &&
     date !== null &&
@@ -167,7 +181,7 @@ export const CheckPasswordIsSafe = (
 ): string[] => {
   const errors: string[] = [];
   if (IsNull(input)) {
-    errors.push("Can't be null");
+    errors.push("Input can't be null");
   } else {
     if (IsShorterThen(input, minLength)) {
       errors.push(
@@ -219,30 +233,26 @@ export const ValidateLogin = (
   res: Response
 ): boolean => {
   if (CheckStringField(username, 100).length > 0) {
-    res
-      .status(400)
-      .json({
-        errors: [
-          {
-            message:
-              "Failed to login, invalid username format username cannot exceed 100 characters",
-          },
-        ],
-      });
+    res.status(400).json({
+      errors: [
+        {
+          message:
+            "Failed to login, invalid username format username cannot exceed 100 characters or be shorter then 3",
+        },
+      ],
+    });
     return false;
   }
 
   if (CheckStringField(username, undefined, undefined, true).length > 0) {
-    res
-      .status(400)
-      .json({
-        errors: [
-          {
-            message:
-              "Failed to login, invalid username format use first_name.last_name",
-          },
-        ],
-      });
+    res.status(400).json({
+      errors: [
+        {
+          message:
+            "Failed to login, invalid username format use first_name.last_name",
+        },
+      ],
+    });
     return false;
   }
 
@@ -257,16 +267,14 @@ export const ValidateLogin = (
     CheckStringField(first_name).length > 0 ||
     CheckStringField(last_name).length > 0
   ) {
-    res
-      .status(400)
-      .json({
-        errors: [
-          {
-            message:
-              "Failed to login, invalid username format first and last name are required",
-          },
-        ],
-      });
+    res.status(400).json({
+      errors: [
+        {
+          message:
+            "Failed to login, invalid username format first and last name are required",
+        },
+      ],
+    });
     return false;
   }
   return true;
@@ -293,13 +301,21 @@ export const ValidateHashedPassword = (
   }
   return true;
 };
-export const UserIsAdmin = (user: User | undefined, objectString: string, isDelete: boolean) => {
-  const message = isDelete? "delete": "create"
+export const UserIsAdmin = (
+  user: User | undefined,
+  objectString: string,
+  isDelete: boolean
+) => {
+  const message = isDelete ? "delete" : "create";
   if (!user) {
-    throw new Error(`Failed to ${message} ${objectString}, user is not authenticated`);
+    throw new Error(
+      `Failed to ${message} ${objectString}, user is not authenticated`
+    );
   }
   if (!user.is_admin) {
-    throw new Error(`Failed to ${message} ${objectString}, admin permissions required`);
+    throw new Error(
+      `Failed to ${message} ${objectString}, admin permissions required`
+    );
   }
 };
 export const ValidateEmployeeInput = (employee: EmployeeInput) => {
@@ -334,21 +350,27 @@ export const ValidateEmployeeInput = (employee: EmployeeInput) => {
 };
 export const ValidateOrderInput = (order: OrderInput) => {
   if (!order.people_id && !order.site_id) {
-    throw new Error('Failed to create order, no recipient was given set either people_id or site_id')
+    throw new Error(
+      "Failed to create order, no recipient was given set either people_id or site_id"
+    );
   }
   if (order.people_id && order.site_id) {
-    throw new Error('Failed to create order, too many recipients were given set either people_id or site_id not both')
+    throw new Error(
+      "Failed to create order, too many recipients were given set either people_id or site_id not both"
+    );
   }
-}
+  CheckDateTime(order.order_date, false, true, 3, "order", true)
+};
 export const ValidateProductInput = (product: ProductInput) => {
-  CheckDayOfWeek(product.day_of_week, "product", true)
+  CheckDayOfWeek(product.day_of_week, "product", true);
   if (CheckNumericField(product.price, true, false, false).length > 0) {
-    throw new Error('Failed to create product, invalid price');
+    throw new Error("Failed to create product, invalid price");
   }
+  console.log(CheckNumericField(product.price, true, false, false))
   if (CheckStringField(product.product_name, 64, 2).length > 0) {
-    throw new Error('Failed to create product, invalid product name');
+    throw new Error("Failed to create product, invalid product name");
   }
   if (CheckStringField(product.image, 120).length > 0) {
-    throw new Error('Failed to create product, invalid image');
+    throw new Error("Failed to create product, invalid image");
   }
-}
+};

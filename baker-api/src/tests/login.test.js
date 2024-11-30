@@ -42,14 +42,14 @@ describe('Login Controller', () => {
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format username cannot exceed 100 characters' }] });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format username cannot exceed 100 characters or be shorter then 3' }] });
   });
   it('should return 400 if username to long', async () => {
     req.body.username = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     await Login(req, res);
 
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format username cannot exceed 100 characters' }] });
+    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid username format username cannot exceed 100 characters or be shorter then 3' }] });
   });
   it('should return 400 if username has no . sign', async () => {
     req.body.username = "papa";

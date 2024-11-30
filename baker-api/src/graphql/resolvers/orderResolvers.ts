@@ -5,7 +5,7 @@ import { order_has_products } from '../../entities/orderHasProductsEntity';
 import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
 import { ID, OrderInput } from '../../types';
-import { CheckNumericField, ValidateOrderInput } from '../../utils/validator';
+import { CheckDateTime, CheckNumericField, ValidateOrderInput } from '../../utils/validator';
 
 export const orderResolvers = {
   Query: {
@@ -127,6 +127,7 @@ export const orderResolvers = {
     },
     getOrdersByDate: async (_parent: unknown, {date}: { date: string; }) => {
       try {
+        CheckDateTime(date, true, true, undefined, "orders", false)
         const result = await query(`
           SELECT 
           o.id AS order_id,

@@ -231,4 +231,11 @@ describe('getOrdersByDate', () => {
       amount: 3
     });
   });
+  it('should throw an unexpected error for unexpected exceptions', async () => {
+    
+    query.mockImplementation(() => {throw new Error('Database connection failed')});
+    await expect(
+      orderResolvers.Query.getOrdersByDate(null, { date: '2024-11-08' })
+    ).rejects.toThrow('Failed to fetch orders, unexpected error occurred');
+  });
 });
