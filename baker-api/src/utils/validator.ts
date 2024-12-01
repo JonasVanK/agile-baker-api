@@ -135,7 +135,7 @@ export const CheckDateTime = (
         `date has to be in the future`
       );
     }
-    
+
     if (
       monthsInTheFuture &&
       monthsInTheFuture !== 0 &&
@@ -149,6 +149,16 @@ export const CheckDateTime = (
 
   return errors;
 };
+
+export const CheckPaymentType = (
+  isPaid: boolean,
+  payment_type: string,
+  validPaymentTypes: string[]
+) => {
+  if ((!payment_type && isPaid) || (!validPaymentTypes.includes(payment_type) && isPaid)) {
+    throw new Error(`${payment_type} is an invalid payment type`);
+  }
+}
 
 const IsDate = (input: string): boolean => {
   const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
@@ -177,7 +187,7 @@ const IsToday = (input: string): boolean => {
   let today = new Date();
   let [year, month, day] = today.toISOString().split("T")[0].split("-");
   today = new Date(Date.UTC(+year, +month - 1, +day));
-  
+
   let inputDate = new Date();
   [year, month, day] = new Date(input).toISOString().split("T")[0].split("-");
   inputDate = new Date(Date.UTC(+year, +month - 1, +day));
@@ -384,27 +394,28 @@ export const ValidateOrderInput = (order: OrderInput) => {
       "Failed to create order, too many recipients were given set either people_id or site_id not both"
     );
   }
-  try{
+  try {
     CheckDateTime(order.order_date, false, true, 3);
-  } catch(err) {
+    CheckPaymentType(order.paid, order.payment_type, ["payconiq", "cash"]);
+  } catch (err) {
     if (err instanceof Error) {
       throw new Error(`Failed to create order, ${err.message}`)
     }
   }
-  
+
 };
 
 export const ValidateProductInput = (product: ProductInput) => {
-  try{
+  try {
     CheckDayOfWeek(product.day_of_week);
-  } catch(err){
+  } catch (err) {
     if (err instanceof Error) {
       throw new Error(
         `Failed to create product, ${err.message}`
       );
     }
   }
-  
+
   if (CheckNumericField(product.price, true, false, false).length > 0) {
     throw new Error("Failed to create product, invalid price");
   }
