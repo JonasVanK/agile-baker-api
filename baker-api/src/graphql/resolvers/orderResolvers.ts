@@ -376,6 +376,10 @@ export const orderResolvers = {
     createOrder: async (_: unknown, { order }: { order: OrderInput }) => {
       try {
         ValidateOrderInput(order)
+        
+        order.first_name = order.first_name.toLowerCase()
+        order.last_name = order.last_name.toLowerCase()
+
         const entityManager = AppDataSource.manager;
         const orderRepository = AppDataSource.getRepository(orders);
         const productRepository = AppDataSource.getRepository(products);
