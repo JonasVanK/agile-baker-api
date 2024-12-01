@@ -64,7 +64,7 @@ describe('createOrder Mutation', () => {
       site_id: 1,
     };
     await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput }))
-      .rejects.toThrow("Failed to create order, invalid payment type");
+      .rejects.toThrow("Failed to create order, credit_card is an invalid payment type");
   });
   it("should create an order successfully", async () => {
     let date = new Date()
