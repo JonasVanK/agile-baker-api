@@ -376,7 +376,7 @@ export const orderResolvers = {
     createOrder: async (_: unknown, { order }: { order: OrderInput }) => {
       try {
         ValidateOrderInput(order)
-        
+
         order.first_name = order.first_name.toLowerCase()
         order.last_name = order.last_name.toLowerCase()
 
@@ -404,7 +404,7 @@ export const orderResolvers = {
             else{
               const newPerson = await peopleRepository.create({
                 first_name: order.first_name,
-                last_name: order.first_name
+                last_name: order.last_name
               })
               customer = await peopleRepository.save(newPerson)
             }
