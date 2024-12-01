@@ -377,9 +377,6 @@ export const orderResolvers = {
       try {
         ValidateOrderInput(order)
 
-        order.first_name = order.first_name.toLowerCase()
-        order.last_name = order.last_name.toLowerCase()
-
         const entityManager = AppDataSource.manager;
         const orderRepository = AppDataSource.getRepository(orders);
         const productRepository = AppDataSource.getRepository(products);
@@ -398,10 +395,12 @@ export const orderResolvers = {
             else
               throw new Error(`Failed to create order, no site with id ${order.site_id}`)
           } else {
+            order.first_name = order.first_name.toLowerCase()
+            order.last_name = order.last_name.toLowerCase()
             const tempCustomer = await peopleRepository.findOne({ where: { first_name: order.first_name, last_name: order.last_name } })
             if (tempCustomer !== null)
               customer = tempCustomer
-            else{
+            else {
               const newPerson = await peopleRepository.create({
                 first_name: order.first_name,
                 last_name: order.last_name

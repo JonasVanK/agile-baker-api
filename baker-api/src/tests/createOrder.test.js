@@ -4,12 +4,14 @@ import { products } from "../entities/productsEntity";
 import { orders } from "../entities/ordersEntity";
 import { employees } from "../entities/employeesEntity";
 import { order_has_products } from "../entities/orderHasProductsEntity";
+import { people } from '../entities/peopleEntity';
+import { sites } from '../entities/sitesEntity';
 jest.mock('../ormconfig', () => ({
   getRepository: jest.fn(),
   manager: {
     transaction: jest.fn().mockImplementation(async (fn) => {
       return await fn({
-        save: jest.fn(), 
+        save: jest.fn(),
       });
     }),
   },
@@ -18,6 +20,18 @@ jest.mock('../database/db', () => ({
   query: jest.fn(),
 }));
 const mockOrderRepository = {
+  create: jest.fn(),
+  save: jest.fn(),
+  findOne: jest.fn(),
+};
+
+const mockPersonRepository = {
+  create: jest.fn(),
+  save: jest.fn(),
+  findOne: jest.fn(),
+};
+
+const mockSiteRepository = {
   create: jest.fn(),
   save: jest.fn(),
   findOne: jest.fn(),
@@ -44,22 +58,26 @@ describe('createOrder Mutation', () => {
       if (entity === products) return mockProductRepository;
       if (entity === employees) return mockEmployeeRepository;
       if (entity === order_has_products) return mockOrderHasProductsRepository;
+      if (entity === people) return mockPersonRepository;
+      if (entity === sites) return mockSiteRepository;
     });
 
   });
   it("should throw a failed to create error when no recipient is provided", async () => {
     const orderInput = {
-      people_id: null,
+      first_name: null,
+      last_name: null,
       site_id: null,
     };
-    await expect(orderResolvers.Mutation.createOrder(undefined, { order: orderInput })).rejects.toThrow("Failed to create order, no recipient was given set either people_id or site_id");
+    await expect(orderResolvers.Mutation.createOrder(undefined, { order: orderInput })).rejects.toThrow("Failed to create order, no recipient was given set either first_name and last_name or site_id");
   });
   it("should throw a failed to create error when both people_id and site_id are provided", async () => {
     const orderInput = {
-      people_id: 1,
+      first_name: "1",
+      last_name: "1",
       site_id: 1,
     };
-    await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput })).rejects.toThrow("Failed to create order, too many recipients were given set either people_id or site_id not both");
+    await expect(orderResolvers.Mutation.createOrder(null, { order: orderInput })).rejects.toThrow("Failed to create order, too many recipients were given set either first_name and last_name or site_id not both");
   });
   it("should throw a failed to create error when payment type is invalid", async () => {
     let date = new Date()
@@ -77,7 +95,8 @@ describe('createOrder Mutation', () => {
     let date = new Date()
     date.setDate(date.getDate() + 1)
     const orderInput = {
-      people_id: 1,
+      first_name: "1",
+      last_name: "1",
       price: 100,
       order_date: date.toISOString().split("T")[0],
       paid: true,
@@ -310,7 +329,8 @@ describe('createOrder Mutation', () => {
     let date = new Date()
     date.setDate(date.getDate() + 1)
     const orderInput = {
-      people_id: 1,
+      first_name: "1",
+      last_name: "1",
       price: 100,
       order_date: date.toISOString().split("T")[0],
       paid: true,
@@ -332,7 +352,8 @@ describe('createOrder Mutation', () => {
     let date = new Date()
     date.setDate(date.getDate() + 1)
     const orderInput = {
-      people_id: 1,
+      first_name: "1",
+      last_name: "1",
       price: 100,
       order_date: date.toISOString().split("T")[0],
       paid: true,
@@ -354,7 +375,8 @@ describe('createOrder Mutation', () => {
     let date = new Date()
     date.setDate(date.getDate() + 1)
     const orderInput = {
-      people_id: 1,
+      first_name: "1",
+      last_name: "1",
       order_date: date.toISOString().split("T")[0],
       paid: true,
       completed: true,
@@ -375,7 +397,8 @@ describe('createOrder Mutation', () => {
     let date = new Date()
     date.setDate(date.getDate() + 1)
     const orderInput = {
-      people_id: 1,
+      first_name: "1",
+      last_name: "1",
       order_date: date.toISOString().split("T")[0],
       paid: true,
       completed: true,
@@ -394,6 +417,8 @@ describe('createOrder Mutation', () => {
       .rejects.toThrow("Failed to create order, no employee with id 100000 exists");
   });
   it("should throw an unexpected error for unexpected exceptions", async () => {
+    mockPersonRepository.findOne.mockRejectedValue(new Error('Database query failed'));
+    mockSiteRepository.findOne.mockRejectedValue(new Error('Database query failed'));
     mockEmployeeRepository.findOne.mockRejectedValue(new Error('Database query failed'));
     mockProductRepository.findOneBy.mockRejectedValue(new Error('Database query failed'));
     mockOrderRepository.findOne.mockRejectedValue(new Error('Database query failed'))
@@ -401,7 +426,8 @@ describe('createOrder Mutation', () => {
     let date = new Date()
     date.setDate(date.getDate() + 1)
     const orderInput = {
-      people_id: 1,
+      first_name: "1",
+      last_name: "1",
       paid: true,
       price: 1,
       order_date: date.toISOString().split("T")[0],
