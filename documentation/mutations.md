@@ -110,8 +110,7 @@
 - completed
 - payment_type
 - order_date
-- people_id
-- site_id
+- first_name and last_name or site_id
 - employee_id
 - products
   - id
@@ -155,6 +154,6 @@
 
 ```json
 {
-  "query": "mutation { createOrder(order: { price: 150.5, paid: true, completed: false, payment_type: \"cash\", order_date: \"2024-11-21\", people_id: \"1\", employee_id: \"3\", products: [ { id: \"10\", amount: 2 }, { id: \"20\", amount: 1 } ] }) { id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }"
+  "query": "mutation { createOrder(order: { price: 150.5, paid: true, completed: false, payment_type: \"cash\", order_date: \"2025-01-21\", first_name: \"jommeke\", last_name: \"de strip\", employee_id: \"3\", products: [ { id: \"10\", amount: 2 }, { id: \"20\", amount: 1 } ] }) { id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }"
 }
 ```
