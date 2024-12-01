@@ -6,6 +6,13 @@ import { employees } from "../entities/employeesEntity";
 import { order_has_products } from "../entities/orderHasProductsEntity";
 jest.mock('../ormconfig', () => ({
   getRepository: jest.fn(),
+  manager: {
+    transaction: jest.fn().mockImplementation(async (fn) => {
+      return await fn({
+        save: jest.fn(), 
+      });
+    }),
+  },
 }));
 jest.mock('../database/db', () => ({
   query: jest.fn(),
