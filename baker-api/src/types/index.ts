@@ -8,9 +8,11 @@ export interface User {
     difficulty: boolean
     image: string
 }
+
 export interface AuthenticatedRequest extends Request {
     user?: User;
 }
+
 export interface Product {
     id: number;
     product_name: string;
@@ -31,13 +33,15 @@ interface OrderProductInput {
     id: number
     amount: number
 }
+
 export interface OrderInput {
     price: number
     paid: boolean
     completed: boolean
     order_date: string
     payment_type: 'cash' | 'payconiq'
-    people_id: number
+    first_name: string
+    last_name: string
     site_id: number
     employee_id: number
     products: [OrderProductInput]
@@ -46,9 +50,15 @@ export interface OrderInput {
 export interface SiteInput {
     name: string
 }
+
+export interface Site extends SiteInput {
+    id: number
+}
+
 export interface ID {
     id: number
 }
+
 export interface ProductInput {
     product_name: string;
     price: number;
@@ -64,4 +74,19 @@ export interface EmployeeInput {
     image: string,
     active: boolean,
     difficulty: boolean
+}
+
+export interface Employee {
+    people_id: number
+    password: string,
+    is_admin: boolean,
+    image: string,
+    active: boolean,
+    difficulty: boolean
+}
+
+export interface People {
+    id: number
+    first_name: string
+    last_name: string
 }

@@ -62,7 +62,8 @@ export const orderShema = buildSchema(`
     completed: Boolean!
     payment_type: String
     order_date: String!
-    people_id: ID
+    last_name: String
+    first_name: String
     site_id: ID
     employee_id: ID!
     products: [InputProduct!]!
