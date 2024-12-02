@@ -383,15 +383,19 @@ export const ValidateEmployeeInput = (employee: EmployeeInput) => {
   }
 };
 
+export const IsPersonSet = (order: OrderInput): boolean=>{
+return !IsNull(order.first_name) && !IsNull(order.last_name)
+}
+
 export const ValidateOrderInput = (order: OrderInput) => {
-  if (!order.people_id && !order.site_id) {
+  if (!IsPersonSet(order) && !order.site_id) {
     throw new Error(
-      "Failed to create order, no recipient was given set either people_id or site_id"
+      "Failed to create order, no recipient was given set either first_name and last_name or site_id"
     );
   }
-  if (order.people_id && order.site_id) {
+  if (IsPersonSet(order) && order.site_id) {
     throw new Error(
-      "Failed to create order, too many recipients were given set either people_id or site_id not both"
+      "Failed to create order, too many recipients were given set either first_name and last_name or site_id not both"
     );
   }
   try {

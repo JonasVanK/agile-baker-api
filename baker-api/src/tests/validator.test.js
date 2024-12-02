@@ -36,19 +36,19 @@ describe("validator utils class", () => {
       const errors = CheckNumericField(12);
       expect(errors).toHaveLength(0);
     });
-    
+
     it("should return an array with a can't be null value in it when calling CheckNumericField with an undefined value with no extra arguments", () => {
       const errors = CheckNumericField(undefined);
       expect(errors).toHaveLength(1);
       expect(errors[0]).toBe("Input can't be null");
     });
-    
+
     it("should return an array with a can't be a string value in it when calling CheckNumericField with a string value with no extra arguments", () => {
       const errors = CheckNumericField("string");
       expect(errors).toHaveLength(1);
       expect(errors[0]).toBe("Input can't be a string");
     });
-    
+
     it("should return an array with a can't be a float value in it when calling CheckNumericField with a float with no extra arguments", () => {
       const errors = CheckNumericField(1.2);
       expect(errors).toHaveLength(1);
@@ -73,13 +73,13 @@ describe("validator utils class", () => {
       const errors = CheckStringField("string");
       expect(errors).toHaveLength(0);
     });
-    
+
     it("should return an array with a can't be null value in it when calling CheckStringField with an undefined value with no extra arguments", () => {
       const errors = CheckStringField(undefined);
       expect(errors).toHaveLength(1);
       expect(errors[0]).toBe("Input can't be null");
     });
-    
+
     it("should return an array with a can't be longer then value in it when calling CheckStringField with a string that is longer then 64 characters with no extra arguments", () => {
       const errors = CheckStringField(
         "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
@@ -87,13 +87,13 @@ describe("validator utils class", () => {
       expect(errors).toHaveLength(1);
       expect(errors[0]).toBe("Input can't be longer then 64");
     });
-    
+
     it("should return an array with a can't be shorter then value in it when calling CheckStringField with a string that is shorter then 3 characters with no extra arguments", () => {
       const errors = CheckStringField("qq");
       expect(errors).toHaveLength(1);
       expect(errors[0]).toBe("Input can't be shorter then 3");
     });
-    
+
     it("should return an array with a has to have a dot value in it when calling CheckStringField with a string that has no dot with includesDot set to true", () => {
       const errors = CheckStringField(
         "halloikbenJonas",
@@ -122,13 +122,13 @@ describe("validator utils class", () => {
         expect(errors).toHaveLength(0);
       });
     });
-    
+
     it("should throw a failed to fetch set day of week error when calling CheckDayOfWeek with an undefined value with no extra arguments", () => {
       expect(() => CheckDayOfWeek(undefined)).toThrow(
         "null is an invalid day_of_week"
       );
     });
-    
+
     it("should throw a failed to fetch invalid day of week error when calling CheckDayOfWeek with a random value with no extra arguments", () => {
       expect(() => CheckDayOfWeek("test")).toThrow(
         "test is an invalid day_of_week"
@@ -141,19 +141,19 @@ describe("validator utils class", () => {
       const errors = CheckDateTime("2024-12-01");
       expect(errors).toHaveLength(0);
     });
-    
+
     it("should throw a failed to fetch invalid date format error when calling CheckDateTime with undefined and with no extra arguments", () => {
       expect(() =>
         CheckDateTime(undefined, undefined, undefined, undefined)
       ).toThrow(`invalid date format`);
     });
-    
+
     it("should throw a failed to fetch x is not a valid date format error when calling CheckDateTime with a random value and with no extra arguments", () => {
       expect(() =>
         CheckDateTime("random", undefined, undefined, undefined)
       ).toThrow(`random is not a valid date format`);
     });
-    
+
     it("should throw a failed to fetch date has to be in the future error when calling CheckDateTime with a date in the past and with canBeInThePast = false", () => {
       let date = new Date();
       const [year, month, day] = date.toISOString().split("T")[0].split("-");
@@ -168,7 +168,7 @@ describe("validator utils class", () => {
         )
       ).toThrow(`date has to be in the future`);
     });
-    
+
     it("should throw a failed to fetch date can not be today error when calling CheckDateTime with today and with canBeToday = false", () => {
       let date = new Date();
       const [year, month, day] = date.toISOString().split("T")[0].split("-");
@@ -177,7 +177,7 @@ describe("validator utils class", () => {
         CheckDateTime(date.toISOString().split("T")[0], false, false, undefined)
       ).toThrow(`date can't be today`);
     });
-    
+
     it("should throw a failed to fetch date can't be more then x months in the future error when calling CheckDateTime with a date x months in the future and with monthsInTheFuture = x", () => {
       let date = new Date();
       date.setDate(date.getDate() + 45);
@@ -201,13 +201,13 @@ describe("validator utils class", () => {
       const errors = CheckPasswordIsSafe("J0nas!2003");
       expect(errors).toHaveLength(0);
     });
-    
+
     it("should return an array with a can't be null value in it when calling CheckPasswordIsSafe with an undefined value with no extra arguments", () => {
       const errors = CheckPasswordIsSafe(undefined);
       expect(errors).toHaveLength(1);
       expect(errors[0]).toBe("Input can't be null");
     });
-    
+
     it("should return an array with a has to have a min length of x value in it when calling CheckPasswordIsSafe with a shorter then x password length value with no extra arguments", () => {
       const errors = CheckPasswordIsSafe("Aw2!");
       expect(errors).toHaveLength(1);
@@ -215,7 +215,7 @@ describe("validator utils class", () => {
         "Password has to have a min length of 8 characters"
       );
     });
-    
+
     it("should return an array with a has to have a max length of x value in it when calling CheckPasswordIsSafe with a longer then x password length value with no extra arguments", () => {
       const errors = CheckPasswordIsSafe(
         "Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!Aw2!"
@@ -225,7 +225,7 @@ describe("validator utils class", () => {
         "Password has to have a max length of 64 characters"
       );
     });
-    
+
     it("should return an array with a has to have at least one lowercase character value in it when calling CheckPasswordIsSafe with a password without lowercase characters value with no extra arguments", () => {
       const errors = CheckPasswordIsSafe("AAAAAAAAAAA!2");
       expect(errors).toHaveLength(1);
@@ -233,7 +233,7 @@ describe("validator utils class", () => {
         "Password has to have at least one lowercase character"
       );
     });
-    
+
     it("should return an array with a has to have at least one uppercase character value in it when calling CheckPasswordIsSafe with a password without uppercase characters value with no extra arguments", () => {
       const errors = CheckPasswordIsSafe("aaaaaaaaaaaa!2");
       expect(errors).toHaveLength(1);
@@ -241,7 +241,7 @@ describe("validator utils class", () => {
         "Password has to have at least one uppercase character"
       );
     });
-    
+
     it("should return an array with a has to have at least one number character value in it when calling CheckPasswordIsSafe with a password without number characters value with no extra arguments", () => {
       const errors = CheckPasswordIsSafe("aaaaaaaaaaaa!A");
       expect(errors).toHaveLength(1);
@@ -249,7 +249,7 @@ describe("validator utils class", () => {
         "Password has to have at least one number character"
       );
     });
-    
+
     it("should return an array with a has to have at least one special character value in it when calling CheckPasswordIsSafe with a password without special characters value with no extra arguments", () => {
       const errors = CheckPasswordIsSafe("aaaaaaaaaaaa2A");
       expect(errors).toHaveLength(1);
@@ -268,7 +268,7 @@ describe("validator utils class", () => {
       const result = ValidateLogin(username, password, res);
       expect(result).toBe(true);
     });
-    
+
     it("should call status 400 when the username is longer then 100 characters or shorter then 3", () => {
       let { username, password } = {
         username:
@@ -296,7 +296,7 @@ describe("validator utils class", () => {
         ],
       });
     });
-    
+
     it("should call status 400 when the username does not contain a dot", () => {
       let { username, password } = { username: "adad", password: "Azerty123!" };
       ValidateLogin(username, password, res);
@@ -310,7 +310,7 @@ describe("validator utils class", () => {
         ],
       });
     });
-    
+
     it("should call status 400 when the password is not given", () => {
       let { username, password } = { username: "ad.ad", password: undefined };
       ValidateLogin(username, password, res);
@@ -319,7 +319,7 @@ describe("validator utils class", () => {
         errors: [{ message: "Failed to login, no password given" }],
       });
     });
-    
+
     it("should call status 400 when the first or last name is not given", () => {
       let { username, password } = { username: ".ad", password: "Azerty123!" };
       ValidateLogin(username, password, res);
@@ -362,7 +362,7 @@ describe("validator utils class", () => {
       expect(res.status).not.toHaveBeenCalled();
       expect(res.json).not.toHaveBeenCalled();
     });
-    
+
     it("should return false and send error response for invalid credentials", () => {
       const mockUser = {
         people_id: 123,
@@ -386,7 +386,7 @@ describe("validator utils class", () => {
       const mockUser = { is_admin: true };
       expect(() => UserIsAdmin(mockUser)).not.toThrow();
     });
-    
+
     it("should throw an error if the user is not authenticated", () => {
       const user = undefined;
 
@@ -493,7 +493,7 @@ describe("validator utils class", () => {
       };
 
       expect(() => ValidateOrderInput(order)).toThrow(
-        "Failed to create order, no recipient was given set either people_id or site_id"
+        "Failed to create order, no recipient was given set either first_name and last_name or site_id"
       );
     });
 
@@ -503,14 +503,14 @@ describe("validator utils class", () => {
       date = new Date(Date.UTC(+year, +month - 1, +day));
       date.setDate(date.getDate() + 1)
       const order = {
-        people_id: 123,
+        first_name: "1",
+        last_name: "1",
         site_id: 456,
         order_date: date.toISOString().split("T")[0],
       };
 
       expect(() => ValidateOrderInput(order)).toThrow(
-        "Failed to create order, too many recipients were given set either people_id or site_id not both"
-      );
+"Failed to create order, too many recipients were given set either first_name and last_name or site_id not both"      );
     });
 
     it("should not throw an error if only people_id is provided", () => {
@@ -519,7 +519,8 @@ describe("validator utils class", () => {
       date = new Date(Date.UTC(+year, +month - 1, +day));
       date.setDate(date.getDate() + 1)
       const order = {
-        people_id: 123,
+        first_name: "123",
+        last_name: "123",
         site_id: null,
         order_date: date.toISOString().split("T")[0],
       };

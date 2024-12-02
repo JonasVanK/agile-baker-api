@@ -4,8 +4,10 @@ import { orders } from '../../entities/ordersEntity';
 import { order_has_products } from '../../entities/orderHasProductsEntity';
 import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
-import { ID, OrderInput } from '../../types';
+import { Employee, ID, OrderInput, People, Site } from '../../types';
 import { CheckDateTime, CheckNumericField, ValidateOrderInput } from '../../utils/validator';
+import { people } from '../../entities/peopleEntity';
+import { sites } from '../../entities/sitesEntity';
 
 export const orderResolvers = {
   Query: {
@@ -119,22 +121,22 @@ export const orderResolvers = {
 
         return Array.from(ordersMap.values());
       } catch (err) {
-        if (err instanceof Error  && !err.message.includes('Database')) {
+        if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
         }
         throw new Error('Failed to fetch orders, unexpected error occurred');
       }
     },
-    getOrdersByDate: async (_parent: unknown, {date}: { date: string; }) => {
+    getOrdersByDate: async (_parent: unknown, { date }: { date: string; }) => {
       try {
         try {
           CheckDateTime(date, true, true, undefined)
-        } catch (err){
+        } catch (err) {
           if (err instanceof Error) {
             throw new Error(`Failed to fetch orders, ${err.message}`)
           }
         }
-        
+
         const result = await query(`
           SELECT 
           o.id AS order_id,
@@ -250,9 +252,9 @@ export const orderResolvers = {
         throw new Error('Failed to fetch orders, unexpected error occurred');
       }
     },
-    getOrder: async (_parent: unknown, {id}: ID) => {
+    getOrder: async (_parent: unknown, { id }: ID) => {
       try {
-        if (CheckNumericField(id,false,false, false).length > 0) {
+        if (CheckNumericField(id, false, false, false).length > 0) {
           throw new Error(`Failed to fetch order, ${id} is an invalid id`);
         }
         const result = await query(`
@@ -374,28 +376,58 @@ export const orderResolvers = {
     createOrder: async (_: unknown, { order }: { order: OrderInput }) => {
       try {
         ValidateOrderInput(order)
+
         const entityManager = AppDataSource.manager;
         const orderRepository = AppDataSource.getRepository(orders);
         const productRepository = AppDataSource.getRepository(products);
         const employeeRepository = AppDataSource.getRepository(employees);
         const orderHasProductsRepository = AppDataSource.getRepository(order_has_products);
-        
-        return await entityManager.transaction(async () => {
-          let order_handled_date: Date | undefined = undefined
+        const siteRepository = AppDataSource.getRepository(sites)
+        const peopleRepository = AppDataSource.getRepository(people)
 
-          if (order.completed) {
-            order_handled_date = new Date()
+        return await entityManager.transaction(async () => {
+          let site: Site | undefined = undefined
+          let customer: People | undefined = undefined
+          if (order.site_id) {
+            const tempSite = await siteRepository.findOne({ where: { id: order.site_id } })
+
+            if (tempSite)
+              site = tempSite
+            else {
+              throw new Error(`Failed to create order, no site with id ${order.site_id}`)
+            }
+          } else {
+            order.first_name = order.first_name.toLowerCase()
+            order.last_name = order.last_name.toLowerCase()
+            const tempCustomer = await peopleRepository.findOne({ where: { first_name: order.first_name, last_name: order.last_name } })
+            if (tempCustomer)
+              customer = tempCustomer
+            else {
+              const newPerson = await peopleRepository.create({
+                first_name: order.first_name,
+                last_name: order.last_name
+              })
+              customer = await peopleRepository.save(newPerson)
+            }
           }
-  
+
+          let order_handled_date: Date | undefined = undefined
+          let handled_by_employee: Employee | undefined = undefined
+
           const employee = await employeeRepository.findOne({
             where: { people_id: order.employee_id }
           })
-  
+
           if (!employee)
             throw new Error(`Failed to create order, no employee with id ${order.employee_id} exists`)
           if (!order.price)
             throw new Error('Failed to create order, no price was given')
-  
+
+          if (order.completed && employee) {
+            order_handled_date = new Date()
+            handled_by_employee = employee
+          }
+
           const newOrder = orderRepository.create({
             price: order.price,
             paid: order.paid,
@@ -405,25 +437,28 @@ export const orderResolvers = {
             order_handled_date,
             payment_type: order.payment_type,
             created_by_employee: employee,
+            handled_by_employee,
+            person: customer,
+            site
           })
-  
+
           const savedOrder = await orderRepository.save(newOrder);
-  
+
           for (const productInput of order.products) {
             const product = await productRepository.findOneBy({
               id: productInput.id,
             });
-  
+
             if (!product) {
               throw new Error(`Failed to create order, no product with id ${productInput.id} exists`)
             }
-  
+
             const orderHasProduct = orderHasProductsRepository.create({
               orders_id: savedOrder.id,
               products_id: product.id,
               amount: productInput.amount,
             });
-  
+
             await orderHasProductsRepository.save(orderHasProduct);
           }
           const completeOrder = await orderRepository.findOne({
@@ -440,7 +475,7 @@ export const orderResolvers = {
           if (!completeOrder) {
             throw new Error('Failed to create order, an error occurred while saving')
           }
-  
+
           const productsWithAmount = completeOrder.orderHasProducts.map((orders_has_products) => ({
             id: orders_has_products.product.id,
             product_name: orders_has_products.product.product_name,
@@ -449,7 +484,7 @@ export const orderResolvers = {
             day_of_week: orders_has_products.product.day_of_week,
             amount: orders_has_products.amount,
           }));
-  
+
           return {
             id: completeOrder.id,
             price: completeOrder.price,
@@ -461,12 +496,12 @@ export const orderResolvers = {
               ? completeOrder.order_handled_date.toISOString()
               : null,
             payment_type: completeOrder.payment_type,
-            people: completeOrder.person?
-            {
-              id: completeOrder.person.id,
-              first_name: completeOrder.person.first_name,
-              last_name: completeOrder.person.last_name,
-            } : null
+            people: completeOrder.person ?
+              {
+                id: completeOrder.person.id,
+                first_name: completeOrder.person.first_name,
+                last_name: completeOrder.person.last_name,
+              } : null
             ,
             employees_created_order: {
               people_id: completeOrder.created_by_employee.people_id,
@@ -475,22 +510,22 @@ export const orderResolvers = {
               active: completeOrder.created_by_employee.active,
               difficulty: completeOrder.created_by_employee.difficulty,
             },
-            employees_handled_order: completeOrder.handled_by_employee? {
+            employees_handled_order: completeOrder.handled_by_employee ? {
               people_id: completeOrder.handled_by_employee.people_id,
               is_admin: completeOrder.handled_by_employee.is_admin,
               image: completeOrder.handled_by_employee.image,
               active: completeOrder.handled_by_employee.active,
               difficulty: completeOrder.handled_by_employee.difficulty,
-            }:null
+            } : null
             ,
-            site: completeOrder.site? {
+            site: completeOrder.site ? {
               id: completeOrder.site.id,
               name: completeOrder.site.name,
-            }: null
+            } : null
             ,
             products: productsWithAmount,
           };
-        })       
+        })
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
