@@ -390,12 +390,10 @@ export const orderResolvers = {
           let customer: People | undefined = undefined
           if (order.site_id) {
             const tempSite = await siteRepository.findOne({ where: { id: order.site_id } })
-            console.log(tempSite)
 
             if (tempSite)
               site = tempSite
             else {
-              console.log('shit')
               throw new Error(`Failed to create order, no site with id ${order.site_id}`)
             }
           } else {

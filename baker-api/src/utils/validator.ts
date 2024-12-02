@@ -384,7 +384,7 @@ export const ValidateEmployeeInput = (employee: EmployeeInput) => {
 };
 
 export const IsPersonSet = (order: OrderInput): boolean=>{
-return !IsNull(order.first_name)  && !IsNull(order.last_name)
+return !IsNull(order.first_name) && !IsNull(order.last_name)
 }
 
 export const ValidateOrderInput = (order: OrderInput) => {
