@@ -1,5 +1,6 @@
 import { employeeAccess } from "../../services/dependencyInjectionService";
 import { AuthenticatedRequest, EmployeeInput, ID } from "../../types";
+import { databaseErrorResolver } from "../../utils/errorGenerator";
 import {
   CheckNumericField,
   UserIsAdmin,
@@ -18,10 +19,7 @@ export const employeeResolvers = {
 
         return employees;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error("Failed to fetch employees, unexpected error occurred");
+        databaseErrorResolver(err, 'Failed to fetch employees, unexpected error occurred')
       }
     },
     getEmployee: async (_parent: unknown, { id }: ID) => {
@@ -39,10 +37,7 @@ export const employeeResolvers = {
 
         return employee;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error("Failed to fetch employee, unexpected error occurred");
+        databaseErrorResolver(err, 'Failed to fetch employee, unexpected error occurred')
       }
     },
     getActiveEmployees: async () => {
@@ -53,10 +48,7 @@ export const employeeResolvers = {
         }
         return activeEmployees;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error("Failed to fetch employees, unexpected error occurred");
+        databaseErrorResolver(err, 'Failed to fetch employees, unexpected error occurred')
       }
     },
   },
@@ -81,10 +73,7 @@ export const employeeResolvers = {
         return await employeeAccess.createEmployee(employee)
         
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error("Failed to create employee, unexpected error occurred");
+        databaseErrorResolver(err, 'Failed to create employee, unexpected error occurred')
       }
     },
   },

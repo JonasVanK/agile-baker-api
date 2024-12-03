@@ -1,6 +1,7 @@
 import { ID, WeekDay } from "../../types";
 import { CheckDayOfWeek, CheckNumericField } from "../../utils/validator";
 import { defaultOrderAccess } from "../../services/dependencyInjectionService"
+import { databaseErrorResolver } from "../../utils/errorGenerator";
 
 export const defaultOrderResolvers = {
   Query: {
@@ -22,12 +23,7 @@ export const defaultOrderResolvers = {
 
         return result;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error(
-          "Failed to fetch default orders, unexpected error occurred"
-        );
+        databaseErrorResolver(err, 'Failed to fetch default orders, unexpected error occurred')
       }
     },
     getDefaultOrdersByDayOfWeek: async (
@@ -52,12 +48,7 @@ export const defaultOrderResolvers = {
 
         return result;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error(
-          "Failed to fetch default orders, unexpected error occurred"
-        );
+        databaseErrorResolver(err, 'Failed to fetch default orders, unexpected error occurred')
       }
     },
     getDefaultOrder: async (_parent: unknown, { id }: ID) => {
@@ -77,12 +68,7 @@ export const defaultOrderResolvers = {
 
         return result;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error(
-          "Failed to fetch default order, unexpected error occurred"
-        );
+        databaseErrorResolver(err, 'Failed to fetch default order, unexpected error occurred')
       }
     },
   },

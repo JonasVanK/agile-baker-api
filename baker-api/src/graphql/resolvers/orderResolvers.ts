@@ -8,6 +8,7 @@ import { CheckDateTime, CheckNumericField, ValidateOrderInput } from '../../util
 import { people } from '../../entities/peopleEntity';
 import { sites } from '../../entities/sitesEntity';
 import { orderAccess } from '../../services/dependencyInjectionService';
+import { databaseErrorResolver } from '../../utils/errorGenerator';
 
 export const orderResolvers = {
   Query: {
@@ -15,10 +16,7 @@ export const orderResolvers = {
       try {
         return orderAccess.orders()
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch orders, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch orders, unexpected error occurred')
       }
     },
     getOrdersByDate: async (_parent: unknown, { date }: { date: string; }) => {
@@ -32,10 +30,7 @@ export const orderResolvers = {
         }
         return orderAccess.ordersByDate(date)
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch orders, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch orders, unexpected error occurred')
       }
     },
     getOrder: async (_parent: unknown, { id }: ID) => {
@@ -45,10 +40,7 @@ export const orderResolvers = {
         }
         return orderAccess.orderById(id)
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch order, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch order, unexpected error occurred')
       }
     },
   },
@@ -207,10 +199,7 @@ export const orderResolvers = {
           };
         })
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to create order, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to create order, unexpected error occurred')
       }
     }
   }
