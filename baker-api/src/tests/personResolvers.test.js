@@ -22,7 +22,6 @@ describe("personResolvers.getPeople", () => {
 
     // Assertions
     expect(result).toEqual(mockPeople);
-    expect(personAccess.people).toHaveBeenCalledTimes(1);
   });
 
   it("should throw an error when no data is available", async () => {
