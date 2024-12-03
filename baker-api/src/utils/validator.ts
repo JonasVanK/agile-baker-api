@@ -411,7 +411,7 @@ export const ValidateOrderInput = (order: OrderInput) => {
 
 export const ValidateProductInput = (product: ProductInput) => {
   try {
-    CheckDayOfWeek(product.day_of_week);
+    CheckDayOfWeek(product.day_of_week.toString());
   } catch (err) {
     if (err instanceof Error) {
       throw new Error(

@@ -53,7 +53,7 @@ export class OrderMapperImplementation implements OrderMapperInterface {
                   product_name: orderHasProduct.product.product_name,
                   price: orderHasProduct.product.price,
                   image: orderHasProduct.product.image,
-                  day_of_week: orderHasProduct.product.day_of_week,
+                  day_of_week: orderHasProduct.product.day_of_week.toString(),
                   amount: orderHasProduct.amount,
                 });
               }

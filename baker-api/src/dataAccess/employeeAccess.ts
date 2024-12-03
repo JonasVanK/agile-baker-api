@@ -126,7 +126,7 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
       firstName,
       lastName
     );
-    if (existPerson === undefined) {
+    if (existPerson === null) {
       existPerson = await personAccess.createPerson({
         firstName,
         lastName,

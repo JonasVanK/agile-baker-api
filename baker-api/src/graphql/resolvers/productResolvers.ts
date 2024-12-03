@@ -1,19 +1,12 @@
-import { products } from '../../entities/productsEntity';
-import AppDataSource from '../../ormconfig';
-import { AuthenticatedRequest, ID, ProductInput } from '../../types';
+import { productAccess } from '../../services/dependencyInjectionService';
+import { AuthenticatedRequest, ID, ProductInput, WeekDay } from '../../types';
 import { CheckDayOfWeek, CheckNumericField, UserIsAdmin, ValidateProductInput } from '../../utils/validator';
 
 export const productResolvers = {
   Query: {
     getProducts: async () => {
       try {
-        const productRepository = AppDataSource.getRepository(products)
-        const result = await productRepository.find();
-        if (result.length === 0) {
-          throw new Error('Failed to fetch products, no products to fetch');
-        }
-
-        return result;
+        return productAccess.products()
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -21,10 +14,10 @@ export const productResolvers = {
         throw new Error('Failed to fetch products, unexpected error occurred');
       }
     },
-    getProductsByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" }) => {
+    getProductsByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: WeekDay }) => {
       try {
         try{
-          CheckDayOfWeek(day_of_week)
+          CheckDayOfWeek(day_of_week.toString())
         } catch(err){
           if (err instanceof Error) {
             throw new Error(`Failed to fetch products, ${err.message}`)
@@ -32,14 +25,7 @@ export const productResolvers = {
         }
         
 
-        const productRepository = AppDataSource.getRepository(products)
-        const result = await productRepository.find({where:{day_of_week}});
-
-        if (result.length === 0) {
-          throw new Error('Failed to fetch products, no products to fetch');
-        }
-
-        return result;
+        return productAccess.productsByDayOfWeek(day_of_week.toString())
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -53,14 +39,7 @@ export const productResolvers = {
           throw new Error(`Failed to fetch product, ${id} is an invalid id`);
         }
 
-        const productRepository = AppDataSource.getRepository(products)
-        const result = await productRepository.findOne({where:{id}});
-
-        if (!result) {
-          throw new Error(`Failed to fetch product, no product with id ${id} exists`);
-        }
-
-        return result;
+        return productAccess.productById(id)
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -84,16 +63,7 @@ export const productResolvers = {
           }
         }
         ValidateProductInput(product)
-        const productRepository = AppDataSource.getRepository(products);
-        
-        const newProduct = productRepository.create({
-          product_name: product.product_name,
-          price: product.price,
-          image: product.image,
-          day_of_week: product.day_of_week,
-        });
-
-        return productRepository.save(newProduct);
+        return productAccess.createProducts(product)
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
