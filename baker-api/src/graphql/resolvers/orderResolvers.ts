@@ -7,87 +7,13 @@ import { Employee, ID, OrderInput, People, Site } from '../../types';
 import { CheckDateTime, CheckNumericField, ValidateOrderInput } from '../../utils/validator';
 import { people } from '../../entities/peopleEntity';
 import { sites } from '../../entities/sitesEntity';
+import { orderAccess } from '../../services/dependencyInjectionService';
 
 export const orderResolvers = {
   Query: {
     getOrders: async () => {
       try {
-        const orderRepository = AppDataSource.getRepository(orders)
-        const result = await orderRepository.find({
-          relations: [
-            "person",
-            "created_by_employee",
-            "created_by_employee.person",
-            "handled_by_employee",
-            "handled_by_employee.person",
-            "site",
-            "orderHasProducts",
-            "orderHasProducts.product",
-          ],
-        });
-
-        if (result.length === 0) {
-          throw new Error('Failed to fetch orders, no orders to fetch');
-        }
-
-        const ordersMap = new Map();
-        for (const row of result) {
-          // Check of de huidige order al bestaat in de Map
-          if (!ordersMap.has(row.id)) {
-            ordersMap.set(row.id, {
-              id: row.id,
-              price: row.price,
-              paid: row.paid,
-              completed: row.completed,
-              order_placed_date: new Date(row.order_placed_date).toISOString(),
-              order_date: new Date(row.order_date).toISOString(),
-              order_handled_date: row.order_handled_date ? new Date(row.order_handled_date).toISOString() : null,
-              payment_type: row.payment_type,
-              people: row.person?.id ? {
-                id: row.person.id,
-                first_name: row.person.first_name,
-                last_name: row.person.last_name,
-              } : null,
-              site: row.site?.id ? {
-                id: row.site.id,
-                name: row.site.name,
-              } : null,
-              employees_created_order: {
-                people_id: row.created_by_employee.people_id,
-                is_admin: row.created_by_employee.is_admin,
-                image: row.created_by_employee.image,
-                active: row.created_by_employee.active,
-                difficulty: row.created_by_employee.difficulty,
-              },
-              employees_handled_order: row.handled_by_employee?.people_id ? {
-                people_id: row.handled_by_employee.people_id,
-                is_admin: row.handled_by_employee.is_admin,
-                image: row.handled_by_employee.image,
-                active: row.handled_by_employee.active,
-                difficulty: row.handled_by_employee.difficulty,
-              } : null,
-              products: [], // Initialiseer een lege lijst voor producten
-            });
-          }
-
-          // Itereer door de producten in de huidige orderHasProducts
-          if (row.orderHasProducts && Array.isArray(row.orderHasProducts)) {
-            for (const orderHasProduct of row.orderHasProducts) {
-              if (orderHasProduct.product) {
-                ordersMap.get(row.id).products.push({
-                  id: orderHasProduct.product.id,
-                  product_name: orderHasProduct.product.product_name,
-                  price: orderHasProduct.product.price,
-                  image: orderHasProduct.product.image,
-                  day_of_week: orderHasProduct.product.day_of_week,
-                  amount: orderHasProduct.amount,
-                });
-              }
-            }
-          }
-        }
-
-        return Array.from(ordersMap.values());
+        return orderAccess.orders()
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -104,84 +30,7 @@ export const orderResolvers = {
             throw new Error(`Failed to fetch orders, ${err.message}`)
           }
         }
-        const order_date = new Date(date)
-        const orderRepository = AppDataSource.getRepository(orders)
-        const result = await orderRepository.find({
-          where: { order_date },
-          relations: [
-            "person",
-            "created_by_employee",
-            "created_by_employee.person",
-            "handled_by_employee",
-            "handled_by_employee.person",
-            "site",
-            "orderHasProducts",
-            "orderHasProducts.product",
-          ],
-        });
-
-        if (result.length === 0) {
-          throw new Error('Failed to fetch orders, no orders to fetch');
-        }
-
-        const ordersMap = new Map();
-        for (const row of result) {
-          // Check of de huidige order al bestaat in de Map
-          if (!ordersMap.has(row.id)) {
-            ordersMap.set(row.id, {
-              id: row.id,
-              price: row.price,
-              paid: row.paid,
-              completed: row.completed,
-              order_placed_date: new Date(row.order_placed_date).toISOString(),
-              order_date: new Date(row.order_date).toISOString(),
-              order_handled_date: row.order_handled_date ? new Date(row.order_handled_date).toISOString() : null,
-              payment_type: row.payment_type,
-              people: row.person?.id ? {
-                id: row.person.id,
-                first_name: row.person.first_name,
-                last_name: row.person.last_name,
-              } : null,
-              site: row.site?.id ? {
-                id: row.site.id,
-                name: row.site.name,
-              } : null,
-              employees_created_order: {
-                people_id: row.created_by_employee.people_id,
-                is_admin: row.created_by_employee.is_admin,
-                image: row.created_by_employee.image,
-                active: row.created_by_employee.active,
-                difficulty: row.created_by_employee.difficulty,
-              },
-              employees_handled_order: row.handled_by_employee?.people_id ? {
-                people_id: row.handled_by_employee.people_id,
-                is_admin: row.handled_by_employee.is_admin,
-                image: row.handled_by_employee.image,
-                active: row.handled_by_employee.active,
-                difficulty: row.handled_by_employee.difficulty,
-              } : null,
-              products: [], // Initialiseer een lege lijst voor producten
-            });
-          }
-
-          // Itereer door de producten in de huidige orderHasProducts
-          if (row.orderHasProducts && Array.isArray(row.orderHasProducts)) {
-            for (const orderHasProduct of row.orderHasProducts) {
-              if (orderHasProduct.product) {
-                ordersMap.get(row.id).products.push({
-                  id: orderHasProduct.product.id,
-                  product_name: orderHasProduct.product.product_name,
-                  price: orderHasProduct.product.price,
-                  image: orderHasProduct.product.image,
-                  day_of_week: orderHasProduct.product.day_of_week,
-                  amount: orderHasProduct.amount,
-                });
-              }
-            }
-          }
-        }
-
-        return Array.from(ordersMap.values());
+        return orderAccess.ordersByDate(date)
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -194,76 +43,7 @@ export const orderResolvers = {
         if (CheckNumericField(id, false, false, false).length > 0) {
           throw new Error(`Failed to fetch order, ${id} is an invalid id`);
         }
-        const orderRepository = AppDataSource.getRepository(orders)
-        const result = await orderRepository.findOne({
-          where: { id },
-          relations: [
-            "person",
-            "created_by_employee",
-            "created_by_employee.person",
-            "handled_by_employee",
-            "handled_by_employee.person",
-            "site",
-            "orderHasProducts",
-            "orderHasProducts.product",
-          ],
-        });
-
-        if (!result) {
-          throw new Error(`Failed to fetch order, no order with id ${id} exists`);
-        }
-
-        const order = {
-          id: result.id,
-          price: result.price,
-          paid: result.paid,
-          completed: result.completed,
-          order_placed_date: result.order_placed_date.toISOString(),
-          order_date: result.order_date.toISOString(),
-          order_handled_date: result.order_handled_date
-            ? result.order_handled_date.toISOString()
-            : null,
-          payment_type: result.payment_type || null,
-          people: result.person
-            ? {
-              id: result.person.id,
-              first_name: result.person.first_name,
-              last_name: result.person.last_name,
-            }
-            : null,
-          employees_created_order: {
-            people_id: result.created_by_employee.people_id,
-            is_admin: result.created_by_employee.is_admin,
-            image: result.created_by_employee.image,
-            active: result.created_by_employee.active,
-            difficulty: result.created_by_employee.difficulty,
-          },
-          employees_handled_order: result.handled_by_employee
-            ? {
-              people_id: result.handled_by_employee.people_id,
-              is_admin: result.handled_by_employee.is_admin,
-              image: result.handled_by_employee.image,
-              active: result.handled_by_employee.active,
-              difficulty: result.handled_by_employee.difficulty,
-            }
-            : null,
-          site: result.site
-            ? {
-              id: result.site.id,
-              name: result.site.name,
-            }
-            : null,
-          products: result.orderHasProducts.map((orderHasProduct) => ({
-            id: orderHasProduct.product.id,
-            product_name: orderHasProduct.product.product_name,
-            price: orderHasProduct.product.price,
-            image: orderHasProduct.product.image,
-            day_of_week: orderHasProduct.product.day_of_week,
-            amount: orderHasProduct.amount,
-          })),
-        };
-
-        return order;
+        return orderAccess.orderById(id)
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)

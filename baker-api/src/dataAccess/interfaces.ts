@@ -32,6 +32,8 @@ export interface EmployeeAccessInterface {
 }
 export interface OrderAccessInterface {
   orderById(id: number): Promise<Order | undefined>;
+  orders(): Promise<Order[] | undefined>
+  ordersByDate(date: string): Promise<Order[] | undefined>
 }
 export interface PersonAccessInterface {
   personById(id: number): Promise<People | undefined>;
