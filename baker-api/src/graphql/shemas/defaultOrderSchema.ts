@@ -1,25 +1,83 @@
 import { buildSchema } from 'graphql';
 
 export const defaultOrderShema = buildSchema(`
-  type Product {
-    id: ID!
-    product_name: String!
-    price: Float!
-    image: String!
-    day_of_week: String!
-    amount: Int!
-  }
+    """
+    Een Product representeert een product dat deel uitmaakt van een bestelling, inclusief details zoals naam, prijs, en hoeveelheid.
+    """
+    type Product {
+        """
+        De unieke ID van het product.
+        """
+        id: ID!
+        
+        """
+        De naam van het product.
+        """
+        product_name: String!
+        
+        """
+        De prijs van het product.
+        """
+        price: Float!
+        
+        """
+        De afbeelding van het product.
+        """
+        image: String!
+        
+        """
+        De dag van de week waarop het product beschikbaar is.
+        """
+        day_of_week: String!
+        
+        """
+        De hoeveelheid van het product in de bestelling.
+        """
+        amount: Int!
+    }
 
-  type DefaultOrder {
-    id: ID!
-    site_id: ID!
-    day_of_week: String!
-    products: [Product!]!
-  }
+    """
+    Een DefaultOrder representeert een standaardbestelling met producten die gekoppeld zijn aan een specifieke site en een dag van de week.
+    """
+    type DefaultOrder {
+        """
+        De unieke ID van de standaardbestelling.
+        """
+        id: ID!
+        
+        """
+        Het ID van de site waar de bestelling vandaan komt.
+        """
+        site_id: ID!
+        
+        """
+        De dag van de week waarop de bestelling gepland is.
+        """
+        day_of_week: String!
+        
+        """
+        De lijst van producten die deel uitmaken van de standaardbestelling.
+        """
+        products: [Product!]!
+    }
 
-  type Query {
-    getDefaultOrdersBySite(id:ID!): [DefaultOrder!]!
-    getDefaultOrdersByDayOfWeek(day_of_week:String!): [DefaultOrder!]!
-    getDefaultOrder(id:ID!): DefaultOrder
-  }
+    """
+    Queries voor het ophalen van standaardbestellingen.
+    """
+    type Query {
+        """
+        Haal een lijst op van standaardbestellingen voor een specifieke site.
+        """
+        getDefaultOrdersBySite(id: ID!): [DefaultOrder!]!
+        
+        """
+        Haal een lijst op van standaardbestellingen voor een specifieke dag van de week.
+        """
+        getDefaultOrdersByDayOfWeek(day_of_week: String!): [DefaultOrder!]!
+        
+        """
+        Haal een specifieke standaardbestelling op via ID.
+        """
+        getDefaultOrder(id: ID!): DefaultOrder
+    }
 `);
