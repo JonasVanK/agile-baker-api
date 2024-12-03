@@ -18,4 +18,5 @@ export class products {
 
     @Column()
     day_of_week: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+    
 }
