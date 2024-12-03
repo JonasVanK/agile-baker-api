@@ -21,6 +21,7 @@ import { people } from "../entities/peopleEntity";
 import { sites } from "../entities/sitesEntity";
 import { OrderMapperImplementation } from "../services/mappers/orderMapper"
 import { orders } from "../entities/ordersEntity";
+import { products } from "../entities/productsEntity";
 
 export const defaultOrderAccess: DefaultOrderAccessInterface =
   new DefaultOrderAccessImplementation(
@@ -42,7 +43,9 @@ export const personAccess: PersonAccessInterface =
     AppDataSource.getRepository(people)
   );
 export const productAccess: ProductAccessInterface =
-  new ProductAccessImplementation();
+  new ProductAccessImplementation(
+    AppDataSource.getRepository(products)
+  );
 
 export const siteAccess: SiteAccessInterface = 
 new SiteAccessImplementation(   

@@ -1,4 +1,5 @@
 import { employees } from "../entities/employeesEntity";
+import { products } from "../entities/productsEntity";
 import {
   DefaultOrder,
   EmployeeInput,
@@ -6,7 +7,7 @@ import {
   Order,
   People,
   PeopleInput,
-  Product,
+  ProductInput,
   Site,
   SiteInput,
   WeekDay,
@@ -45,7 +46,10 @@ export interface PersonAccessInterface {
   people():Promise<People[] | undefined>;
 }
 export interface ProductAccessInterface {
-  productById(id: number): Promise<Product | undefined>;
+  productById(id: number): Promise<products | null>;
+  products():Promise<products[] | undefined>
+  productsByDayOfWeek(dayOfWeek: string): Promise<products[]|undefined>
+  createProducts(product: ProductInput): Promise<products | null>
 }
 export interface SiteAccessInterface {
   siteById(id: number): Promise<Site | null>;

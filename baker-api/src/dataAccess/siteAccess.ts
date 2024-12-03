@@ -31,7 +31,7 @@ export class SiteAccessImplementation implements SiteAccessInterface {
         return this.repository.save(newSite);
     }
     deleteSite = async (id: number): Promise<Site | undefined> => {
-        throw new Error("Method not implemented.");
+        throw new Error(id.toString());
     }
 
 }

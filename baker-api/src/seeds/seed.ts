@@ -32,11 +32,11 @@ async function seedPeople() {
 async function seedProducts() {
     const productRepository = AppDataSource.getRepository(products);
     const productsData = [
-        { product_name: 'Bread', price: 2.5, image: 'bread.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { product_name: 'Croissant', price: 1.2, image: 'croissant.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { product_name: 'Baguette', price: 1.8, image: 'baguette.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { product_name: 'Muffin', price: 2.0, image: 'muffin.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { product_name: 'Cake', price: 10.0, image: 'cake.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' }
+        { product_name: 'Bread', price: 2.5, image: 'bread.png', day_of_week: WeekDay.monday },
+        { product_name: 'Croissant', price: 1.2, image: 'croissant.png', day_of_week: WeekDay.monday },
+        { product_name: 'Baguette', price: 1.8, image: 'baguette.png', day_of_week: WeekDay.monday },
+        { product_name: 'Muffin', price: 2.0, image: 'muffin.png', day_of_week: WeekDay.monday },
+        { product_name: 'Cake', price: 10.0, image: 'cake.png', day_of_week: WeekDay.monday }
     ];
     const productsEntities = productsData.map(data => productRepository.create(data));
     await productRepository.save(productsEntities);
