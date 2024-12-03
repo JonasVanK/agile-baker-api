@@ -19,7 +19,8 @@ describe('authenticateToken middleware', () => {
 
   beforeEach(() => {
     req = {
-      headers: {}
+      headers: {},
+      get: jest.fn()
     };
 
     res = {
