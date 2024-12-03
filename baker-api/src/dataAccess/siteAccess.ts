@@ -48,8 +48,7 @@ export class SiteAccessImplementation implements SiteAccessInterface {
                 }
 
             await orderAccess.updateSiteOfOrderToNull(id);
-            console.log('shit')
-            await this.repository.delete(site);
+            await this.repository.delete(site.id);
 
             return site;
         });

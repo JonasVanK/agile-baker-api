@@ -13,12 +13,13 @@ export class OrderAccessImplementation implements OrderAccessInterface {
     this.orderRepository = orderRepository;
     this.mapper = mapper;
   }
-  updateSiteOfOrderToNull = async(site_id: number): Promise<void> => {
-    const orders = await this.orderBySite(site_id);
-    for(const order in orders){
-      this.orderRepository.update(order, {site:undefined})
-    }
-  }
+  updateSiteOfOrderToNull = async (site_id: number): Promise<void> => {
+    await this.orderRepository.update(
+      { site: { id: site_id } }, 
+      { site: undefined } 
+    );
+  };
+  
   orderBySite= async(id:number):Promise<Order[] | undefined> =>{
     const result = await this.orderRepository.find({
       where:{site: {id}},

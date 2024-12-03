@@ -58,3 +58,4 @@ export class DefaultOrderAccessImplementation implements DefaultOrderAccessInter
     await this.repository.delete(id);
   }
 }
+
