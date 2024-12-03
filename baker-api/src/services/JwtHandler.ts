@@ -11,7 +11,6 @@ export function generateAccessToken(user: User, isRefresh: boolean) {
 
 export function authenticateToken(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
   const requestOrigin = req.get('Origin') || req.get('Referer') || '';
-  console.log(requestOrigin)
   if (requestOrigin.startsWith(process.env.DOC_ORIGIN as string)) {
     next();
     return
