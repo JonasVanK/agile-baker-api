@@ -1,16 +1,18 @@
-import { query } from '../../database/db';
+import { people } from '../../entities/peopleEntity';
+import AppDataSource from '../../ormconfig';
 
 export const personResolvers = {
   Query:{
     getPeople: async () => {
       try {
-        const result = await query('SELECT * FROM "Baker"."people"');
+        const personRepository = AppDataSource.getRepository(people)
+        const result = await personRepository.find()
 
-        if (result.rows.length === 0) {
+        if (result.length === 0) {
           throw new Error('Failed to fetch people, no people to fetch');
         }
 
-        return result.rows;
+        return result;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
