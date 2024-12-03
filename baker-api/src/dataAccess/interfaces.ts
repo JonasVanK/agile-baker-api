@@ -14,11 +14,11 @@ import {
 } from "../types";
 
 export interface DefaultOrderAccessInterface {
-  DefaultOrdersBySite(siteId: number): Promise<DefaultOrder[] | undefined>;
-  DefaultOrdersByDayOfWeek(
+  defaultOrdersBySite(siteId: number): Promise<DefaultOrder[] | undefined>;
+  defaultOrdersByDayOfWeek(
     weekDay: WeekDay
   ): Promise<DefaultOrder[] | undefined>;
-  DefaultOrderById(id: number): Promise<DefaultOrder | undefined>;
+  defaultOrderById(id: number): Promise<DefaultOrder | undefined>;
   deleteDefaultOrder(id: number): Promise<void>;
 }
 export interface DefaultOrderHasProductsAccessInterface {

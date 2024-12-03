@@ -1,5 +1,6 @@
 import { productAccess } from '../../services/dependencyInjectionService';
 import { AuthenticatedRequest, ID, ProductInput, WeekDay } from '../../types';
+import { databaseErrorResolver } from '../../utils/errorGenerator';
 import { CheckDayOfWeek, CheckNumericField, UserIsAdmin, ValidateProductInput } from '../../utils/validator';
 
 export const productResolvers = {
@@ -8,10 +9,7 @@ export const productResolvers = {
       try {
         return productAccess.products()
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch products, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch products, unexpected error occurred')
       }
     },
     getProductsByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: WeekDay }) => {
@@ -19,18 +17,13 @@ export const productResolvers = {
         try{
           CheckDayOfWeek(day_of_week.toString())
         } catch(err){
-          if (err instanceof Error) {
-            throw new Error(`Failed to fetch products, ${err.message}`)
-          }
+          databaseErrorResolver(err, 'Failed to fetch products, unexpected error occurred')
         }
         
 
         return productAccess.productsByDayOfWeek(day_of_week.toString())
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch products, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch products, unexpected error occurred')
       }
     },
     getProduct: async (_parent: unknown, { id }: ID) => {
@@ -38,13 +31,9 @@ export const productResolvers = {
         if (CheckNumericField(id,false,false, false).length > 0) {
           throw new Error(`Failed to fetch product, ${id} is an invalid id`);
         }
-
         return productAccess.productById(id)
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch product, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch product, unexpected error occurred')
       }
     },
   },
@@ -65,10 +54,7 @@ export const productResolvers = {
         ValidateProductInput(product)
         return productAccess.createProducts(product)
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to create product, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to create product, unexpected error occurred')
       }
     },
   },

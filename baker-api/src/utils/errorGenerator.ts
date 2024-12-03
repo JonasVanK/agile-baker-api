@@ -7,3 +7,9 @@ export const ParseJwtErrorMessage = (error: Error): {message:string, status:numb
         return { message: 'Failed to re-authenticate, internal server error', status: 500 };
       }
 }
+export const databaseErrorResolver = (error: unknown, customErrorString: string): string=>{
+    if (error instanceof Error && !error.message.includes('Database')) {
+        throw new Error(error.message)
+      }
+      throw new Error(customErrorString);
+}

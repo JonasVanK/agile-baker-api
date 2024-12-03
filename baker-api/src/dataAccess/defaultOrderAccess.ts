@@ -6,16 +6,16 @@ import { DefaultOrderMapperInterface } from "../services/mappers/interfaces"
 import { } from '../dataAccess/defaultOrdersHasProductsAccess'
 import { defaultOrderHasProductsAccess } from "../services/dependencyInjectionService";
 export class DefaultOrderAccessImplementation implements DefaultOrderAccessInterface {
-  private repository: Repository<default_orders>;
+  private defaultOrderRepository: Repository<default_orders>;
   private mapper: DefaultOrderMapperInterface;
-  constructor(mapper: DefaultOrderMapperInterface, repository: Repository<default_orders>) {
-    this.repository = repository
+  constructor(mapper: DefaultOrderMapperInterface, defaultOrderRepository: Repository<default_orders>) {
+    this.defaultOrderRepository = defaultOrderRepository
     this.mapper = mapper
   }
-  DefaultOrdersBySite = async (
+  defaultOrdersBySite = async (
     siteId: number
   ): Promise<DefaultOrder[] | undefined> => {
-    const result = await this.repository.find({
+    const result = await this.defaultOrderRepository.find({
       where: { site: { id: siteId } },
       relations: [
         "site",
@@ -23,13 +23,13 @@ export class DefaultOrderAccessImplementation implements DefaultOrderAccessInter
         "defaultOrderProducts.product",
       ],
     });
-    return this.mapper.DefaultOrdersMapper(result);
+    return this.mapper.defaultOrdersMapper(result);
   };
-  DefaultOrdersByDayOfWeek = async (
+  defaultOrdersByDayOfWeek = async (
     weekDay: WeekDay
   ): Promise<DefaultOrder[] | undefined> => {
     const numericValue = WeekDay[weekDay as unknown as keyof typeof WeekDay];
-    const result = await this.repository.find({
+    const result = await this.defaultOrderRepository.find({
       where: { day_of_week: numericValue },
       relations: [
         "site",
@@ -37,10 +37,10 @@ export class DefaultOrderAccessImplementation implements DefaultOrderAccessInter
         "defaultOrderProducts.product",
       ],
     });
-    return this.mapper.DefaultOrdersMapper(result);
+    return this.mapper.defaultOrdersMapper(result);
   };
-  DefaultOrderById = async (id: number): Promise<DefaultOrder | undefined> => {
-    const result = await this.repository.findOne({
+  defaultOrderById = async (id: number): Promise<DefaultOrder | undefined> => {
+    const result = await this.defaultOrderRepository.findOne({
       where: { id },
       relations: [
         "site",
@@ -49,13 +49,13 @@ export class DefaultOrderAccessImplementation implements DefaultOrderAccessInter
       ],
     });
     if (result) {
-      return this.mapper.DefaultOrderMapper(result);
+      return this.mapper.defaultOrderMapper(result);
     }
     return undefined;
   };
   deleteDefaultOrder = async (id: number): Promise<void> => {
     await defaultOrderHasProductsAccess.deleteDefaultOrderHasProduct(id)
-    await this.repository.delete(id);
+    await this.defaultOrderRepository.delete(id);
   }
 }
 

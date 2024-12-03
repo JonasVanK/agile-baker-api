@@ -1,6 +1,7 @@
 import { ID, WeekDay } from "../../types";
 import { CheckDayOfWeek, CheckNumericField } from "../../utils/validator";
 import { defaultOrderAccess } from "../../services/dependencyInjectionService"
+import { databaseErrorResolver } from "../../utils/errorGenerator";
 
 export const defaultOrderResolvers = {
   Query: {
@@ -12,7 +13,7 @@ export const defaultOrderResolvers = {
           );
         }
 
-        const result = await defaultOrderAccess.DefaultOrdersBySite(id);
+        const result = await defaultOrderAccess.defaultOrdersBySite(id);
 
         if (result?.length === 0) {
           throw new Error(
@@ -22,12 +23,7 @@ export const defaultOrderResolvers = {
 
         return result;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error(
-          "Failed to fetch default orders, unexpected error occurred"
-        );
+        databaseErrorResolver(err, 'Failed to fetch default orders, unexpected error occurred')
       }
     },
     getDefaultOrdersByDayOfWeek: async (
@@ -43,7 +39,7 @@ export const defaultOrderResolvers = {
           }
         }
 
-        const result = await defaultOrderAccess.DefaultOrdersByDayOfWeek(day_of_week);
+        const result = await defaultOrderAccess.defaultOrdersByDayOfWeek(day_of_week);
         if (result?.length === 0) {
           throw new Error(
             "Failed to fetch default orders, no default orders to fetch"
@@ -52,12 +48,7 @@ export const defaultOrderResolvers = {
 
         return result;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error(
-          "Failed to fetch default orders, unexpected error occurred"
-        );
+        databaseErrorResolver(err, 'Failed to fetch default orders, unexpected error occurred')
       }
     },
     getDefaultOrder: async (_parent: unknown, { id }: ID) => {
@@ -68,7 +59,7 @@ export const defaultOrderResolvers = {
           );
         }
 
-        const result = await defaultOrderAccess.DefaultOrdersBySite(id);
+        const result = await defaultOrderAccess.defaultOrdersBySite(id);
         if (!result) {
           throw new Error(
             `Failed to fetch default order, no default order with id ${id} exists`
@@ -77,12 +68,7 @@ export const defaultOrderResolvers = {
 
         return result;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes("Database")) {
-          throw new Error(err.message);
-        }
-        throw new Error(
-          "Failed to fetch default order, unexpected error occurred"
-        );
+        databaseErrorResolver(err, 'Failed to fetch default order, unexpected error occurred')
       }
     },
   },

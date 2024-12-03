@@ -1,6 +1,7 @@
 import { AuthenticatedRequest, ID, SiteInput } from '../../types';
 import { CheckNumericField, UserIsAdmin } from '../../utils/validator'
 import { siteAccess } from '../../services/dependencyInjectionService';
+import { databaseErrorResolver } from '../../utils/errorGenerator';
 
 export const siteResolvers = {
   Query: {
@@ -15,10 +16,7 @@ export const siteResolvers = {
 
         return result;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch sites, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch sites, unexpected error occurred')
       }
     },
     getSite: async (_parent: unknown, { id }: ID) => {
@@ -36,10 +34,7 @@ export const siteResolvers = {
 
         return result;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch site, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch site, unexpected error occurred')
       }
     },
   },
@@ -60,10 +55,7 @@ export const siteResolvers = {
 
         return siteAccess.createSite(site)
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to create site, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to create site, unexpected error occurred')
       }
     },
     deleteSite: async (_: unknown, { id }: ID, context: { raw: AuthenticatedRequest }) => {
@@ -83,10 +75,7 @@ export const siteResolvers = {
         return await siteAccess.deleteSite(id);
 
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to delete site, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to delete site, unexpected error occurred')
       }
     },
   }
