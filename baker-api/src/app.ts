@@ -6,6 +6,7 @@ import { createHandler } from "graphql-http/lib/use/express";
 import { authenticateToken } from "./services/JwtHandler";
 import { corsOptions } from "./corseConfig"
 import cors from "cors"
+import { express as voyagerMiddleware } from 'graphql-voyager/middleware';
 
 const app = express();
 app.use(cors(corsOptions))
@@ -18,5 +19,11 @@ app.use('/graphql',authenticateToken, createHandler({
         raw: req.raw
     })
 }));
+app.use('/voyager', voyagerMiddleware({ endpointUrl: '/graphql',displayOptions: {
+    skipRelay: false,
+    skipDeprecated: false,
+    rootType: 'Query',
+    sortByAlphabet: true,
+  }, }));
 
 export default app;
