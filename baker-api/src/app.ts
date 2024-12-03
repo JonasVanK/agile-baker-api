@@ -12,7 +12,7 @@ app.use(cors(corsOptions))
 app.use(cookieParser())
 app.use(express.json())
 app.use('/', authRouter)
-app.use('/graphql',authenticateToken, createHandler({
+app.use('/graphql', createHandler({
     schema,
     context: req => ({
         raw: req.raw

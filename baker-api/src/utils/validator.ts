@@ -17,7 +17,7 @@ export const CheckNumericField = (
   const errors: string[] = [];
   if (IsNull(input)) {
     errors.push("Input can't be null");
-  } else if (typeof input !== "number") {
+  } else if (typeof +input !== "number") {
     errors.push("Input can't be a string");
   } else {
     if (!isFloat && IsFloat(input)) {

@@ -8,6 +8,7 @@ import { orders } from '../entities/ordersEntity';
 import { default_orders } from '../entities/defaultOrdersEntity';
 import { default_order_has_products } from '../entities/defaultOrderHasProductsEntity';
 import { order_has_products } from '../entities/orderHasProductsEntity';
+import { WeekDay } from '../types';
 
 async function seedPeople() {
     const peopleRepository = AppDataSource.getRepository(people);
@@ -120,9 +121,9 @@ async function seedDefaultOrders() {
     }
 
     const defaultOrdersData = [
-        { site: mainBakery, day_of_week: "monday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { site: downtownBranch, day_of_week: "tuesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { site: uptownBranch, day_of_week: "wednesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
+        { site: mainBakery, day_of_week: WeekDay.monday },
+        { site: downtownBranch, day_of_week: WeekDay.tuesday },
+        { site: uptownBranch, day_of_week: WeekDay.wednesday },
     ];
 
     const defaultOrderEntities = defaultOrdersData.map(data => defaultOrderRepository.create(data));

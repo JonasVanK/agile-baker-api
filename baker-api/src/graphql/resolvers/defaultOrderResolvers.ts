@@ -1,6 +1,6 @@
-import { query } from '../../database/db';
-import { ID, Order } from '../../types';
+import { ID, WeekDay } from '../../types';
 import { CheckDayOfWeek, CheckNumericField } from '../../utils/validator';
+import { DefaultOrderById, DefaultOrdersByDayOfWeek, DefaultOrdersBySite } from "../../dataAccess/defaultOrderAccess"
 
 export const defaultOrderResolvers = {
   Query: {
@@ -9,60 +9,14 @@ export const defaultOrderResolvers = {
         if (CheckNumericField(id,false,false, false).length > 0) {
           throw new Error(`Failed to fetch default orders, ${id} is an invalid id`);
         }
+        const result = await DefaultOrdersBySite(id)
+        
 
-        const result = await query(
-          `SELECT 
-          e.id AS default_order_id, 
-          e.sites_id AS site_id, 
-          e.day_of_week, 
-          q.id AS product_id, 
-          q.product_name, 
-          q.price, 
-          q.image,
-          p.amount
-          FROM "Baker"."default_orders" e 
-          LEFT JOIN "Baker"."default_orders_has_products" p ON e.id = p.default_orders_id 
-          LEFT JOIN "Baker"."products" q ON p.products_id = q.id
-          WHERE e.sites_id = $1`,
-          [id.toString()]);
-
-        const defaultOrdersMap = new Map();
-        result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
-          const {
-            default_order_id,
-            site_id,
-            day_of_week,
-            product_id,
-            product_name,
-            price,
-            image,
-            amount
-          } = row;
-
-          if (!defaultOrdersMap.has(default_order_id)) {
-            defaultOrdersMap.set(default_order_id, {
-              id: default_order_id,
-              site_id,
-              day_of_week,
-              products: []
-            });
-          }
-
-          defaultOrdersMap.get(default_order_id).products.push({
-            id: product_id,
-            product_name,
-            price,
-            image,
-            day_of_week,
-            amount
-          });
-        });
-
-        if (defaultOrdersMap.size === 0) {
+        if (result?.length === 0) {
           throw new Error('Failed to fetch default orders, no default orders to fetch');
         }
 
-        return Array.from(defaultOrdersMap.values());
+        return result;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message);
@@ -70,70 +24,22 @@ export const defaultOrderResolvers = {
         throw new Error('Failed to fetch default orders, unexpected error occurred');
       }
     },
-    getDefaultOrdersByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: string; }) => {
+    getDefaultOrdersByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: WeekDay; }) => {
       try {
         try {
-          CheckDayOfWeek(day_of_week)
+          CheckDayOfWeek(day_of_week.toString())
         } catch(err){
           if (err instanceof Error) {
             throw new Error(`Failed to fetch default orders, ${err.message}`)
           }
         }
-        
+        const result = await DefaultOrdersByDayOfWeek(day_of_week)
 
-        const result = await query(
-          `SELECT 
-          e.id AS default_order_id, 
-          e.sites_id AS site_id, 
-          e.day_of_week, 
-          q.id AS product_id, 
-          q.product_name, 
-          q.price, 
-          q.image,
-          p.amount
-          FROM "Baker"."default_orders" e 
-          LEFT JOIN "Baker"."default_orders_has_products" p ON e.id = p.default_orders_id 
-          LEFT JOIN "Baker"."products" q ON p.products_id = q.id
-          WHERE e.day_of_week = $1`,
-          [day_of_week]);
-
-        const defaultOrdersMap = new Map();
-        result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
-          const {
-            default_order_id,
-            site_id,
-            day_of_week,
-            product_id,
-            product_name,
-            price,
-            image,
-            amount
-          } = row;
-
-          if (!defaultOrdersMap.has(default_order_id)) {
-            defaultOrdersMap.set(default_order_id, {
-              id: default_order_id,
-              site_id,
-              day_of_week,
-              products: []
-            });
-          }
-
-          defaultOrdersMap.get(default_order_id).products.push({
-            id: product_id,
-            product_name,
-            price,
-            image,
-            day_of_week,
-            amount
-          });
-        });
-
-        if (defaultOrdersMap.size === 0) {
+        if (result?.length === 0) {
           throw new Error('Failed to fetch default orders, no default orders to fetch');
         }
 
-        return Array.from(defaultOrdersMap.values());
+        return result;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message);
@@ -146,63 +52,12 @@ export const defaultOrderResolvers = {
         if (CheckNumericField(id,false,false, false).length > 0) {
           throw new Error(`Failed to fetch default order, ${id} is an invalid id`);
         }
-
-        const result = await query(
-          `SELECT 
-          e.id AS default_order_id, 
-          e.sites_id AS site_id, 
-          e.day_of_week, 
-          q.id AS product_id, 
-          q.product_name, 
-          q.price, 
-          q.image,
-          p.amount
-          FROM "Baker"."default_orders" e 
-          LEFT JOIN "Baker"."default_orders_has_products" p ON e.id = p.default_orders_id 
-          LEFT JOIN "Baker"."products" q ON p.products_id = q.id
-          WHERE e.id = $1`,
-          [id.toString()]);
-
-        if (result.rows.length === 0) {
+        const result = await DefaultOrderById(id)
+        if (!result) {
           throw new Error(`Failed to fetch default order, no default order with id ${id} exists`);
         }
 
-        const defaultOrderMap = new Map<number, Order>();
-        result.rows.forEach((row: { default_order_id: number; site_id: number; day_of_week: string; product_id: number; product_name: string; price: number; image: string; amount: number; }) => {
-          const {
-            default_order_id,
-            site_id,
-            day_of_week,
-            product_id,
-            product_name,
-            price,
-            image,
-            amount
-          } = row;
-
-          if (!defaultOrderMap.has(default_order_id)) {
-            defaultOrderMap.set(default_order_id, {
-              id: default_order_id,
-              site_id,
-              day_of_week,
-              products: []
-            });
-          }
-
-          const order = defaultOrderMap.get(default_order_id);
-          if (order) {
-            order.products.push({
-              id: product_id,
-              product_name,
-              price,
-              image,
-              day_of_week,
-              amount
-            });
-          }
-        });
-
-        return Array.from(defaultOrderMap.values()).at(0)
+        return result
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message);
