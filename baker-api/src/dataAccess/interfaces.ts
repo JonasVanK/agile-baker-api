@@ -18,6 +18,10 @@ export interface DefaultOrderAccessInterface {
     weekDay: WeekDay
   ): Promise<DefaultOrder[] | undefined>;
   DefaultOrderById(id: number): Promise<DefaultOrder | undefined>;
+  deleteDefaultOrder(id: number): Promise<void>;
+}
+export interface DefaultOrderHasProductsAccessInterface {
+  deleteDefaultOrderHasProduct(default_order_id: number): Promise<void>
 }
 export interface EmployeeAccessInterface {
   employeeById(id: number): Promise<EmployeeReturnType | undefined>;
@@ -35,6 +39,7 @@ export interface OrderAccessInterface {
   orderById(id: number): Promise<Order | undefined>;
   orders(): Promise<Order[] | undefined>
   ordersByDate(date: string): Promise<Order[] | undefined>
+  updateSiteOfOrderToNull(site_id: number): Promise<void>
 }
 export interface PersonAccessInterface {
   personById(id: number): Promise<People | undefined>;
@@ -50,6 +55,6 @@ export interface ProductAccessInterface {
 export interface SiteAccessInterface {
   siteById(id: number): Promise<Site | null>;
   sites(): Promise<Site[] | undefined>;
-  createSite(site : SiteInput ): Promise<Site | undefined>;
+  createSite(site: SiteInput): Promise<Site | undefined>;
   deleteSite(id: number): Promise<Site | undefined>;
 }

@@ -6,6 +6,7 @@ import { ProductAccessImplementation } from "../dataAccess/productAccess";
 import { SiteAccessImplementation } from "../dataAccess/siteAccess";
 import {
   DefaultOrderAccessInterface,
+  DefaultOrderHasProductsAccessInterface,
   EmployeeAccessInterface,
   OrderAccessInterface,
   PersonAccessInterface,
@@ -21,12 +22,20 @@ import { people } from "../entities/peopleEntity";
 import { sites } from "../entities/sitesEntity";
 import { OrderMapperImplementation } from "../services/mappers/orderMapper"
 import { orders } from "../entities/ordersEntity";
+import { DefaultOrderHasProductsAccessImplementation } from "../dataAccess/defaultOrdersHasProductsAccess";
+import { default_order_has_products } from "../entities/defaultOrderHasProductsEntity";
 
 export const defaultOrderAccess: DefaultOrderAccessInterface =
   new DefaultOrderAccessImplementation(
     new DefaultOrderMapperImplementation(),
     AppDataSource.getRepository(default_orders)
   );
+
+  export const defaultOrderHasProductsAccess : DefaultOrderHasProductsAccessInterface =
+  new DefaultOrderHasProductsAccessImplementation(
+    AppDataSource.getRepository(default_order_has_products)
+  )
+
 export const employeeAccess: EmployeeAccessInterface =
   new EmployeeAccessImplementation(
     new EmployeeMapperImplementation(),
@@ -46,5 +55,6 @@ export const productAccess: ProductAccessInterface =
 
 export const siteAccess: SiteAccessInterface = 
 new SiteAccessImplementation(   
-   AppDataSource.getRepository(sites)
+   AppDataSource.getRepository(sites),
+   AppDataSource.manager
 );

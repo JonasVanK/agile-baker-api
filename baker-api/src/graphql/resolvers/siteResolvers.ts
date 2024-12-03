@@ -1,10 +1,6 @@
 import { AuthenticatedRequest, ID, SiteInput } from '../../types';
-import AppDataSource from '../../ormconfig';
-import { sites } from '../../entities/sitesEntity'
-import { default_orders } from '../../entities/defaultOrdersEntity';
 import { CheckNumericField, UserIsAdmin } from '../../utils/validator'
 import { siteAccess } from '../../services/dependencyInjectionService';
-import { orders } from '../../entities/ordersEntity';
 
 export const siteResolvers = {
   Query: {
@@ -84,34 +80,8 @@ export const siteResolvers = {
           }
         }
 
-        const entityManager = AppDataSource.manager;
-        const siteRepository = AppDataSource.getRepository(sites);
-        const defaultOrdersRepository = AppDataSource.getRepository(default_orders);
-        const orderRepository = AppDataSource.getRepository(orders);
+        return await siteAccess.deleteSite(id);
 
-        return await entityManager.transaction(async () => {
-          const site = await siteRepository.findOneBy({ id: id });
-
-          if (!site) {
-            throw new Error('Failed to delete site, site not found');
-          }
-
-          const defaultOrders = await defaultOrdersRepository.find({
-            where: {
-              site: { id }
-            }
-          })
-
-          for (const defaultOrder of defaultOrders) {
-            await defaultOrdersRepository.delete(defaultOrder);
-          }
-
-          await orderRepository.update({ site: { id } }, { site: undefined });
-
-          await siteRepository.delete(site);
-
-          return site;
-        });
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)

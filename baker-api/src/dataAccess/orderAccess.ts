@@ -13,6 +13,32 @@ export class OrderAccessImplementation implements OrderAccessInterface {
     this.orderRepository = orderRepository;
     this.mapper = mapper;
   }
+  updateSiteOfOrderToNull = async(site_id: number): Promise<void> => {
+    const orders = await this.orderBySite(site_id);
+    for(const order in orders){
+      this.orderRepository.update(order, {site:undefined})
+    }
+  }
+  orderBySite= async(id:number):Promise<Order[] | undefined> =>{
+    const result = await this.orderRepository.find({
+      where:{site: {id}},
+      relations: [
+        "person",
+        "created_by_employee",
+        "created_by_employee.person",
+        "handled_by_employee",
+        "handled_by_employee.person",
+        "site",
+        "orderHasProducts",
+        "orderHasProducts.product",
+      ],
+    });
+    if (result.length === 0) {
+      throw new Error('Failed to fetch orders, no orders to fetch');
+    }
+    return this.mapper.ordersMapper(result)
+  }
+
   orders = async(): Promise<Order[] | undefined> => {
     const result = await this.orderRepository.find({
         relations: [

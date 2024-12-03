@@ -3,11 +3,12 @@ import { default_orders } from "../entities/defaultOrdersEntity";
 import { DefaultOrder, WeekDay } from "../types";
 import { DefaultOrderAccessInterface } from "./interfaces";
 import { DefaultOrderMapperInterface } from "../services/mappers/interfaces"
-
+import { } from '../dataAccess/defaultOrdersHasProductsAccess'
+import { defaultOrderHasProductsAccess } from "../services/dependencyInjectionService";
 export class DefaultOrderAccessImplementation implements DefaultOrderAccessInterface {
-  private repository:Repository<default_orders>;
-  private mapper:DefaultOrderMapperInterface;
-  constructor(mapper:DefaultOrderMapperInterface, repository:Repository<default_orders>){
+  private repository: Repository<default_orders>;
+  private mapper: DefaultOrderMapperInterface;
+  constructor(mapper: DefaultOrderMapperInterface, repository: Repository<default_orders>) {
     this.repository = repository
     this.mapper = mapper
   }
@@ -52,4 +53,8 @@ export class DefaultOrderAccessImplementation implements DefaultOrderAccessInter
     }
     return undefined;
   };
+  deleteDefaultOrder = async (id: number): Promise<void> => {
+    await defaultOrderHasProductsAccess.deleteDefaultOrderHasProduct(id)
+    await this.repository.delete(id);
+  }
 }
