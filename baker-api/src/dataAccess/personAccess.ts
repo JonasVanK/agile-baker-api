@@ -7,7 +7,7 @@ export class PersonAccessImplementation implements PersonAccessInterface {
   constructor(personRepository: Repository<people>) {
     this.personRepository = personRepository;
   }
-  createPerson = async (person: PeopleInput): Promise<People | undefined> => {
+  createPerson = async (person: PeopleInput): Promise<People | null> => {
     const createdPerson = this.personRepository.create({
       first_name: person.firstName,
       last_name: person.lastName,
@@ -18,17 +18,13 @@ export class PersonAccessImplementation implements PersonAccessInterface {
   personByFirstLastName = async (
     firstName: string,
     lastName: string
-  ): Promise<people | undefined> => {
+  ): Promise<people | null> => {
     const person = await this.personRepository.findOne({
       where: { first_name: firstName, last_name: lastName },
     });
-    if (person) {
-      return person;
-    }
-    return undefined;
+    return person;
   };
-  personById(id: number): Promise<People | undefined> {
-    throw new Error("Method not implemented.");
-    console.log(id);
+  people = async (): Promise<People[] | undefined> => {
+    return await this.personRepository.find()
   }
 }

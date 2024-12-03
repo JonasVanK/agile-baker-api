@@ -1,14 +1,12 @@
-import { people } from '../../entities/peopleEntity';
-import AppDataSource from '../../ormconfig';
+import { personAccess } from '../../services/dependencyInjectionService';
 
 export const personResolvers = {
   Query:{
     getPeople: async () => {
       try {
-        const personRepository = AppDataSource.getRepository(people)
-        const result = await personRepository.find()
+        const result = await personAccess.people()
 
-        if (result.length === 0) {
+        if (!result || result.length === 0) {
           throw new Error('Failed to fetch people, no people to fetch');
         }
 

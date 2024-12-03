@@ -37,12 +37,12 @@ export interface OrderAccessInterface {
   ordersByDate(date: string): Promise<Order[] | undefined>
 }
 export interface PersonAccessInterface {
-  personById(id: number): Promise<People | undefined>;
   personByFirstLastName(
     firstName: string,
     lastName: string
-  ): Promise<People | undefined>;
-  createPerson(person: PeopleInput): Promise<People | undefined>;
+  ): Promise<People | null>;
+  createPerson(person: PeopleInput): Promise<People | null>;
+  people():Promise<People[] | undefined>;
 }
 export interface ProductAccessInterface {
   productById(id: number): Promise<Product | undefined>;
