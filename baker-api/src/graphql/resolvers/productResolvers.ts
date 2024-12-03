@@ -1,4 +1,3 @@
-import { query } from '../../database/db';
 import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
 import { AuthenticatedRequest, ID, ProductInput } from '../../types';
@@ -8,13 +7,13 @@ export const productResolvers = {
   Query: {
     getProducts: async () => {
       try {
-        const result = await query('SELECT * FROM "Baker"."products"');
-
-        if (result.rows.length === 0) {
+        const productRepository = AppDataSource.getRepository(products)
+        const result = await productRepository.find();
+        if (result.length === 0) {
           throw new Error('Failed to fetch products, no products to fetch');
         }
 
-        return result.rows;
+        return result;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -33,13 +32,14 @@ export const productResolvers = {
         }
         
 
-        const result = await query('SELECT * FROM "Baker"."products" WHERE day_of_week = $1', [day_of_week]);
+        const productRepository = AppDataSource.getRepository(products)
+        const result = await productRepository.find({where:{day_of_week}});
 
-        if (result.rows.length === 0) {
+        if (result.length === 0) {
           throw new Error('Failed to fetch products, no products to fetch');
         }
 
-        return result.rows;
+        return result;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -53,13 +53,14 @@ export const productResolvers = {
           throw new Error(`Failed to fetch product, ${id} is an invalid id`);
         }
 
-        const result = await query('SELECT * FROM "Baker"."products" WHERE id = $1', [id.toString()]);
+        const productRepository = AppDataSource.getRepository(products)
+        const result = await productRepository.findOne({where:{id}});
 
-        if (result.rows.length === 0) {
+        if (!result) {
           throw new Error(`Failed to fetch product, no product with id ${id} exists`);
         }
 
-        return result.rows[0];
+        return result;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)

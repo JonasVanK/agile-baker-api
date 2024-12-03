@@ -1,4 +1,3 @@
-import { query } from '../../database/db';
 import { AuthenticatedRequest, ID, SiteInput } from '../../types';
 import AppDataSource from '../../ormconfig';
 import { sites } from '../../entities/sitesEntity'
@@ -9,13 +8,14 @@ export const siteResolvers = {
   Query: {
     getSites: async () => {
       try {
-        const result = await query('SELECT * FROM "Baker"."sites"');
+        const siteRepository = AppDataSource.getRepository(sites)
+        const result = await siteRepository.find()
 
-        if (result.rows.length === 0) {
+        if (result.length === 0) {
           throw new Error('Failed to fetch sites, no sites to fetch');
         }
 
-        return result.rows;
+        return result;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -29,13 +29,14 @@ export const siteResolvers = {
           throw new Error(`Failed to fetch site, ${id} is an invalid id`);
         }
 
-        const result = await query('SELECT * FROM "Baker"."sites" WHERE id = $1', [id.toString()]);
+        const siteRepository = AppDataSource.getRepository(sites)
+        const result = await siteRepository.findOne({where:{id}})
 
-        if (result.rows.length === 0) {
+        if (!result) {
           throw new Error('Failed to fetch site, no site to fetch');
         }
 
-        return result.rows[0];
+        return result;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
