@@ -8,6 +8,7 @@ import {
   PeopleInput,
   Product,
   Site,
+  SiteInput,
   WeekDay,
 } from "../types";
 
@@ -45,5 +46,8 @@ export interface ProductAccessInterface {
   productById(id: number): Promise<Product | undefined>;
 }
 export interface SiteAccessInterface {
-  siteById(id: number): Promise<Site | undefined>;
+  siteById(id: number): Promise<Site | null>;
+  sites(): Promise<Site[] | undefined>;
+  createSite(site : SiteInput ): Promise<Site | undefined>;
+  deleteSite(id: number): Promise<Site | undefined>;
 }

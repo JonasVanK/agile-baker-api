@@ -3,15 +3,17 @@ import AppDataSource from '../../ormconfig';
 import { sites } from '../../entities/sitesEntity'
 import { default_orders } from '../../entities/defaultOrdersEntity';
 import { CheckNumericField, UserIsAdmin } from '../../utils/validator'
+import { siteAccess } from '../../services/dependencyInjectionService';
+import { orders } from '../../entities/ordersEntity';
 
 export const siteResolvers = {
   Query: {
     getSites: async () => {
       try {
-        const siteRepository = AppDataSource.getRepository(sites)
-        const result = await siteRepository.find()
 
-        if (result.length === 0) {
+        const result = await siteAccess.sites()
+
+        if (!result || result.length === 0) {
           throw new Error('Failed to fetch sites, no sites to fetch');
         }
 
@@ -25,12 +27,12 @@ export const siteResolvers = {
     },
     getSite: async (_parent: unknown, { id }: ID) => {
       try {
-        if (CheckNumericField(id,false,false, false).length > 0) {
+        if (CheckNumericField(id, false, false, false).length > 0) {
           throw new Error(`Failed to fetch site, ${id} is an invalid id`);
         }
 
-        const siteRepository = AppDataSource.getRepository(sites)
-        const result = await siteRepository.findOne({where:{id}})
+        const result = await siteAccess.siteById(id)
+
 
         if (!result) {
           throw new Error('Failed to fetch site, no site to fetch');
@@ -52,27 +54,15 @@ export const siteResolvers = {
 
         try {
           UserIsAdmin(user)
-        } catch(err){
+        } catch (err) {
           if (err instanceof Error) {
             throw new Error(
               `Failed to create site, ${err.message}`
             );
           }
         }
-        
 
-        const siteRepository = AppDataSource.getRepository(sites);
-        const existingSite = await siteRepository.findOneBy({ name: site.name });
-
-        if (existingSite) {
-          throw new Error('Failed to create site, site already exists');
-        }
-
-        const newSite = siteRepository.create({
-          name: site.name
-        });
-
-        return siteRepository.save(newSite);
+        return siteAccess.createSite(site)
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -86,7 +76,7 @@ export const siteResolvers = {
 
         try {
           UserIsAdmin(user)
-        } catch(err){
+        } catch (err) {
           if (err instanceof Error) {
             throw new Error(
               `Failed to delete site, ${err.message}`
@@ -97,8 +87,9 @@ export const siteResolvers = {
         const entityManager = AppDataSource.manager;
         const siteRepository = AppDataSource.getRepository(sites);
         const defaultOrdersRepository = AppDataSource.getRepository(default_orders);
+        const orderRepository = AppDataSource.getRepository(orders);
 
-        return await entityManager.transaction(async (transactionalEntityManager) => {
+        return await entityManager.transaction(async () => {
           const site = await siteRepository.findOneBy({ id: id });
 
           if (!site) {
@@ -112,14 +103,12 @@ export const siteResolvers = {
           })
 
           for (const defaultOrder of defaultOrders) {
-            await transactionalEntityManager.delete("default_orders_has_products", { default_orders_id: defaultOrder.id });
+            await defaultOrdersRepository.delete(defaultOrder);
           }
 
-          await transactionalEntityManager.delete(default_orders, { site: { id } });
+          await orderRepository.update({ site: { id } }, { site: undefined });
 
-          await transactionalEntityManager.update("orders", { site: { id } }, { site: null });
-
-          await transactionalEntityManager.delete(sites, id);
+          await siteRepository.delete(site);
 
           return site;
         });
