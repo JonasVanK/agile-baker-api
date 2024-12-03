@@ -1,4 +1,3 @@
-import { query } from '../../database/db';
 import { employees } from '../../entities/employeesEntity';
 import { people } from '../../entities/peopleEntity';
 import AppDataSource from '../../ormconfig';
@@ -10,13 +9,40 @@ export const employeeResolvers = {
   Query: {
     getEmployees: async () => {
       try {
-        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Baker"."employees" e JOIN "Baker"."people" p ON e.people_id = p.id');
+        const employeeRepository = AppDataSource.getRepository(employees)
+        const result = await employeeRepository.find({
+          relations: {
+            person: true,
+          },
+          select: {
+            people_id: true,
+            is_admin: true,
+            image: true,
+            active: true,
+            difficulty: true,
+            person: {
+              first_name: true,
+              last_name: true,
+            },
+          },
+        });
 
-        if (result.rows.length === 0) {
+        if (result.length === 0) {
           throw new Error('Failed to fetch employees, no employees to fetch');
         }
+        const mappedEmployees = result.map((employee) => {
+          return {
+            id: employee.people_id,
+            is_admin: employee.is_admin,
+            image: employee.image,
+            active: employee.active,
+            difficulty: employee.difficulty,
+            first_name: employee.person.first_name, // Haal de first_name uit de nested `person`-object
+            last_name: employee.person.last_name,  // Haal de last_name uit de nested `person`-object
+          };
+        });
 
-        return result.rows;
+        return mappedEmployees;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message);
@@ -24,19 +50,46 @@ export const employeeResolvers = {
         throw new Error('Failed to fetch employees, unexpected error occurred');
       }
     },
-    getEmployee: async (_parent: unknown, {id}: ID) => {
+    getEmployee: async (_parent: unknown, { id }: ID) => {
       try {
-        if (CheckNumericField(id,false,false, false).length > 0) {
+        if (CheckNumericField(id, false, false, false).length > 0) {
           throw new Error(`Failed to fetch employee, ${id} is an invalid id`);
         }
 
-        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Baker"."employees" e JOIN "Baker"."people" p ON e.people_id = p.id WHERE id = $1', [id.toString()]);
-
-        if (result.rows.length === 0) {
+        const employeeRepository = AppDataSource.getRepository(employees)
+        const result = await employeeRepository.findOne({
+          relations: {
+            person: true,
+          },
+          where: { people_id: id },
+          select: {
+            people_id: true,
+            is_admin: true,
+            image: true,
+            active: true,
+            difficulty: true,
+            person: {
+              first_name: true,
+              last_name: true,
+            },
+          },
+        });
+        if (!result) {
           throw new Error(`Failed to fetch employee, no employee with id ${id} exists`);
         }
 
-        return result.rows[0];
+        const mappedEmployee = {
+          id: result.people_id,
+          is_admin: result.is_admin,
+          image: result.image,
+          active: result.active,
+          difficulty: result.difficulty,
+          first_name: result.person.first_name,
+          last_name: result.person.last_name,
+        };
+
+
+        return mappedEmployee;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -46,13 +99,39 @@ export const employeeResolvers = {
     },
     getActiveEmployees: async () => {
       try {
-        const result = await query('SELECT id, is_admin, image, active, difficulty, first_name, last_name FROM "Baker"."employees" e JOIN "Baker"."people" p ON e.people_id = p.id WHERE active = true');
-
-        if (result.rows.length === 0) {
+        const employeeRepository = AppDataSource.getRepository(employees)
+        const result = await employeeRepository.find({
+          relations: {
+            person: true,
+          },
+          where: { active: true },
+          select: {
+            people_id: true,
+            is_admin: true,
+            image: true,
+            active: true,
+            difficulty: true,
+            person: {
+              first_name: true,
+              last_name: true,
+            },
+          },
+        });
+        if (result.length === 0) {
           throw new Error('Failed to fetch employees, no active employees');
         }
-
-        return result.rows;
+        const mappedEmployees = result.map((employee) => {
+          return {
+            id: employee.people_id,
+            is_admin: employee.is_admin,
+            image: employee.image,
+            active: employee.active,
+            difficulty: employee.difficulty,
+            first_name: employee.person.first_name, // Haal de first_name uit de nested `person`-object
+            last_name: employee.person.last_name,  // Haal de last_name uit de nested `person`-object
+          };
+        });
+        return mappedEmployees;
       } catch (err) {
         if (err instanceof Error && !err.message.includes('Database')) {
           throw new Error(err.message)
@@ -62,14 +141,14 @@ export const employeeResolvers = {
     },
   },
   Mutation: {
-    createEmployee: async (_: unknown, { employee }: { employee: EmployeeInput}
+    createEmployee: async (_: unknown, { employee }: { employee: EmployeeInput }
       , context: { raw: AuthenticatedRequest }) => {
       try {
         const user = context.raw.user;
 
         try {
           UserIsAdmin(user)
-        } catch(err){
+        } catch (err) {
           if (err instanceof Error) {
             throw new Error(
               `Failed to create employee, ${err.message}`
