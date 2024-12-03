@@ -24,11 +24,28 @@ export interface Product {
 
 export interface Order {
   id: number;
-  site_id: number;
-  day_of_week: string;
+  price: number
+  paid: boolean
+  completed: boolean
+  order_placed_date: string
+  order_date: string
+  order_handled_date: string|null
+  payment_type: "cash" | "payconiq"
+  people: People|null
+  site: Site|null
+  employees_created_order: EmployeeInOrder
+  employees_handled_order: EmployeeInOrder|null
   products: Product[];
 }
-
+interface EmployeeInOrder {
+    people_id: number;
+    is_admin: boolean;
+    image: string;
+    active: boolean;
+    difficulty: boolean;
+    first_name: string;
+    last_name: string;
+  }
 interface OrderProductInput {
   id: number;
   amount: number;
