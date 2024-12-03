@@ -1,94 +1,112 @@
 import { Request, Response } from "express";
-import jwt, { JwtPayload, VerifyErrors, VerifyOptions } from "jsonwebtoken"
-import { generateAccessToken } from "../services/JwtHandler"
-import { User } from '../types/index'
-import { employees } from "../entities/employeesEntity";
-import AppDataSource from "../ormconfig";
+import jwt, { JwtPayload, VerifyErrors, VerifyOptions } from "jsonwebtoken";
+import { generateAccessToken } from "../services/JwtHandler";
 import { ValidateHashedPassword, ValidateLogin } from "../utils/validator";
-
-
+import { MapJwtUser, MapUser } from "../services/mappers/userMapper";
+import { GetOneEmployee } from "../dataAccess/employeeAccess";
+import { ParseJwtErrorMessage } from "../utils/errorGenerator";
 const verifyOptions: VerifyOptions = {
-  algorithms: ['HS256']
+  algorithms: ["HS256"],
 };
 
 export function GetRefreshToken(req: Request, res: Response): void {
-  const refreshtoken = req.cookies?.refreshToken;
+  const refreshToken = req.cookies?.refreshToken;
 
-  if (!refreshtoken) {
-    res.status(401).json({ errors: [{ message:'Failed to re-authenticate, invalid refresh token' }] });
-    return
+  if (!refreshToken) {
+    res
+      .status(401)
+      .json({
+        errors: [
+          { message: "Failed to re-authenticate, invalid refresh token" },
+        ],
+      });
+    return;
   }
 
-  jwt.verify(refreshtoken, process.env.REFRESH_TOKEN_SECRET as string, verifyOptions, (err: VerifyErrors | null, user: JwtPayload | string | undefined) => {
-    if (err) {
-      if (err.name === 'TokenExpiredError') {
-        return res.status(403).json({ errors: [{ message: 'Failed to re-authenticate, refresh token expired' }] });
-      } else if (err.name === 'JsonWebTokenError') {
-        return res.status(403).json({ errors: [{ message: 'Failed to re-authenticate, invalid token' }] });
-      } else {
-        return res.status(500).json({ errors: [{ message: 'Failed to re-authenticate, internal server error' }] });
+  jwt.verify(
+    refreshToken,
+    process.env.REFRESH_TOKEN_SECRET as string,
+    verifyOptions,
+    (err: VerifyErrors | null, user: JwtPayload | string | undefined) => {
+      if (err) {
+        const errValue = ParseJwtErrorMessage(err);
+        return res
+          .status(errValue.status)
+          .json({ errors: [{ message: errValue.message }] });
       }
-    }
 
-    if (!user || typeof user !== 'object' || !('first_name' in user)) {
-      return res.status(403).json({ errors: [{ message: 'Failed to re-authenticate, invalid user' }] });
-    }
+      if (!user || typeof user !== "object" || !("first_name" in user)) {
+        return res
+          .status(403)
+          .json({
+            errors: [{ message: "Failed to re-authenticate, invalid user" }],
+          });
+      }
 
-    const userType: User = { id: user.id, first_name: user.first_name, last_name: user.last_name, is_admin: user.is_admin, difficulty: user.difficulty, active: user.active, image: user.image } as User
-    const accessToken = generateAccessToken(userType, false)
-    const resetRefreshToken = generateAccessToken(userType, true)
-    SetCookie(res, resetRefreshToken)
-    res.json({ accessToken })
-  })
+      const userType = MapJwtUser(user);
+      const accessToken = generateAccessToken(userType, false);
+      const resetRefreshToken = generateAccessToken(userType, true);
+      SetCookie(res, resetRefreshToken);
+      res.json({ accessToken });
+    }
+  );
 }
 
 export async function Login(req: Request, res: Response): Promise<void> {
   try {
     const { username, password } = req.body;
-    
+
     if (!ValidateLogin(username, password, res)) return;
 
-    const [first_name, last_name] = username.toLowerCase().split('.', 2);
-    
-    const userRepo = AppDataSource.getRepository(employees)
+    const [first_name, last_name] = username.toLowerCase().split(".", 2);
 
-    const user = await userRepo.findOne({ where: { person: { first_name, last_name } }, relations: ['person'] })
+    const user = await GetOneEmployee(first_name, last_name);
     if (!user) {
-      res.status(404).json({ errors: [{ message: 'Failed to login, invalid credentials' }] });
-      return
+      res
+        .status(404)
+        .json({
+          errors: [{ message: "Failed to login, invalid credentials" }],
+        });
+      return;
     }
 
-    if (!ValidateHashedPassword(password, user, res)) return
+    if (!ValidateHashedPassword(password, user, res)) return;
 
-    const userType: User = {
-      id: user.people_id,
-      first_name: user.person.first_name,
-      last_name: user.person.last_name,
-      is_admin: user.is_admin,
-      active: user.active,
-      image: user.image
-    } as User
+    const userType = MapUser(user);
 
-    const accessToken = generateAccessToken(userType, false)
-    const resetRefreshToken = generateAccessToken(userType, true)
-    SetCookie(res, resetRefreshToken)
-    res.json({ accessToken })
+    const accessToken = generateAccessToken(userType, false);
+    const resetRefreshToken = generateAccessToken(userType, true);
+    SetCookie(res, resetRefreshToken);
+    res.json({ accessToken });
   } catch (err) {
     if (err instanceof Error) {
-      res.status(500).json({ errors: [{ message: `Failed to login, ${err.message.toLowerCase()}` }] });
+      res
+        .status(500)
+        .json({
+          errors: [
+            { message: `Failed to login, ${err.message.toLowerCase()}` },
+          ],
+        });
     }
-    return
+    return;
   }
 }
 
 export async function Logout(req: Request, res: Response): Promise<void> {
-  SetCookie(res, "")
+  SetCookie(res, "");
   res.json({ message: "Logged out" });
 }
 
 function SetCookie(res: Response, resetRefreshToken: string) {
-  if (process.env.DEV_ENV !== 'dev_local')
-    res.cookie('refreshToken', resetRefreshToken, { httpOnly: true, secure: true, sameSite: "none" })
+  if (process.env.DEV_ENV !== "dev_local")
+    res.cookie("refreshToken", resetRefreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+    });
   else
-    res.cookie('refreshToken', resetRefreshToken, { httpOnly: true, secure: false })
+    res.cookie("refreshToken", resetRefreshToken, {
+      httpOnly: true,
+      secure: false,
+    });
 }
