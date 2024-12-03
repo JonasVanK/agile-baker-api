@@ -1,0 +1,40 @@
+import { DefaultOrderAccessImplementation } from "../dataAccess/defaultOrderAccess";
+import { EmployeeAccessImplementation } from "../dataAccess/employeeAccess";
+import { OrderAccessImplementation } from "../dataAccess/orderAccess";
+import { PersonAccessImplementation } from "../dataAccess/personAccess";
+import { ProductAccessImplementation } from "../dataAccess/productAccess";
+import { SiteAccessImplementation } from "../dataAccess/siteAccess";
+import {
+  DefaultOrderAccessInterface,
+  EmployeeAccessInterface,
+  OrderAccessInterface,
+  PersonAccessInterface,
+  ProductAccessInterface,
+  SiteAccessInterface,
+} from "../dataAccess/interfaces";
+import { default_orders } from "../entities/defaultOrdersEntity";
+import AppDataSource from "../ormconfig";
+import { DefaultOrderMapperImplementation } from "./mappers/defaultOrderMapper";
+import { EmployeeMapperImplementation } from "./mappers/employeeMapper";
+import { employees } from "../entities/employeesEntity";
+import { people } from "../entities/peopleEntity";
+
+export const defaultOrderAccess: DefaultOrderAccessInterface =
+  new DefaultOrderAccessImplementation(
+    new DefaultOrderMapperImplementation(),
+    AppDataSource.getRepository(default_orders)
+  );
+export const employeeAccess: EmployeeAccessInterface =
+  new EmployeeAccessImplementation(
+    new EmployeeMapperImplementation(),
+    AppDataSource.getRepository(employees)
+  );
+export const orderAccess: OrderAccessInterface =
+  new OrderAccessImplementation();
+export const personAccess: PersonAccessInterface =
+  new PersonAccessImplementation(
+    AppDataSource.getRepository(people)
+  );
+export const productAccess: ProductAccessInterface =
+  new ProductAccessImplementation();
+export const siteAccess: SiteAccessInterface = new SiteAccessImplementation();

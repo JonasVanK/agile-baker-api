@@ -3,7 +3,6 @@ import { schema } from './graphql';
 import authRouter from './router/authRouter'
 import cookieParser from 'cookie-parser'
 import { createHandler } from "graphql-http/lib/use/express";
-import { authenticateToken } from "./services/JwtHandler";
 import { corsOptions } from "./corseConfig"
 import cors from "cors"
 

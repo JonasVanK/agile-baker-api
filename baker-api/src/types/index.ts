@@ -113,5 +113,24 @@ export interface DefaultOrder {
   products: DefaultOrderHasProduct[];
 }
 export enum WeekDay {
-    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+}
+export interface EmployeeReturnType {
+  id: number;
+  is_admin: boolean;
+  image: string;
+  active: boolean;
+  difficulty: boolean;
+  first_name: string;
+  last_name: string;
+}
+export interface PeopleInput{
+    firstName:string
+    lastName:string
 }

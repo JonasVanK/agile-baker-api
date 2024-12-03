@@ -1,0 +1,49 @@
+import { employees } from "../entities/employeesEntity";
+import {
+  DefaultOrder,
+  EmployeeInput,
+  EmployeeReturnType,
+  Order,
+  People,
+  PeopleInput,
+  Product,
+  Site,
+  WeekDay,
+} from "../types";
+
+export interface DefaultOrderAccessInterface {
+  DefaultOrdersBySite(siteId: number): Promise<DefaultOrder[] | undefined>;
+  DefaultOrdersByDayOfWeek(
+    weekDay: WeekDay
+  ): Promise<DefaultOrder[] | undefined>;
+  DefaultOrderById(id: number): Promise<DefaultOrder | undefined>;
+}
+export interface EmployeeAccessInterface {
+  employeeById(id: number): Promise<EmployeeReturnType | undefined>;
+  employees(): Promise<EmployeeReturnType[] | undefined>;
+  getOneEmployee(
+    firstName: string,
+    lastName: string
+  ): Promise<employees | null>;
+  activeEmployee(): Promise<EmployeeReturnType[] | undefined>;
+  createEmployee(
+    employee: EmployeeInput
+  ): Promise<EmployeeReturnType | undefined>;
+}
+export interface OrderAccessInterface {
+  orderById(id: number): Promise<Order | undefined>;
+}
+export interface PersonAccessInterface {
+  personById(id: number): Promise<People | undefined>;
+  personByFirstLastName(
+    firstName: string,
+    lastName: string
+  ): Promise<People | undefined>;
+  createPerson(person: PeopleInput): Promise<People | undefined>;
+}
+export interface ProductAccessInterface {
+  productById(id: number): Promise<Product | undefined>;
+}
+export interface SiteAccessInterface {
+  siteById(id: number): Promise<Site | undefined>;
+}

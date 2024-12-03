@@ -3,8 +3,9 @@ import jwt, { JwtPayload, VerifyErrors, VerifyOptions } from "jsonwebtoken";
 import { generateAccessToken } from "../services/JwtHandler";
 import { ValidateHashedPassword, ValidateLogin } from "../utils/validator";
 import { MapJwtUser, MapUser } from "../services/mappers/userMapper";
-import { GetOneEmployee } from "../dataAccess/employeeAccess";
+
 import { ParseJwtErrorMessage } from "../utils/errorGenerator";
+import { employeeAccess } from "../services/dependencyInjectionService";
 const verifyOptions: VerifyOptions = {
   algorithms: ["HS256"],
 };
@@ -60,7 +61,7 @@ export async function Login(req: Request, res: Response): Promise<void> {
 
     const [first_name, last_name] = username.toLowerCase().split(".", 2);
 
-    const user = await GetOneEmployee(first_name, last_name);
+    const user = await employeeAccess.getOneEmployee(first_name, last_name);
     if (!user) {
       res
         .status(404)
