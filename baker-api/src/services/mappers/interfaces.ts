@@ -5,8 +5,8 @@ import { sites } from "../../entities/sitesEntity";
 import { DefaultOrder, EmployeeReturnType, Order, Site } from "../../types";
 
 export interface DefaultOrderMapperInterface{
-    DefaultOrdersMapper(result: default_orders[]): DefaultOrder[]
-    DefaultOrderMapper(defaultOrder: default_orders): DefaultOrder
+    defaultOrdersMapper(result: default_orders[]): DefaultOrder[]
+    defaultOrderMapper(defaultOrder: default_orders): DefaultOrder
 }
 export interface EmployeeMapperInterface{
     employeesMapper(result: employees[]): EmployeeReturnType[]

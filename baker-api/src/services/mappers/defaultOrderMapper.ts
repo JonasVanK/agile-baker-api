@@ -3,10 +3,10 @@ import { DefaultOrder, WeekDay } from "../../types/index";
 import { DefaultOrderMapperInterface } from "./interfaces";
 
 export class DefaultOrderMapperImplementation implements DefaultOrderMapperInterface {
-  DefaultOrdersMapper = (result: default_orders[]): DefaultOrder[] => {
-    return result.map((order) => this.DefaultOrderMapper(order));
+  defaultOrdersMapper = (result: default_orders[]): DefaultOrder[] => {
+    return result.map((order) => this.defaultOrderMapper(order));
   };
-  DefaultOrderMapper = (order: default_orders): DefaultOrder => {
+  defaultOrderMapper = (order: default_orders): DefaultOrder => {
     const {
       id: default_order_id,
       site,

@@ -5,20 +5,20 @@ import { SiteAccessInterface } from "./interfaces"
 import { defaultOrderAccess, orderAccess } from "../services/dependencyInjectionService";
 
 export class SiteAccessImplementation implements SiteAccessInterface {
-    private repository: Repository<sites>;
+    private siteRepository: Repository<sites>;
     private manager: EntityManager
-    constructor(repository: Repository<sites>, manager: EntityManager) {
-        this.repository = repository
+    constructor(siteRepository: Repository<sites>, manager: EntityManager) {
+        this.siteRepository = siteRepository
         this.manager = manager
     }
     sites = async (): Promise<Site[] | undefined> => {
-        return await this.repository.find()
+        return await this.siteRepository.find()
     }
     siteById = async (id: number): Promise<Site | null> => {
-        return await this.repository.findOne({ where: { id } })
+        return await this.siteRepository.findOne({ where: { id } })
     }
     siteByName = async (name: string): Promise<Site | null> => {
-        return await this.repository.findOne({ where: { name } })
+        return await this.siteRepository.findOne({ where: { name } })
     }
     createSite = async (site: SiteInput): Promise<Site | undefined> => {
         const existingSite = await this.siteByName(site.name)
@@ -27,11 +27,11 @@ export class SiteAccessImplementation implements SiteAccessInterface {
             throw new Error('Failed to create site, site already exists');
         }
 
-        const newSite = this.repository.create({
+        const newSite = this.siteRepository.create({
             name: site.name
         });
 
-        return this.repository.save(newSite);
+        return this.siteRepository.save(newSite);
     }
     deleteSite = async (id: number): Promise<Site | undefined> => {
         return await this.manager.transaction(async () => {
@@ -41,7 +41,7 @@ export class SiteAccessImplementation implements SiteAccessInterface {
                 throw new Error('Failed to delete site, site not found');
             }
 
-            const defaultOrders = await defaultOrderAccess.DefaultOrdersBySite(id)
+            const defaultOrders = await defaultOrderAccess.defaultOrdersBySite(id)
             if (defaultOrders)
                 for (const defaultOrder of defaultOrders) {
                     await defaultOrderAccess.deleteDefaultOrder(defaultOrder.id);
@@ -49,7 +49,7 @@ export class SiteAccessImplementation implements SiteAccessInterface {
 
             await orderAccess.updateSiteOfOrderToNull(id);
             console.log('shit')
-            await this.repository.delete(site);
+            await this.siteRepository.delete(site);
 
             return site;
         });

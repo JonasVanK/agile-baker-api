@@ -13,7 +13,7 @@ export const defaultOrderResolvers = {
           );
         }
 
-        const result = await defaultOrderAccess.DefaultOrdersBySite(id);
+        const result = await defaultOrderAccess.defaultOrdersBySite(id);
 
         if (result?.length === 0) {
           throw new Error(
@@ -39,7 +39,7 @@ export const defaultOrderResolvers = {
           }
         }
 
-        const result = await defaultOrderAccess.DefaultOrdersByDayOfWeek(day_of_week);
+        const result = await defaultOrderAccess.defaultOrdersByDayOfWeek(day_of_week);
         if (result?.length === 0) {
           throw new Error(
             "Failed to fetch default orders, no default orders to fetch"
@@ -59,7 +59,7 @@ export const defaultOrderResolvers = {
           );
         }
 
-        const result = await defaultOrderAccess.DefaultOrdersBySite(id);
+        const result = await defaultOrderAccess.defaultOrdersBySite(id);
         if (!result) {
           throw new Error(
             `Failed to fetch default order, no default order with id ${id} exists`
