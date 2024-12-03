@@ -1,38 +1,46 @@
-import { query } from '../database/db';
-import { personResolvers } from '../graphql/resolvers/personResolvers';
+import { personResolvers } from "../graphql/resolvers/personResolvers";
+import { personAccess } from "../services/dependencyInjectionService";
 
-
-jest.mock('../database/db', () => ({
-    query: jest.fn(),
+jest.mock("../services/dependencyInjectionService", () => ({
+  personAccess: {
+    people: jest.fn(),
+  },
 }));
-describe('get people', () => {
-    it('should return people', async () => {
-        const mockRows = {
-            data: {
-                people: [
-                    { id: 1, first_name: "Thibe", last_name: "p" },
-                    { id: 2, first_name: "Pjot", last_name: "b" },
-                ]
-            }
-        };
-        query.mockResolvedValue({ rows: mockRows });
-        const result = await personResolvers.Query.getPeople();
 
-        expect(result).toHaveProperty('data.people');
-        expect(Array.isArray(result.data.people)).toBe(true);
-        result.data.people.forEach((person) => {
-            expect(person).toHaveProperty('id');
-            expect(person).toHaveProperty('first_name');
-            expect(person).toHaveProperty('last_name');
-        });
-    })
-    it('should return no people to fetch when there are no people in the database', async () => {
-        const mockRows = []
-        query.mockResolvedValue({ rows: mockRows });
-        await expect(personResolvers.Query.getPeople()).rejects.toThrow('no people to fetch');
-    })
-    it('should return failed to fetch when the database fails', async () => {
-        query.mockRejectedValue(new Error('Database query failed'));
-        await expect(personResolvers.Query.getPeople()).rejects.toThrow('Failed to fetch people');
-    })
-})
+describe("getPeople", () => {
+  it("should return people when data is available", async () => {
+    // Mock data
+    const mockPeople = [
+      { id: 1, first_name: "John", last_name: "Doe" },
+      { id: 2, first_name: "Jane", last_name: "Smith" },
+    ];
+
+    // Mock the `people` method
+    personAccess.people.mockResolvedValue(mockPeople);
+    // Call the resolver
+    const result = await personResolvers.Query.getPeople();
+
+    // Assertions
+    expect(result).toEqual(mockPeople);
+  });
+
+  it("should throw an error when no data is available", async () => {
+    // Mock the `people` method to return an empty array
+    personAccess.people.mockResolvedValue([]);
+
+    // Call the resolver and expect an error
+    await expect(personResolvers.Query.getPeople()).rejects.toThrow(
+      "Failed to fetch people, no people to fetch"
+    );
+  });
+
+  it("should handle unexpected errors gracefully", async () => {
+    // Mock the `people` method to throw an error
+    personAccess.people.mockRejectedValue(new Error("Database error"));
+
+    // Call the resolver and expect an error
+    await expect(personResolvers.Query.getPeople()).rejects.toThrow(
+      "Failed to fetch people, unexpected error occurred"
+    );
+  });
+});
