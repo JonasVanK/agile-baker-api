@@ -46,34 +46,7 @@ describe('deleteSite Mutation', () => {
         });
     });
 
-    // it('should delete a site successfully', async () => {
-    //     mockSiteRepository.findOneBy.mockResolvedValue({ id: 1, name: 'Test Site' });
-    //     mockDefaultOrdersRepository.find.mockResolvedValue([{ id: 1, site: { id: 1 } }]);
 
-    //     const result = await siteResolvers.Mutation.deleteSite(
-    //         undefined,
-    //         { id: 1 },
-    //         mockContext
-    //     );
-
-    //     expect(mockSiteRepository.findOneBy).toHaveBeenCalledWith({ id: 1 });
-    //     expect(mockDefaultOrdersRepository.find).toHaveBeenCalledWith({
-    //         where: { site: { id: 1 } },
-    //     });
-    //     expect(AppDataSource.manager.transaction).toHaveBeenCalled();
-
-    //     expect(result).toEqual({ id: 1, name: 'Test Site' });
-    // });
-    // it('should throw a failed to delete error if site does not exist', async () => {
-    //     mockSiteRepository.findOneBy.mockResolvedValue(null);
-
-    //     await expect(
-    //         siteResolvers.Mutation.deleteSite(undefined, { id: 1 }, mockContext)
-    //     ).rejects.toThrow('Failed to delete site, site not found');
-
-    //     expect(mockSiteRepository.delete).not.toHaveBeenCalled();
-    //     expect(mockDefaultOrdersRepository.delete).not.toHaveBeenCalled();
-    // });
     it('should throw an authenticated error if user is not an admin', async () => {
         mockContext.raw.user.is_admin = false;
         await expect(
@@ -84,18 +57,7 @@ describe('deleteSite Mutation', () => {
         expect(mockDefaultOrdersRepository.find).not.toHaveBeenCalled();
         expect(AppDataSource.manager.transaction).not.toHaveBeenCalled();
     });
-    // it('should throw an unexpected error for unexpected exceptions', async () => {
-    //     mockSiteRepository.findOneBy.mockRejectedValue(new Error('Database query failed'));
-    //     mockDefaultOrdersRepository.find.mockRejectedValue(new Error('Database query failed'));
-    //     mockDefaultOrdersRepository.delete.mockRejectedValue(new Error('Database query failed'));
-    //     try {
-    //         await siteResolvers.Mutation.deleteSite(undefined, { id: 1 }, mockContext);
-    //     } catch (error) {
-    //         expect(error.message).toBe('Failed to delete site, unexpected error occurred');
-    //     }
-
-    //     expect(mockSiteRepository.findOneBy).toHaveBeenCalledWith({ id: 1 });
-    // });
+    
     it('should throw an authenticated error if user is not authenticated', async () => {
         mockContext.raw.user = null;
 
