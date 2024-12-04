@@ -1,21 +1,19 @@
-import { query } from '../../database/db';
+import { personAccess } from '../../services/dependencyInjectionService';
+import { databaseErrorResolver } from '../../utils/errorGenerator';
 
 export const personResolvers = {
   Query:{
     getPeople: async () => {
       try {
-        const result = await query('SELECT * FROM "Baker"."people"');
+        const result = await personAccess.people()
 
-        if (result.rows.length === 0) {
+        if (!result || result.length === 0) {
           throw new Error('Failed to fetch people, no people to fetch');
         }
 
-        return result.rows;
+        return result;
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch people, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch people, unexpected error occurred')
       }
     },
   }

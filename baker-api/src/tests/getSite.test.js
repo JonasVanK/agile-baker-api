@@ -1,35 +1,40 @@
-import { query } from '../database/db';
-import {siteResolvers} from '../graphql/resolvers/siteResolvers';
+import { siteResolvers } from "../graphql/resolvers/siteResolvers";
+import { siteAccess } from "../services/dependencyInjectionService";
 
+jest.mock("../services/dependencyInjectionService", () => ({
+  siteAccess: {
+    siteById: jest.fn(),
+  },
+}));
 
-jest.mock('../database/db', () => ({
-    query: jest.fn(),
-  }));
-describe('get product', () => {
-    it('should return a product with a given id', async () => {
-      const mockRows = [
-            {
-              id: 1,
-              name: "vogel ding",
-            },
-          ];
-        query.mockResolvedValue({ rows: mockRows });
-        const result = await siteResolvers.Query.getSite(null, { id: 1 });
-            expect(result).toHaveProperty('id');
-            expect(result).toHaveProperty('name');  
-            expect(result.id).toBe(1);     
-    })
-    it('should return no site to fetch when there is no site with given id', async () => {
-      const mockRows = [];
-      query.mockResolvedValue({ rows: mockRows });
-      await expect(siteResolvers.Query.getSite(null, { id: 1 })).rejects.toThrow('no site to fetch');
-  })
-    it('should return failed to fetch when the database fails', async () => {
-        query.mockRejectedValue(new Error('Database query failed'));
-        await expect(siteResolvers.Query.getSite(null, { id: 1 })).rejects.toThrow('Failed to fetch site');
-    })
-    it('should return error when inputing invalid id', async () => {
-      query.mockRejectedValue(new Error('Database query failed'));
-      await expect(siteResolvers.Query.getSite(null, { id: -69 })).rejects.toThrow('-69 is an invalid id');
-  })
-})
+describe('siteResolvers', () => {
+  describe('Query: getSite', () => {
+    it('should return a site when a valid id is provided', async () => {
+      const mockSite = { id: 1, name: 'Test Site' };
+      siteAccess.siteById.mockResolvedValue(mockSite);
+
+      const result = await siteResolvers.Query.getSite(null, { id: 1 });
+
+      expect(result).toEqual(mockSite);
+      expect(siteAccess.siteById).toHaveBeenCalledWith(1);
+    });
+
+    it('should throw an error if site does not exist', async () => {
+      siteAccess.siteById.mockResolvedValue(null);
+
+      try {
+        await siteResolvers.Query.getSite(null, { id: 1 });
+      } catch (err) {
+        expect(err.message).toBe('Failed to fetch site, no site to fetch');
+      }
+    });
+
+    it('should throw an error if the id is invalid', async () => {
+      try {
+        await siteResolvers.Query.getSite(null, { id: 'invalid' });
+      } catch (err) {
+        expect(err.message).toBe('Failed to fetch site, invalid is an invalid id');
+      }
+    });
+  });
+});

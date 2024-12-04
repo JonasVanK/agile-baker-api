@@ -4,6 +4,7 @@ import {
   CheckNumericField,
   CheckStringField,
   CheckPasswordIsSafe,
+  CheckPaymentType,
   ValidateLogin,
   ValidateHashedPassword,
   UserIsAdmin,
@@ -128,7 +129,11 @@ describe("validator utils class", () => {
         "null is an invalid day_of_week"
       );
     });
-
+    it("should throw a invalid payment type error when calling CheckPaymentType with an invalid payment_type", () => {
+      expect(() => CheckPaymentType(true, "natura", ['cash','payconiq'])).toThrow(
+        "natura is an invalid payment type"
+      );
+    });
     it("should throw a failed to fetch invalid day of week error when calling CheckDayOfWeek with a random value with no extra arguments", () => {
       expect(() => CheckDayOfWeek("test")).toThrow(
         "test is an invalid day_of_week"
@@ -510,7 +515,7 @@ describe("validator utils class", () => {
       };
 
       expect(() => ValidateOrderInput(order)).toThrow(
-"Failed to create order, too many recipients were given set either first_name and last_name or site_id not both"      );
+        "Failed to create order, too many recipients were given set either first_name and last_name or site_id not both");
     });
 
     it("should not throw an error if only people_id is provided", () => {

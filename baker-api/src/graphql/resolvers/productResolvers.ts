@@ -1,50 +1,29 @@
-import { query } from '../../database/db';
-import { products } from '../../entities/productsEntity';
-import AppDataSource from '../../ormconfig';
-import { AuthenticatedRequest, ID, ProductInput } from '../../types';
+import { productAccess } from '../../services/dependencyInjectionService';
+import { AuthenticatedRequest, ID, ProductInput, WeekDay } from '../../types';
+import { databaseErrorResolver } from '../../utils/errorGenerator';
 import { CheckDayOfWeek, CheckNumericField, UserIsAdmin, ValidateProductInput } from '../../utils/validator';
 
 export const productResolvers = {
   Query: {
     getProducts: async () => {
       try {
-        const result = await query('SELECT * FROM "Baker"."products"');
-
-        if (result.rows.length === 0) {
-          throw new Error('Failed to fetch products, no products to fetch');
-        }
-
-        return result.rows;
+        return productAccess.products()
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch products, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch products, unexpected error occurred')
       }
     },
-    getProductsByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" }) => {
+    getProductsByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: WeekDay }) => {
       try {
         try{
-          CheckDayOfWeek(day_of_week)
+          CheckDayOfWeek(day_of_week.toString())
         } catch(err){
-          if (err instanceof Error) {
-            throw new Error(`Failed to fetch products, ${err.message}`)
-          }
+          databaseErrorResolver(err, 'Failed to fetch products, unexpected error occurred')
         }
         
 
-        const result = await query('SELECT * FROM "Baker"."products" WHERE day_of_week = $1', [day_of_week]);
-
-        if (result.rows.length === 0) {
-          throw new Error('Failed to fetch products, no products to fetch');
-        }
-
-        return result.rows;
+        return productAccess.productsByDayOfWeek(day_of_week.toString())
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch products, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch products, unexpected error occurred')
       }
     },
     getProduct: async (_parent: unknown, { id }: ID) => {
@@ -52,19 +31,9 @@ export const productResolvers = {
         if (CheckNumericField(id,false,false, false).length > 0) {
           throw new Error(`Failed to fetch product, ${id} is an invalid id`);
         }
-
-        const result = await query('SELECT * FROM "Baker"."products" WHERE id = $1', [id.toString()]);
-
-        if (result.rows.length === 0) {
-          throw new Error(`Failed to fetch product, no product with id ${id} exists`);
-        }
-
-        return result.rows[0];
+        return productAccess.productById(id)
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to fetch product, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to fetch product, unexpected error occurred')
       }
     },
   },
@@ -83,21 +52,9 @@ export const productResolvers = {
           }
         }
         ValidateProductInput(product)
-        const productRepository = AppDataSource.getRepository(products);
-        
-        const newProduct = productRepository.create({
-          product_name: product.product_name,
-          price: product.price,
-          image: product.image,
-          day_of_week: product.day_of_week,
-        });
-
-        return productRepository.save(newProduct);
+        return productAccess.createProducts(product)
       } catch (err) {
-        if (err instanceof Error && !err.message.includes('Database')) {
-          throw new Error(err.message)
-        }
-        throw new Error('Failed to create product, unexpected error occurred');
+        databaseErrorResolver(err, 'Failed to create product, unexpected error occurred')
       }
     },
   },

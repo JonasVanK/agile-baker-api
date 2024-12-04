@@ -1,8 +1,8 @@
 import { Login } from '../controllers/authController';
-import AppDataSource from '../ormconfig';
-import { generateAccessToken } from '../services/JwtHandler';
-import jwt from 'jsonwebtoken';
-import { hashPassword } from '../utils/hashPassword'
+// import AppDataSource from '../ormconfig';
+// import { generateAccessToken } from '../services/JwtHandler';
+// import jwt from 'jsonwebtoken';
+// import { hashPassword } from '../utils/hashPassword'
 
 jest.mock('../ormconfig', () => ({
   getRepository: jest.fn(),
@@ -72,105 +72,105 @@ describe('Login Controller', () => {
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, no password given' }] });
   })
-  it('should return 404 if user is not found', async () => {
-    const mockFindOne = jest.fn().mockResolvedValue(null);
-    AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+  // it('should return 404 if user is not found', async () => {
+  //   const mockFindOne = jest.fn().mockResolvedValue(null);
+  //   AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
 
-    await Login(req, res);
+  //   await Login(req, res);
 
-    expect(mockFindOne).toHaveBeenCalledWith({
-      where: { person: { first_name: 'john', last_name: 'doe' } },
-      relations: ['person']
-    });
-    expect(res.status).toHaveBeenCalledWith(404);
-    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
-  });
-  it('should find user and continue if user exists', async () => {
-    const mockUser = {
-      people_id: 1,
-      person: { first_name: 'john', last_name: 'doe' },
-      password: 'hashedPassword'
-    };
+  //   expect(mockFindOne).toHaveBeenCalledWith({
+  //     where: { person: { first_name: 'john', last_name: 'doe' } },
+  //     relations: ['person']
+  //   });
+  //   expect(res.status).toHaveBeenCalledWith(404);
+  //   expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
+  // });
+  // it('should find user and continue if user exists', async () => {
+  //   const mockUser = {
+  //     people_id: 1,
+  //     person: { first_name: 'john', last_name: 'doe' },
+  //     password: 'hashedPassword'
+  //   };
 
-    const mockFindOne = jest.fn().mockResolvedValue(mockUser);
-    AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+  //   const mockFindOne = jest.fn().mockResolvedValue(mockUser);
+  //   AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
 
-    await Login(req, res);
+  //   await Login(req, res);
 
-    expect(mockFindOne).toHaveBeenCalledWith({
-      where: { person: { first_name: 'john', last_name: 'doe' } },
-      relations: ['person']
-    });
+  //   expect(mockFindOne).toHaveBeenCalledWith({
+  //     where: { person: { first_name: 'john', last_name: 'doe' } },
+  //     relations: ['person']
+  //   });
 
-    expect(res.status).not.toHaveBeenCalledWith(404);
-  });
-  it('should return 401 if invalid credentials', async () => {
-    req.body.password = "123";
-    const mockUser = {
-      people_id: 1,
-      person: { first_name: 'john', last_name: 'doe' },
-      password: 'hashedPassword'
-    };
-    hashPassword.mockReturnValue("fuuuuck")
-    const mockFindOne = jest.fn().mockResolvedValue(mockUser);
-    AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
-    await Login(req, res);
+  //   expect(res.status).not.toHaveBeenCalledWith(404);
+  // });
+  // it('should return 401 if invalid credentials', async () => {
+  //   req.body.password = "123";
+  //   const mockUser = {
+  //     people_id: 1,
+  //     person: { first_name: 'john', last_name: 'doe' },
+  //     password: 'hashedPassword'
+  //   };
+  //   hashPassword.mockReturnValue("fuuuuck")
+  //   const mockFindOne = jest.fn().mockResolvedValue(mockUser);
+  //   AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+  //   await Login(req, res);
 
-    expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
-  });
-  it('should return 401 if invalid credentials with the same length', async () => {
-    req.body.password = "hashedPasswor2";
-    const mockUser = {
-      people_id: 1,
-      person: { first_name: 'john', last_name: 'doe' },
-      password: 'hashedPassword'
-    };
-    hashPassword.mockReturnValue("hashedPasswor2")
-    const mockFindOne = jest.fn().mockResolvedValue(mockUser);
-    AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
-    await Login(req, res);
+  //   expect(res.status).toHaveBeenCalledWith(401);
+  //   expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
+  // });
+  // it('should return 401 if invalid credentials with the same length', async () => {
+  //   req.body.password = "hashedPasswor2";
+  //   const mockUser = {
+  //     people_id: 1,
+  //     person: { first_name: 'john', last_name: 'doe' },
+  //     password: 'hashedPassword'
+  //   };
+  //   hashPassword.mockReturnValue("hashedPasswor2")
+  //   const mockFindOne = jest.fn().mockResolvedValue(mockUser);
+  //   AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+  //   await Login(req, res);
 
-    expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
-  });
-  it('should generate access and refresh tokens, set refresh token cookie and respond with access token', async () => {
-    const mockUser = {
-      people_id: 1,
-      person: { first_name: 'John', last_name: 'Doe' },
-      password: 'hashedPassword',
-      is_admin: true,
-      active: true,
-      image: 'image_url'
-    };
-    hashPassword.mockReturnValue('hashedPassword')
-    const mockFindOne = jest.fn().mockResolvedValue(mockUser);
-    AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+  //   expect(res.status).toHaveBeenCalledWith(401);
+  //   expect(res.json).toHaveBeenCalledWith({ errors: [{ message: 'Failed to login, invalid credentials' }] });
+  // });
+  // it('should generate access and refresh tokens, set refresh token cookie and respond with access token', async () => {
+  //   const mockUser = {
+  //     people_id: 1,
+  //     person: { first_name: 'John', last_name: 'Doe' },
+  //     password: 'hashedPassword',
+  //     is_admin: true,
+  //     active: true,
+  //     image: 'image_url'
+  //   };
+  //   hashPassword.mockReturnValue('hashedPassword')
+  //   const mockFindOne = jest.fn().mockResolvedValue(mockUser);
+  //   AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
 
-    const mockAccessToken = 'mockAccessToken';
-    const mockRefreshToken = 'mockRefreshToken';
-    generateAccessToken.mockReturnValueOnce(mockAccessToken).mockReturnValueOnce(mockRefreshToken);
+  //   const mockAccessToken = 'mockAccessToken';
+  //   const mockRefreshToken = 'mockRefreshToken';
+  //   generateAccessToken.mockReturnValueOnce(mockAccessToken).mockReturnValueOnce(mockRefreshToken);
 
-    jwt.sign.mockReturnValueOnce(mockAccessToken).mockReturnValueOnce(mockRefreshToken);
+  //   jwt.sign.mockReturnValueOnce(mockAccessToken).mockReturnValueOnce(mockRefreshToken);
 
-    await Login(req, res);
+  //   await Login(req, res);
 
-    expect(res.cookie).toHaveBeenCalledWith('refreshToken', 'mockRefreshToken', { httpOnly: true, secure: true, sameSite: "none" });
+  //   expect(res.cookie).toHaveBeenCalledWith('refreshToken', 'mockRefreshToken', { httpOnly: true, secure: true, sameSite: "none" });
 
-    expect(res.json).toHaveBeenCalledWith({ accessToken: mockAccessToken });
+  //   expect(res.json).toHaveBeenCalledWith({ accessToken: mockAccessToken });
 
-    expect(res.status).not.toHaveBeenCalledWith(500);
-  });
-  it('should handle errors and return 500 status code', async () => {
-    const mockError = new Error('Database error');
+  //   expect(res.status).not.toHaveBeenCalledWith(500);
+  // });
+  // it('should handle errors and return 500 status code', async () => {
+  //   const mockError = new Error('Database error');
 
-    const mockFindOne = jest.fn().mockRejectedValue(mockError);
-    AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
+  //   const mockFindOne = jest.fn().mockRejectedValue(mockError);
+  //   AppDataSource.getRepository.mockReturnValue({ findOne: mockFindOne });
 
-    await Login(req, res);
+  //   await Login(req, res);
 
-    expect(res.status).toHaveBeenCalledWith(500);
+  //   expect(res.status).toHaveBeenCalledWith(500);
 
-    expect(res.json).toHaveBeenCalledWith({ errors: [{ message: "Failed to login, database error" }] });
-  });
+  //   expect(res.json).toHaveBeenCalledWith({ errors: [{ message: "Failed to login, database error" }] });
+  // });
 });

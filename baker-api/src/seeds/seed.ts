@@ -8,6 +8,7 @@ import { orders } from '../entities/ordersEntity';
 import { default_orders } from '../entities/defaultOrdersEntity';
 import { default_order_has_products } from '../entities/defaultOrderHasProductsEntity';
 import { order_has_products } from '../entities/orderHasProductsEntity';
+import { WeekDay } from '../types';
 
 async function seedPeople() {
     const peopleRepository = AppDataSource.getRepository(people);
@@ -31,11 +32,11 @@ async function seedPeople() {
 async function seedProducts() {
     const productRepository = AppDataSource.getRepository(products);
     const productsData = [
-        { product_name: 'Bread', price: 2.5, image: 'bread.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { product_name: 'Croissant', price: 1.2, image: 'croissant.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { product_name: 'Baguette', price: 1.8, image: 'baguette.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { product_name: 'Muffin', price: 2.0, image: 'muffin.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { product_name: 'Cake', price: 10.0, image: 'cake.png', day_of_week: 'monday' as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' }
+        { product_name: 'Bread', price: 2.5, image: 'bread.png', day_of_week: WeekDay.monday },
+        { product_name: 'Croissant', price: 1.2, image: 'croissant.png', day_of_week: WeekDay.monday },
+        { product_name: 'Baguette', price: 1.8, image: 'baguette.png', day_of_week: WeekDay.monday },
+        { product_name: 'Muffin', price: 2.0, image: 'muffin.png', day_of_week: WeekDay.monday },
+        { product_name: 'Cake', price: 10.0, image: 'cake.png', day_of_week: WeekDay.monday }
     ];
     const productsEntities = productsData.map(data => productRepository.create(data));
     await productRepository.save(productsEntities);
@@ -120,9 +121,9 @@ async function seedDefaultOrders() {
     }
 
     const defaultOrdersData = [
-        { site: mainBakery, day_of_week: "monday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { site: downtownBranch, day_of_week: "tuesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
-        { site: uptownBranch, day_of_week: "wednesday" as 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' },
+        { site: mainBakery, day_of_week: WeekDay.monday },
+        { site: downtownBranch, day_of_week: WeekDay.tuesday },
+        { site: uptownBranch, day_of_week: WeekDay.wednesday },
     ];
 
     const defaultOrderEntities = defaultOrdersData.map(data => defaultOrderRepository.create(data));

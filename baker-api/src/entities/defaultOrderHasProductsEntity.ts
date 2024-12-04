@@ -17,9 +17,9 @@ export class default_order_has_products {
 
     @ManyToOne(() => products)
     @JoinColumn({ name: "products_id" })
-    product: number;
+    product: products;
 
     @ManyToOne(() => default_orders)
     @JoinColumn({ name: "default_orders_id" })
-    defaultOrder: number;
+    defaultOrder: default_orders;
 }

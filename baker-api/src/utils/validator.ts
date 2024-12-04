@@ -17,7 +17,7 @@ export const CheckNumericField = (
   const errors: string[] = [];
   if (IsNull(input)) {
     errors.push("Input can't be null");
-  } else if (typeof input !== "number") {
+  } else if (isNaN(+input)) {
     errors.push("Input can't be a string");
   } else {
     if (!isFloat && IsFloat(input)) {
@@ -411,7 +411,7 @@ export const ValidateOrderInput = (order: OrderInput) => {
 
 export const ValidateProductInput = (product: ProductInput) => {
   try {
-    CheckDayOfWeek(product.day_of_week);
+    CheckDayOfWeek(product.day_of_week.toString());
   } catch (err) {
     if (err instanceof Error) {
       throw new Error(
