@@ -91,7 +91,7 @@ linter:
   before_script:
     - cd baker-api
   script:
-    - npm install
+    - npm install --legacy-peer-deps
     - npm run lint
   artifacts:
     reports:
@@ -198,7 +198,7 @@ code_tests:
     - "bakkerijRunner"
   before_script:
     - cd baker-api
-    - npm install
+    - npm install --legacy-peer-deps
     - cp .env.example .env
     - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
   script:
@@ -219,7 +219,7 @@ db_reset:
   image: $NODE_IMAGE
   before_script:
     - cd baker-api
-    - npm install
+    - npm install --legacy-peer-deps
     - cp .env.example .env
     - echo $DB_PASS > pass.txt
     - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
