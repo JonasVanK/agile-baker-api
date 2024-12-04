@@ -37,6 +37,11 @@ export interface Order {
   employees_handled_order: EmployeeInOrder | null;
   products: Product[];
 }
+export interface OrderHasProductInput {
+    orderId: number
+    productId: number
+    amount: number
+}
 interface EmployeeInOrder {
   people_id: number;
   is_admin: boolean;

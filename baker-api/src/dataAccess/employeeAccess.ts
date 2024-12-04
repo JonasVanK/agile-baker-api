@@ -39,9 +39,7 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
     id: number
   ): Promise<EmployeeReturnType | undefined> => {
     const result = await this.employeeRepository.findOne({
-      relations: {
-        person: true,
-      },
+      relations: ["person"],
       where: { people_id: id },
       select: {
         people_id: true,
@@ -55,7 +53,7 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
         },
       },
     });
-    if (result) {
+    if (result?.image) {
       return this.mapper.employeeMapper(result);
     }
     return undefined;
@@ -94,7 +92,7 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
   ): Promise<EmployeeReturnType | undefined> => {
     const firstName = employee.first_name.toLowerCase();
     const lastName = employee.last_name.toLowerCase();
-    const existPerson = await this.createPersonIfNotExists(firstName, lastName)
+    const existPerson = await this.createPersonIfNotExists(firstName, lastName);
     employee.password = hashPassword(
       employee.password,
       existPerson?.id + "_" + existPerson?.first_name
@@ -126,14 +124,14 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
       firstName,
       lastName
     );
-    if (existPerson === null) {
+    if (!existPerson) {
       existPerson = await personAccess.createPerson({
         firstName,
         lastName,
       });
     } else {
       const existEmployee = await this.employeeById(existPerson.id);
-      if (existEmployee !== null)
+      if (existEmployee)
         throw new Error(
           "Failed to create employee, person already is an employee"
         );

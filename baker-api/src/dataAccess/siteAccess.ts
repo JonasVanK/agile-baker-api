@@ -36,7 +36,6 @@ export class SiteAccessImplementation implements SiteAccessInterface {
     deleteSite = async (id: number): Promise<Site | undefined> => {
         return await this.manager.transaction(async () => {
             const site = await this.siteById(id);
-
             if (!site) {
                 throw new Error('Failed to delete site, site not found');
             }

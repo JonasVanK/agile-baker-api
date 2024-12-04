@@ -5,6 +5,8 @@ import {
   EmployeeInput,
   EmployeeReturnType,
   Order,
+  OrderHasProductInput,
+  OrderInput,
   People,
   PeopleInput,
   ProductInput,
@@ -40,6 +42,7 @@ export interface OrderAccessInterface {
   orderById(id: number): Promise<Order | undefined>;
   orders(): Promise<Order[] | undefined>
   ordersByDate(date: string): Promise<Order[] | undefined>
+  createOrder(order: OrderInput): Promise<Order | undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>
 }
 export interface PersonAccessInterface {
@@ -61,4 +64,7 @@ export interface SiteAccessInterface {
   sites(): Promise<Site[] | undefined>;
   createSite(site: SiteInput): Promise<Site | undefined>;
   deleteSite(id: number): Promise<Site | undefined>;
+}
+export interface OrderHasProductsAccessInterface {
+    createOrderHasProduct(orderHasProduct: OrderHasProductInput): Promise<void>
 }
