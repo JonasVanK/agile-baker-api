@@ -25,5 +25,8 @@ app.use('/voyager', voyagerMiddleware({ endpointUrl: '/graphql',displayOptions: 
     rootType: 'Query',
     sortByAlphabet: true,
   }, }));
+app.get('/healthCheck', (req, res) => {
+    res.status(200).send("Healthy");
+});
 
 export default app;

@@ -12,7 +12,7 @@ export class ProductAccessImplementation implements ProductAccessInterface {
             product_name: product.product_name,
             price: product.price,
             image: product.image,
-            day_of_week: product.day_of_week,
+            day_of_week: product.day_of_week.toString(),
           });
           return this.productRepository.save(newProduct);
     }
@@ -35,7 +35,7 @@ export class ProductAccessImplementation implements ProductAccessInterface {
     }
     productsByDayOfWeek = async(dayOfWeek: string): Promise<products[] | undefined> => {
         const numericValue = WeekDay[dayOfWeek as keyof typeof WeekDay];
-        const result = await this.productRepository.find({where:{day_of_week: numericValue}});
+        const result = await this.productRepository.find({where:{day_of_week: numericValue.toString()}});
 
         if (result.length === 0) {
           throw new Error('Failed to fetch products, no products to fetch');

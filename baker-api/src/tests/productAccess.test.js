@@ -103,7 +103,7 @@ describe('ProductAccessImplementation', () => {
       const result = await productAccess.productsByDayOfWeek('monday');
 
       expect(result).toEqual(mockProducts);
-      expect(productRepository.find).toHaveBeenCalledWith({ where: { day_of_week: WeekDay.monday } });
+      expect(productRepository.find).toHaveBeenCalledWith({ where: { day_of_week: WeekDay.monday.toString() } });
     });
 
     it('should throw an error if no products are found for the given day of week', async () => {
