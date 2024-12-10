@@ -1,6 +1,5 @@
 import { ObjectType } from "type-graphql";
 import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
-import { WeekDay } from "../types";
 
 @ObjectType()
 @Entity({ schema: "Baker", name: "products" })
@@ -18,6 +17,6 @@ export class products {
     image: string;
 
     @Column()
-    day_of_week: WeekDay;
+    day_of_week: string;
     
 }
