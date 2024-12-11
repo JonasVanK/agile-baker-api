@@ -189,6 +189,11 @@ export const orderShema = buildSchema(`
         Haal bestellingen op voor een specifieke datum.
         """
         getOrdersByDate(date: String!): [Order]!
+
+        """
+        Haal bestellingen op voor een specifieke site.
+        """
+        getOrdersBySite(id: ID!): [Order]!
     }
 
     """

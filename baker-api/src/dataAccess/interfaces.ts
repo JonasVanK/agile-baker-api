@@ -41,6 +41,7 @@ export interface EmployeeAccessInterface {
 export interface OrderAccessInterface {
   orderById(id: number): Promise<Order | undefined>;
   orders(): Promise<Order[] | undefined>
+  orderBySite(id: number): Promise<Order[] | undefined>
   ordersByDate(date: string): Promise<Order[] | undefined>
   createOrder(order: OrderInput): Promise<Order | undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>

@@ -33,6 +33,16 @@ export const orderResolvers = {
         databaseErrorResolver(err, 'Failed to fetch orders, unexpected error occurred')
       }
     },
+    getOrdersBySite: async (_parent: unknown, {id}: ID) => {
+      try{
+        if (CheckNumericField(id, false, false, false).length > 0) {
+          throw new Error(`Failed to fetch orders, ${id} is an invalid id`);
+        }
+        return orderAccess.orderBySite(id)
+      } catch (err) {
+        databaseErrorResolver(err, 'Failed to fetch orders, unexpected error occurred')
+      }
+    },
     getOrder: async (_parent: unknown, { id }: ID) => {
       try {
         if (CheckNumericField(id, false, false, false).length > 0) {
