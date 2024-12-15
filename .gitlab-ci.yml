@@ -52,14 +52,14 @@ workflow:
         BACKEND_PORT: $BACKEND_PORT_PRODUCTION
         FRONTEND_ORIGIN: $FRONTEND_ORIGIN_PRODUCTION
     - when: always
-      variables:
-        DB_NAME: $DB_NAME_STAGING
-        DB_PASS: $DB_PASS_STAGING
-        DB_USER: $DB_USER_STAGING
-        DB_HOST: $DB_HOST_STAGING
-        DB_PORT: $DB_PORT_STAGING
-        BACKEND_PORT: $BACKEND_PORT_STAGING
-        FRONTEND_ORIGIN: $FRONTEND_ORIGIN_STAGING
+      # variables:
+      #   DB_NAME: $DB_NAME_STAGING
+      #   DB_PASS: $DB_PASS_STAGING
+      #   DB_USER: $DB_USER_STAGING
+      #   DB_HOST: $DB_HOST_STAGING
+      #   DB_PORT: $DB_PORT_STAGING
+      #   BACKEND_PORT: $BACKEND_PORT_STAGING
+      #   FRONTEND_ORIGIN: $FRONTEND_ORIGIN_STAGING
 
 include:
   - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@0.1.0
@@ -136,7 +136,6 @@ aws_data_scrape:
     paths:
       - ./terraform/vars.sh
   rules:
-    - when: always
     - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
 
 build_image:
@@ -318,5 +317,4 @@ deploy_to_aws:
     - aws ecs register-task-definition --cli-input-json file://./task.json
     - aws ecs update-service --cluster $AWS_CLUSTER --service $BACKEND_SERVICE --task-definition $BACKEND_TASK_FAMIY
   rules:
-    - when: always
     - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
