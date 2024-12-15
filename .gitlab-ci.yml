@@ -129,10 +129,10 @@ aws_data_scrape:
     - export AWS_CLUSTER=$(terraform output -raw cluster)
     - echo "export AWS_CLUSTER=$AWS_CLUSTER" >> vars.sh
     - export CREDENTIALS_ARN=$(terraform output -raw secret_arn)
-    - echo "export CREDENTIALS_ARN=$CREDENTIALS_ARN"
+    - echo "export CREDENTIALS_ARN=$CREDENTIALS_ARN" >> vars.sh
   artifacts:
     paths:
-      - vars.sh
+      - ./terraform/vars.sh
   rules:
     - when: always
     - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
