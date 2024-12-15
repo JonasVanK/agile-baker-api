@@ -287,11 +287,6 @@ deploy_to_aws:
   before_script:
     - . ./terraform/vars.sh
     - cp ./terraform/backend_template.json ./task.json
-    - aws configure
-    - $AWS_ACCESS_KEY_ID
-    - $AWS_SECRET_ACCESS_KEY
-    - $AWS_DEFAULT_REGION
-    - json
   script:
     - >
       sed -i "s|^\"name\".*|\"name\": \"Backend\",|" task.json
