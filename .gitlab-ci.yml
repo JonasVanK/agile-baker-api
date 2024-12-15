@@ -303,7 +303,7 @@ deploy_to_aws:
     - >
       sed -i "s|^\"family\".*|\"family\": \"$BACKEND_TASK_FAMIY\"|" task.json
     - >
-      sed -i "s|^\"awslogs-region\".*|\"awslogs-region\": \"eu-west-3\"|" task.json
+      sed -i "s|^\"awslogs-region\".*|\"awslogs-region\": \"eu-west-3\",|" task.json
     - cat task.json
     #- aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
   rules:
