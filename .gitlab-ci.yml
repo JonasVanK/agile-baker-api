@@ -287,6 +287,11 @@ deploy_to_aws:
   before_script:
     - . ./terraform/vars.sh
     - cp ./terraform/backend_template.json ./task.json
+    - aws configure
+    - $AWS_ACCESS_KEY_ID
+    - $AWS_SECRET_ACCESS_KEY
+    - $AWS_DEFAULT_REGION
+    - json
   script:
     - >
       sed -i "s|^\"name\".*|\"name\": \"Backend\",|" task.json
@@ -311,7 +316,7 @@ deploy_to_aws:
     - >
       sed -i "s|^\"taskRoleArn\".*|\"taskRoleArn\": \"$EXECUTION_ROLE_ARN\"|" task.json
     - cat task.json
-    #- aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
+    - aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
   rules:
     - when: always
     - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
