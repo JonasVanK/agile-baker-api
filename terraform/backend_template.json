@@ -31,5 +31,7 @@
 }
 }
 ],
-"family": 
+"family": ,
+"executionRoleArn": ,
+"taskRoleArn":
 }

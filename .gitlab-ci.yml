@@ -130,6 +130,8 @@ aws_data_scrape:
     - echo "export AWS_CLUSTER=$AWS_CLUSTER" >> vars.sh
     - export CREDENTIALS_ARN=$(terraform output -raw secret_arn)
     - echo "export CREDENTIALS_ARN=$CREDENTIALS_ARN" >> vars.sh
+    - export EXECUTION_ROLE_ARN=$(terraform output -raw task_role_arn)
+    - echo "export EXECUTION_ROLE_ARN=$EXECUTION_ROLE_ARN"
   artifacts:
     paths:
       - ./terraform/vars.sh
@@ -301,9 +303,13 @@ deploy_to_aws:
     - >
       sed -i "s|^\"hostPort\".*|\"hostPort\": $BACKEND_PORT,|" task.json
     - >
-      sed -i "s|^\"family\".*|\"family\": \"$BACKEND_TASK_FAMIY\"|" task.json
+      sed -i "s|^\"family\".*|\"family\": \"$BACKEND_TASK_FAMIY\",|" task.json
     - >
       sed -i "s|^\"awslogs-region\".*|\"awslogs-region\": \"eu-west-3\",|" task.json
+    - >
+      sed -i "s|^\"executionRoleArn\".*|\"executionRoleArn\": \"$EXECUTION_ROLE_ARN\",|" task.json
+    - >
+      sed -i "s|^\"taskRoleArn\".*|\"taskRoleArn\": \"$EXECUTION_ROLE_ARN\"|" task.json
     - cat task.json
     #- aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
   rules:
