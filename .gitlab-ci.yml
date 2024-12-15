@@ -310,7 +310,7 @@ deploy_to_aws:
       sed -i "s|^\"executionRoleArn\".*|\"executionRoleArn\": \"$EXECUTION_ROLE_ARN\",|" task.json
     - >
       sed -i "s|^\"taskRoleArn\".*|\"taskRoleArn\": \"$EXECUTION_ROLE_ARN\"|" task.json
-    - cat task.json
+    #- cat task.json
     - aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
   rules:
     - when: always

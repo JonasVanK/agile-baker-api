@@ -8,7 +8,6 @@
 },
 "cpu": ,
 "memory": ,
-"networkMode": "awsvpc",
 "logConfiguration": {
 "logDriver": "awslogs",
 "options": {
@@ -25,10 +24,7 @@
 "appProtocol": "http"
 }
 ],
-"essential": true,
-"restartPolicy": {
-"enabled": true
-}
+"essential": true
 }
 ],
 "family": ,
