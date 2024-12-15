@@ -28,5 +28,11 @@
 ],
 "family": ,
 "executionRoleArn": ,
-"taskRoleArn":
+"taskRoleArn": ,
+"requiresCompatibilities": [
+"FARGATE"
+],
+"networkMode": "awsvpc",
+"fargatecpu": ,
+"fargatememory": 
 }

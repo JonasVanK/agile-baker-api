@@ -167,6 +167,7 @@ build_image:
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
   rules:
+    - when: always
     - if: $CI_PIPELINE_SOURCE == 'schedule'
       when: never
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'dev' || $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
@@ -310,9 +311,13 @@ deploy_to_aws:
       sed -i "s|^\"executionRoleArn\".*|\"executionRoleArn\": \"$EXECUTION_ROLE_ARN\",|" task.json
     - >
       sed -i "s|^\"taskRoleArn\".*|\"taskRoleArn\": \"$EXECUTION_ROLE_ARN\"|" task.json
+    - >
+      sed -i "s|^\"fargatecpu\".*|\"cpu\": \"$BACKEND_CPU\",|" task.json
+    - >
+      sed -i "s|^\"fargatememory\".*|\"memory\": \"$BACKEND_MEMORY\"|" task.json
     #- cat task.json
     - aws ecs register-task-definition --cli-input-json file://./task.json
-    - aws ecs update-service --service "$BACKEND_SERVICE" --task-definition "$BACKEND_TASK_FAMIY"
+    - aws ecs update-service --cluster $AWS_CLUSTER --service $BACKEND_SERVICE --task-definition $BACKEND_TASK_FAMIY
   rules:
     - when: always
     - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
