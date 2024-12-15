@@ -111,7 +111,7 @@ linter:
 
 aws_data_scrape:
   stage: AWS-data-scrape
-  image: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/infra/ubuntu
+  image: hashicorp/terraform:latest
   tags:
     - $RUNNER_TAG
   before_script:
