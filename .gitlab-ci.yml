@@ -282,14 +282,22 @@ deploy_to_aws:
     - . ./vars.sh
     - cp ./terraform/backend_template.json ./task.json
   script:
-    - sed -i "s|^\"name\".*|\"name\": \"Backend\",|" task.json
-    - sed -i "s|^\"image\".*|\"image\": \"$IMAGE_NAME\",|" task.json
-    - sed -i "s|^\"credentialsParameter\".*|\"credentialsParameter\": \"$CREDENTIALS_ARN\"|" task.json
-    - sed -i "s|^\"cpu\".*|\"cpu\": $BACKEND_CPU,|" task.json
-    - sed -i "s|^\"memory\".*|\"memory\": $BACKEND_MEMORY,|" task.json
-    - sed -i "s|^\"containerPort\".*|\"containerPort\": $BACKEND_PORT,|" task.json
-    - sed -i "s|^\"hostPort\".*|\"hostPort\": $BACKEND_PORT,|" task.json
-    - sed -i "s|^\"family\".*|\"family\": \"$BACKEND_TASK_FAMIY\"|" task.json
+    - >
+      sed -i "s|^\"name\".*|\"name\": \"Backend\",|" task.json
+    - >
+      sed -i "s|^\"image\".*|\"image\": \"$IMAGE_NAME\",|" task.json
+    - >
+      sed -i "s|^\"credentialsParameter\".*|\"credentialsParameter\": \"$CREDENTIALS_ARN\"|" task.json
+    - >
+      sed -i "s|^\"cpu\".*|\"cpu\": $BACKEND_CPU,|" task.json
+    - >
+      sed -i "s|^\"memory\".*|\"memory\": $BACKEND_MEMORY,|" task.json
+    - >
+      sed -i "s|^\"containerPort\".*|\"containerPort\": $BACKEND_PORT,|" task.json
+    - >
+      sed -i "s|^\"hostPort\".*|\"hostPort\": $BACKEND_PORT,|" task.json
+    - >
+      sed -i "s|^\"family\".*|\"family\": \"$BACKEND_TASK_FAMIY\"|" task.json
     - cat task.json
     #- aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
   rules:
