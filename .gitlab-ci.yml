@@ -294,4 +294,4 @@ deploy_to_aws:
     #- aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
   rules:
     - when: always
-    - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH = 'production'
+    - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
