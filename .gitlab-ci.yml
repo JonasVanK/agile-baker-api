@@ -131,7 +131,7 @@ aws_data_scrape:
     - export CREDENTIALS_ARN=$(terraform output -raw secret_arn)
     - echo "export CREDENTIALS_ARN=$CREDENTIALS_ARN" >> vars.sh
     - export EXECUTION_ROLE_ARN=$(terraform output -raw task_role_arn)
-    - echo "export EXECUTION_ROLE_ARN=$EXECUTION_ROLE_ARN"
+    - echo "export EXECUTION_ROLE_ARN=$EXECUTION_ROLE_ARN" >> vars.sh
   artifacts:
     paths:
       - ./terraform/vars.sh
@@ -311,7 +311,7 @@ deploy_to_aws:
     - >
       sed -i "s|^\"taskRoleArn\".*|\"taskRoleArn\": \"$EXECUTION_ROLE_ARN\"|" task.json
     - cat task.json
-    #- aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
+    - aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
   rules:
     - when: always
     - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
