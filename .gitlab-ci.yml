@@ -311,7 +311,7 @@ deploy_to_aws:
     - >
       sed -i "s|^\"taskRoleArn\".*|\"taskRoleArn\": \"$EXECUTION_ROLE_ARN\"|" task.json
     - cat task.json
-    - aws ecs register-task-definition --cli-input-json file://./terraform/backend_template.json
+    - aws ecs register-task-definition --cli-input-json file://./task.json
   rules:
     - when: always
     - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
