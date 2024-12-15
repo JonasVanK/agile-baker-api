@@ -13,7 +13,7 @@
 "logDriver": "awslogs",
 "options": {
 "awslogs-group": "/ecs/backend",
-"awslogs-region": "${aws_region}",
+"awslogs-region": ,
 "awslogs-stream-prefix": "ecs"
 }
 },
