@@ -309,7 +309,7 @@ deploy_to_aws:
     - >
       sed -i "s|^\"executionRoleArn\".*|\"executionRoleArn\": \"$EXECUTION_ROLE_ARN\",|" task.json
     - >
-      sed -i "s|^\"taskRoleArn\".*|\"taskRoleArn\": \"$EXECUTION_ROLE_ARN\"|" task.json
+      sed -i "s|^\"taskRoleArn\".*|\"taskRoleArn\": \"$EXECUTION_ROLE_ARN\",|" task.json
     - >
       sed -i "s|^\"fargatecpu\".*|\"cpu\": \"$BACKEND_CPU\",|" task.json
     - >
