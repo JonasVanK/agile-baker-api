@@ -115,11 +115,11 @@ aws_data_scrape:
   tags:
     - $RUNNER_TAG
   before_script:
+    - cd terraform
     - apt-get update && apt-get install -y wget unzip 
     - wget https://releases.hashicorp.com/terraform/1.10.2/terraform_1.10.2_linux_amd64.zip
     - unzip terraform_1.10.2_linux_amd64.zip
     - mv terraform /usr/local/bin/
-    - cd terraform
     - terraform init
   script:
     - export BACKEND_TASK_FAMILY=$(terraform output -raw backend_task_family)
