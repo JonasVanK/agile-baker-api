@@ -283,7 +283,7 @@ deploy_to_aws:
   stage: deploy-to-aws
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   before_script:
-    - . ./vars.sh
+    - . ./terraform/vars.sh
     - cp ./terraform/backend_template.json ./task.json
   script:
     - >
