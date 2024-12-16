@@ -15,13 +15,12 @@ variables:
 
 
 stages:
-  - build
   - create_jump_host
   - run_migrations_and_seeders
   - delete_jump_host
   - lint
   - AWS-data-scrape
-
+  - build
   - test
   - deploy-to-aws
   - push-to-gcp
@@ -333,7 +332,6 @@ build_ubuntu_with_terraform_image:
     - docker build  -f Dockerfile-ubuntu-with-terraform  -t $UBUNTU_WITH_TERRAFORM_IMAGE .
     - docker push $UBUNTU_WITH_TERRAFORM_IMAGE
   rules:
-    - when: always
     - changes: 
       - Dockerfile-ubuntu-with-terraform
 
@@ -341,7 +339,7 @@ create_jump_host:
   stage: create_jump_host
   image: $UBUNTU_WITH_TERRAFORM_IMAGE
   before_script:
-    - cd AWS/'Fill in database'
+    - cd terraform/'Fill in database'
     - echo "access_key=\"$ACCESS_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
     - echo " secret_key=\"$SECRET_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
     - sed -i "/^region=/ s/\$/$AWS_DEFAULT_REGION/" .env
