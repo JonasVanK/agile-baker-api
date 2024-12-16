@@ -2,6 +2,7 @@ variables:
   NODE_IMAGE: node:23.1.0
   DOCKER_IMAGE: docker:27.1
   AWS_IMAGE: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:v0.3.11
+  UBUNTU_WITH_TERRAFORM_IMAGE: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/infra/ubuntu
   RUNNER_TAG: "bakkerijRunner"
   IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH:$CI_COMMIT_SHORT_SHA
   IMAGE_NAME_LOCAL: $CI_REGISTRY_IMAGE/local
@@ -14,6 +15,9 @@ variables:
 
 
 stages:
+  - create_jump_host
+  - run_migrations_and_seeders
+  - delete_jump_host
   - lint
   - AWS-data-scrape
   - build
@@ -22,6 +26,7 @@ stages:
   - push-to-gcp
   - deploy-to-gcp
   - db_reset
+  
 
 workflow:
   rules:
@@ -34,7 +39,7 @@ workflow:
         DB_PORT: $DB_PORT_DEV
         BACKEND_PORT: $BACKEND_PORT_DEV
         FRONTEND_ORIGIN: $FRONTEND_ORIGIN_DEV
-    - if: $CI_COMMIT_BRANCH == 'staging'
+    - if: $CI_COMMIT_BRANCH == 'staging' ||  $CI_PIPELINE_SOURCE == 'merge_request_event'
       variables:
         DB_NAME: $DB_NAME_STAGING
         DB_PASS: $DB_PASS_STAGING
@@ -312,3 +317,78 @@ deploy_to_aws:
     - aws ecs update-service --cluster $AWS_CLUSTER --service $BACKEND_SERVICE --task-definition $BACKEND_TASK_FAMILY
   rules:
     - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
+
+create_jump_host:
+  stage: create_jump_host
+  image: $UBUNTU_WITH_TERRAFORM_IMAGE
+  before_script:
+    - cd AWS/'Fill in database'
+    - echo "access_key=\"$ACCESS_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
+    - echo " secret_key=\"$SECRET_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
+    - sed -i "/^region=/ s/\$/$AWS_DEFAULT_REGION/" .env
+  script:
+    - echo $DB_PASS > pass.txt
+    - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
+    - echo $CREDENTIALS_GIT_CLONE > git_clone.txt
+    - export GIT_CLONE=$(openssl enc -base64 -d -in git_clone.txt)
+    - export BRANCH=staging # temporarily
+    - sed -i "s|^git clone -b.*|git clone -b $BRANCH $GIT_CLONE|" '../User data/jump-start-db.txt'
+    - echo "" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"/^DB_NAME=/ s/\\\$/$DB_NAME/\" .env" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"/^DB_USER=/ s/\\\$/$DB_USER/\" .env" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"/^DB_PASSWORD=/ s/\\\$/$DB_PASSWORD/\" .env" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"/^DB_HOST=/ s/\\\$/$DB_HOST/\" .env" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"/^DB_PORT=/ s/\\\$/$DB_PORT/\" .env" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"/^TOKEN_SECRET=/ s/\\\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /\" .env" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"/^REFRESH_TOKEN_SECRET=/ s/\\\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /\" .env" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"/^PORT=/ s/\\\$/$BACKEND_PORT/\" .env" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|\" .env" >> '../User data/jump-start-db.txt'
+    - echo "sed -i \"/^DEV_ENV=/ s/\\\$/$CI_COMMIT_BRANCH/\" .env" >> '../User data/jump-start-db.txt'
+    - terraform init
+    - terraform apply -auto-approve 
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
+      changes: 
+        - ../../baker-api/entities/*
+        - ../../baker-api/database/*
+
+run_migrations_and_seeders:
+  stage: run_migrations_and_seeders
+  image: $UBUNTU_WITH_TERRAFORM_IMAGE
+  allow_failure: true
+  before_script:
+    - cd AWS/'Fill in database'
+    - terraform init
+    - PUBLIC_IP=$(terraform output -raw public_ip)
+    - echo $AWS_JUMP_HOST_SSH_KEY > key.txt
+    - base64 -d key.txt > key.pem
+    - chmod 600 key.pem   
+  script:
+    - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run migration:revert"
+    - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run migration:run"
+    - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run seed"
+  retry: 2  
+  timeout: 4m
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
+      changes: 
+        - ../../baker-api/entities/*
+        - ../../baker-api/database/*
+
+delete_jump_host:
+  stage: delete_jump_host
+  image: $UBUNTU_WITH_TERRAFORM_IMAGE
+  before_script:
+    - cd AWS/'Fill in database'
+    - echo "access_key=\"$ACCESS_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
+    - echo " secret_key=\"$SECRET_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
+  script:
+    - terraform apply -destroy -auto-approve 
+  rules:
+    # - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
+      changes: 
+        - ../../baker-api/entities/*
+        - ../../baker-api/database/*
