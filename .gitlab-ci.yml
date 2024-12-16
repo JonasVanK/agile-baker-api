@@ -385,6 +385,7 @@ run_migrations_and_seeders:
     - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run migration:revert"
     - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run migration:run"
     - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run seed"
+  after_script:
     - sleep 120
   retry: 2  
   rules:
