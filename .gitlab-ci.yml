@@ -349,18 +349,18 @@ create_jump_host:
     - echo $CREDENTIALS_GIT_CLONE > git_clone.txt
     - export GIT_CLONE=$(openssl enc -base64 -d -in git_clone.txt)
     - export BRANCH=staging # temporarily
-    - sed -i "s|^git clone -b.*|git clone -b $BRANCH $GIT_CLONE|" User_data/jump-start-db.txt
-    - echo "" >> User_data/jump-start-db.txt
-    - echo "sed -i \"/^DB_NAME=/ s/\\\$/$DB_NAME/\" .env" >> User_data/jump-start-db.txt
-    - echo "sed -i \"/^DB_USER=/ s/\\\$/$DB_USER/\" .env" >> User_data/jump-start-db.txt
-    - echo "sed -i \"/^DB_PASSWORD=/ s/\\\$/$DB_PASSWORD/\" .env" >> User_data/jump-start-db.txt
-    - echo "sed -i \"/^DB_HOST=/ s/\\\$/$DB_HOST/\" .env" >> User_data/jump-start-db.txt
-    - echo "sed -i \"/^DB_PORT=/ s/\\\$/$DB_PORT/\" .env" >> User_data/jump-start-db.txt
-    - echo "sed -i \"/^TOKEN_SECRET=/ s/\\\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /\" .env" >> User_data/jump-start-db.txt
-    - echo "sed -i \"/^REFRESH_TOKEN_SECRET=/ s/\\\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /\" .env" >> User_data/jump-start-db.txt
-    - echo "sed -i \"/^PORT=/ s/\\\$/$BACKEND_PORT/\" .env" >> User_data/jump-start-db.txt
-    - echo "sed -i \"s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|\" .env" >> User_data/jump-start-db.txt
-    - echo "sed -i \"/^DEV_ENV=/ s/\\\$/$CI_COMMIT_BRANCH/\" .env" >> User_data/jump-start-db.txt
+    - sed -i "s|^git clone -b.*|git clone -b $BRANCH $GIT_CLONE|" ../User_data/jump-start-db.txt
+    - echo "" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"/^DB_NAME=/ s/\\\$/$DB_NAME/\" .env" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"/^DB_USER=/ s/\\\$/$DB_USER/\" .env" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"/^DB_PASSWORD=/ s/\\\$/$DB_PASSWORD/\" .env" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"/^DB_HOST=/ s/\\\$/$DB_HOST/\" .env" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"/^DB_PORT=/ s/\\\$/$DB_PORT/\" .env" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"/^TOKEN_SECRET=/ s/\\\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /\" .env" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"/^REFRESH_TOKEN_SECRET=/ s/\\\$/$(openssl rand -base64 12 | sed 's/[&/\]/\\&/g') /\" .env" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"/^PORT=/ s/\\\$/$BACKEND_PORT/\" .env" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|\" .env" >> ../User_data/jump-start-db.txt
+    - echo "sed -i \"/^DEV_ENV=/ s/\\\$/$CI_COMMIT_BRANCH/\" .env" >> ../User_data/jump-start-db.txt
     - terraform init
     - terraform apply -auto-approve 
   rules:
