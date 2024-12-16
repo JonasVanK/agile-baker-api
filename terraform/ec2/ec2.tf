@@ -13,7 +13,7 @@ resource "aws_instance" "jump_host" {
   key_name = "JumpHost"    
   subnet_id = var.subnet_id    
   security_groups = [var.security_group_id]      
-  user_data = file("../User data/jump-start-db.txt")
+  user_data = file("../User_data/jump-start-db.txt")
   associate_public_ip_address = true
   tags = {
     Name = "Jump host"
