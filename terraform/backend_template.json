@@ -11,7 +11,7 @@
 "logConfiguration": {
 "logDriver": "awslogs",
 "options": {
-"awslogs-group": "/ecs/backend",
+"awslogs-group": ,
 "awslogs-region": ,
 "awslogs-stream-prefix": "ecs"
 }
