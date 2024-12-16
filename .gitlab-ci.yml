@@ -2,7 +2,7 @@ variables:
   NODE_IMAGE: node:23.1.0
   DOCKER_IMAGE: docker:27.1
   AWS_IMAGE: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:v0.3.11
-  UBUNTU_WITH_TERRAFORM_IMAGE: registry.gitlab.com/ikdoeict/vakken/opo_agile_team_project/projecten/2425/2425_atp_bakkerij2/infra/ubuntu
+  UBUNTU_WITH_TERRAFORM_IMAGE: $CI_REGISTRY_IMAGE/ubuntu
   RUNNER_TAG: "bakkerijRunner"
   IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH:$CI_COMMIT_SHORT_SHA
   IMAGE_NAME_LOCAL: $CI_REGISTRY_IMAGE/local
@@ -15,12 +15,13 @@ variables:
 
 
 stages:
+  - build
   - create_jump_host
   - run_migrations_and_seeders
   - delete_jump_host
   - lint
   - AWS-data-scrape
-  - build
+
   - test
   - deploy-to-aws
   - push-to-gcp
@@ -317,6 +318,23 @@ deploy_to_aws:
     - aws ecs update-service --cluster $AWS_CLUSTER --service $BACKEND_SERVICE --task-definition $BACKEND_TASK_FAMILY
   rules:
     - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
+
+build_ubuntu_with_terraform_image:
+  stage: build
+  tags:
+    - $RUNNER_TAG
+  image: $DOCKER_IMAGE
+  services:
+    - $DOCKER_IMAGE-dind
+  before_script:
+    - cd Docker
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build  -f Dockerfile-ubuntu-with-terraform  -t $UBUNTU_WITH_TERRAFORM_IMAGE .
+    - docker push $UBUNTU_WITH_TERRAFORM_IMAGE
+  rules:
+    - changes: 
+      - Dockerfile-ubuntu-with-terraform
 
 create_jump_host:
   stage: create_jump_host
