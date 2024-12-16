@@ -333,6 +333,7 @@ build_ubuntu_with_terraform_image:
     - docker build  -f Dockerfile-ubuntu-with-terraform  -t $UBUNTU_WITH_TERRAFORM_IMAGE .
     - docker push $UBUNTU_WITH_TERRAFORM_IMAGE
   rules:
+    - when: always
     - changes: 
       - Dockerfile-ubuntu-with-terraform
 
