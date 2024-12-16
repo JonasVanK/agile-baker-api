@@ -306,7 +306,6 @@ deploy_to_aws:
       sed -i "s|^\"fargatecpu\".*|\"cpu\": \"$BACKEND_CPU\",|" task.json
     - >
       sed -i "s|^\"fargatememory\".*|\"memory\": \"$BACKEND_MEMORY\"|" task.json
-    - cat task.json
     - aws ecs register-task-definition --cli-input-json file://./task.json
     - aws ecs update-service --cluster $AWS_CLUSTER --service $BACKEND_SERVICE --task-definition $BACKEND_TASK_FAMILY
   rules:
