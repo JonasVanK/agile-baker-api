@@ -1,6 +1,7 @@
 variables:
   NODE_IMAGE: node:23.1.0
   DOCKER_IMAGE: docker:27.1
+  AWS_IMAGE: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:v0.3.11
   RUNNER_TAG: "bakkerijRunner"
   IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH:$CI_COMMIT_SHORT_SHA
   IMAGE_NAME_LOCAL: $CI_REGISTRY_IMAGE/local
@@ -274,7 +275,7 @@ db_reset:
 
 deploy_to_aws:
   stage: deploy-to-aws
-  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:v0.3.11
+  image: $AWS_IMAGE
   before_script:
     - . ./terraform/vars.sh
     - cp ./terraform/backend_template.json ./task.json
