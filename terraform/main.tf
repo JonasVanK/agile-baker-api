@@ -8,7 +8,6 @@ terraform {
   }
   backend "s3" {
     bucket  = "vzw-kompas-tfstate"
-    key     = "staging/terraform.tfstate" # staging need to be filled in with the branch name
     region  = "eu-west-3"
     encrypt = true
   }
