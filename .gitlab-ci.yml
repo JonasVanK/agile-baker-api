@@ -1,8 +1,9 @@
 variables:
   NODE_IMAGE: node:23.1.0
   DOCKER_IMAGE: docker:27.1
+  AWS_IMAGE: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:v0.3.11
   RUNNER_TAG: "bakkerijRunner"
-  IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH
+  IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_BRANCH:$CI_COMMIT_SHORT_SHA
   IMAGE_NAME_LOCAL: $CI_REGISTRY_IMAGE/local
   DB_IMAGE_NAME: $CI_REGISTRY_IMAGE/postgres
   EXTERNAL_IMAGE_NAME: europe-west1-docker.pkg.dev/backend-bakkerij2/backend-api/backend:$CI_COMMIT_SHORT_SHA
@@ -14,8 +15,10 @@ variables:
 
 stages:
   - lint
+  - AWS-data-scrape
   - build
   - test
+  - deploy-to-aws
   - push-to-gcp
   - deploy-to-gcp
   - db_reset
@@ -99,6 +102,34 @@ linter:
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
 
+aws_data_scrape:
+  stage: AWS-data-scrape
+  image: ubuntu
+  tags:
+    - $RUNNER_TAG
+  before_script:
+    - cd terraform
+    - apt-get update && apt-get install -y wget unzip 
+    - wget https://releases.hashicorp.com/terraform/1.10.2/terraform_1.10.2_linux_amd64.zip
+    - unzip terraform_1.10.2_linux_amd64.zip
+    - mv terraform /usr/local/bin/
+    - terraform init -backend-config "key=$CI_COMMIT_BRANCH/terraform.tfstate"
+  script:
+    - export BACKEND_TASK_FAMILY=$(terraform output -raw backend_task_family)
+    - echo "export BACKEND_TASK_FAMILY=$BACKEND_TASK_FAMILY" >> vars.sh
+    - export BACKEND_SERVICE=$(terraform output -raw backend_service)
+    - echo "export BACKEND_SERVICE=$BACKEND_SERVICE" >> vars.sh
+    - export AWS_CLUSTER=$(terraform output -raw cluster)
+    - echo "export AWS_CLUSTER=$AWS_CLUSTER" >> vars.sh
+    - export CREDENTIALS_ARN=$(terraform output -raw secret_arn)
+    - echo "export CREDENTIALS_ARN=$CREDENTIALS_ARN" >> vars.sh
+    - export EXECUTION_ROLE_ARN=$(terraform output -raw task_role_arn)
+    - echo "export EXECUTION_ROLE_ARN=$EXECUTION_ROLE_ARN" >> vars.sh
+  artifacts:
+    paths:
+      - ./terraform/vars.sh
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
 
 build_image:
   stage: build
@@ -123,6 +154,7 @@ build_image:
     - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
     - sed -i "s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|" .env
     - sed -i "/^DEV_ENV=/ s/\$/$CI_COMMIT_BRANCH/" .env
+    # - sed -i "s|DOC_ORIGIN=.*|DOC_ORIGIN=$BACKEND_ORIGIN|" .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
@@ -154,6 +186,7 @@ build_image_local:
     - sed -i "/^PORT=/ s/\$/$BACKEND_PORT/" .env
     - sed -i "s|^ORIGIN=.*|ORIGIN=http://localhost:3001|" .env
     - sed -i "/^DEV_ENV=/ s/\$/dev_local/" .env
+    # - sed -i "s|DOC_ORIGIN=.*|DOC_ORIGIN=http://localhost:3000|" .env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_NAME_LOCAL .
     - docker push $IMAGE_NAME_LOCAL
@@ -239,3 +272,41 @@ db_reset:
     - npm run seed
   rules:
     - if: $CI_PIPELINE_SOURCE == 'schedule'
+
+deploy_to_aws:
+  stage: deploy-to-aws
+  image: $AWS_IMAGE
+  before_script:
+    - . ./terraform/vars.sh
+    - cp ./terraform/backend_template.json ./task.json
+  script:
+    - >
+      sed -i "s|^\"name\".*|\"name\": \"Backend\",|" task.json
+    - >
+      sed -i "s|^\"image\".*|\"image\": \"$IMAGE_NAME\",|" task.json
+    - >
+      sed -i "s|^\"credentialsParameter\".*|\"credentialsParameter\": \"$CREDENTIALS_ARN\"|" task.json
+    - >
+      sed -i "s|^\"cpu\".*|\"cpu\": $BACKEND_CPU,|" task.json
+    - >
+      sed -i "s|^\"memory\".*|\"memory\": $BACKEND_MEMORY,|" task.json
+    - >
+      sed -i "s|^\"containerPort\".*|\"containerPort\": $BACKEND_PORT,|" task.json
+    - >
+      sed -i "s|^\"hostPort\".*|\"hostPort\": $BACKEND_PORT,|" task.json
+    - >
+      sed -i "s|^\"family\".*|\"family\": \"$BACKEND_TASK_FAMILY\",|" task.json
+    - >
+      sed -i "s|^\"awslogs-region\".*|\"awslogs-region\": \"eu-west-3\",|" task.json
+    - >
+      sed -i "s|^\"executionRoleArn\".*|\"executionRoleArn\": \"$EXECUTION_ROLE_ARN\",|" task.json
+    - >
+      sed -i "s|^\"taskRoleArn\".*|\"taskRoleArn\": \"$EXECUTION_ROLE_ARN\",|" task.json
+    - >
+      sed -i "s|^\"fargatecpu\".*|\"cpu\": \"$BACKEND_CPU\",|" task.json
+    - >
+      sed -i "s|^\"fargatememory\".*|\"memory\": \"$BACKEND_MEMORY\"|" task.json
+    - aws ecs register-task-definition --cli-input-json file://./task.json
+    - aws ecs update-service --cluster $AWS_CLUSTER --service $BACKEND_SERVICE --task-definition $BACKEND_TASK_FAMILY
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production'
