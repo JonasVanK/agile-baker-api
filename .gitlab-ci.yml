@@ -342,7 +342,7 @@ create_jump_host:
     - cd terraform/Fill_in_database
     - echo "access_key=\"$ACCESS_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
     - echo " secret_key=\"$SECRET_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
-    - sed -i "/^region=/ s/\$/$AWS_DEFAULT_REGION/" terraform.auto.tfvars
+    - sed -i "/^region=/ s/\$/\"$AWS_DEFAULT_REGION\"/" terraform.auto.tfvars
   script:
     - echo $DB_PASS > pass.txt
     - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
