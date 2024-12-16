@@ -385,8 +385,8 @@ run_migrations_and_seeders:
     - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run migration:revert"
     - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run migration:run"
     - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run seed"
+    - sleep 120
   retry: 2  
-  timeout: 4m
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
