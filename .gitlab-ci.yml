@@ -15,7 +15,7 @@ variables:
 
 
 stages:
-  - delete_jump_host
+  - merge-request-check
   - lint
   - AWS-data-scrape
   - build
@@ -26,6 +26,7 @@ stages:
   - db_reset
   - create_jump_host
   - run_migrations_and_seeders
+  - delete_jump_host
 
 workflow:
   rules:
@@ -89,6 +90,25 @@ include:
   - template: Jobs/Secret-Detection.latest.gitlab-ci.yml
     rules:
       - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+merge_request_check:
+  stage: merge-request-check
+  tags:
+    - $RUNNER_TAG
+  script:
+    - >
+      if [[ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" == "dev" || "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" =~ ^[0-9].* ]];
+      then exit 0; 
+      else if [[ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" == "staging" && "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" == "dev" ]]; 
+      then exit 0; 
+      else if [[ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" == "production" && "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" == "staging" ]]; 
+      then exit 0; 
+      else exit 1; 
+      fi; 
+      fi; 
+      fi;
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 
 linter:
   stage: lint
