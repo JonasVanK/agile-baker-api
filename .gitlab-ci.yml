@@ -334,7 +334,7 @@ build_ubuntu_with_terraform_image:
     - changes: 
       - Dockerfile-ubuntu-with-terraform
 
-create_jump_host:
+create_jump_host_job:
   stage: create_jump_host
   image: $UBUNTU_WITH_TERRAFORM_IMAGE
   before_script:
@@ -366,7 +366,7 @@ create_jump_host:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
       when: manual
 
-run_migrations_and_seeders:
+run_migrations_and_seeders_job:
   stage: run_migrations_and_seeders
   image: $UBUNTU_WITH_TERRAFORM_IMAGE
   allow_failure: true
@@ -385,8 +385,7 @@ run_migrations_and_seeders:
     - sleep 150
   retry: 2  
   needs:
-    - job: create_jump_host 
-      optional: true
+    - create_jump_host_job
 
 delete_jump_host:
   stage: delete_jump_host
@@ -401,5 +400,4 @@ delete_jump_host:
     - terraform init -backend-config "key=$CI_COMMIT_BRANCH/db/terraform.tfstate"
     - terraform apply -destroy -auto-approve 
   needs:
-    - job: run_migrations_and_seeders
-      optional: true
+    - run_migrations_and_seeders_job
