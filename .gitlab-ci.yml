@@ -15,7 +15,6 @@ variables:
 
 
 stages:
-  - delete_jump_host
   - lint
   - AWS-data-scrape
   - build
@@ -23,9 +22,10 @@ stages:
   - deploy-to-aws
   - push-to-gcp
   - deploy-to-gcp
-  - db_reset
-  - create_jump_host
-  - run_migrations_and_seeders
+  - db-reset
+  - create-jump-host
+  - run-migrations-and-seeders
+  - delete-jump-host
 
 workflow:
   rules:
@@ -252,7 +252,7 @@ code_tests:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
 
 db_reset:
-  stage: db_reset
+  stage: db-reset
   image: $NODE_IMAGE
   before_script:
     - cd baker-api
@@ -335,7 +335,7 @@ build_ubuntu_with_terraform_image:
       - Dockerfile-ubuntu-with-terraform
 
 create_jump_host:
-  stage: create_jump_host
+  stage: create-jump-host
   image: $UBUNTU_WITH_TERRAFORM_IMAGE
   before_script:
     - cd terraform/Fill_in_database
@@ -348,8 +348,7 @@ create_jump_host:
     - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
     - echo $CREDENTIALS_GIT_CLONE > git_clone.txt
     - export GIT_CLONE=$(openssl enc -base64 -d -in git_clone.txt)
-    - export BRANCH=staging # temporarily
-    - sed -i "s|^git clone -b.*|git clone -b $BRANCH $GIT_CLONE|" ../User_data/jump-start-db.txt
+    - sed -i "s|^git clone -b.*|git clone -b $CI_COMMIT_BRANCH $GIT_CLONE|" ../User_data/jump-start-db.txt
     - echo "" >> ../User_data/jump-start-db.txt
     - echo "sed -i \"/^DB_NAME=/ s/\\\$/$DB_NAME/\" .env" >> ../User_data/jump-start-db.txt
     - echo "sed -i \"/^DB_USER=/ s/\\\$/$DB_USER/\" .env" >> ../User_data/jump-start-db.txt
@@ -365,13 +364,11 @@ create_jump_host:
     - terraform apply -auto-approve 
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
-      changes: 
-        - ../../baker-api/entities/*
-        - ../../baker-api/database/*
+      when: manual
 
 run_migrations_and_seeders:
-  stage: run_migrations_and_seeders
-  image: $UBUNTU_WITH_TERRAFORM_IMAGE
+  stage: run-migrations-and-seeders
+  image: $UBUNTU-WITH-TERRAFORM-IMAGE
   allow_failure: true
   before_script:
     - cd terraform/Fill_in_database
@@ -389,12 +386,11 @@ run_migrations_and_seeders:
   retry: 2  
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
-      changes: 
-        - ../../baker-api/entities/*
-        - ../../baker-api/database/*
+      needs:
+       - create_jump_host
 
 delete_jump_host:
-  stage: delete_jump_host
+  stage: delete-jump-host
   image: $UBUNTU_WITH_TERRAFORM_IMAGE
   before_script:
     - cd terraform/Fill_in_database
@@ -407,6 +403,5 @@ delete_jump_host:
     - terraform apply -destroy -auto-approve 
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
-      changes: 
-        - ../../baker-api/entities/*
-        - ../../baker-api/database/*
+      needs:
+      - run_migrations_and_seeders
