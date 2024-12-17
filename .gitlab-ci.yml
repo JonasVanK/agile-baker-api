@@ -22,10 +22,10 @@ stages:
   - deploy-to-aws
   - push-to-gcp
   - deploy-to-gcp
-  - db_reset
-  - create_jump_host
-  - run_migrations_and_seeders
-  - delete_jump_host
+  - db-reset
+  - create-jump-host
+  - run_migrations_and-seeders
+  - delete-jump-host
 
 workflow:
   rules:
@@ -252,7 +252,7 @@ code_tests:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && '$CI_COMMIT_BRANCH =~ /^[0-9]+.*/'
 
 db_reset:
-  stage: db_reset
+  stage: db-reset
   image: $NODE_IMAGE
   before_script:
     - cd baker-api
@@ -335,7 +335,7 @@ build_ubuntu_with_terraform_image:
       - Dockerfile-ubuntu-with-terraform
 
 create_jump_host:
-  stage: create_jump_host
+  stage: create-jump-host
   image: $UBUNTU_WITH_TERRAFORM_IMAGE
   before_script:
     - cd terraform/Fill_in_database
@@ -368,7 +368,7 @@ create_jump_host:
 
 run_migrations_and_seeders:
   stage: run_migrations_and_seeders
-  image: $UBUNTU_WITH_TERRAFORM_IMAGE
+  image: $UBUNTU-WITH-TERRAFORM-IMAGE
   allow_failure: true
   before_script:
     - cd terraform/Fill_in_database
@@ -390,7 +390,7 @@ run_migrations_and_seeders:
        - create_jump_host
 
 delete_jump_host:
-  stage: delete_jump_host
+  stage: delete-jump-host
   image: $UBUNTU_WITH_TERRAFORM_IMAGE
   before_script:
     - cd terraform/Fill_in_database
