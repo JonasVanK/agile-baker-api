@@ -38,7 +38,7 @@ workflow:
         DB_PORT: $DB_PORT_DEV
         BACKEND_PORT: $BACKEND_PORT_DEV
         FRONTEND_ORIGIN: $FRONTEND_ORIGIN_DEV
-    - if: $CI_COMMIT_BRANCH == 'staging' ||  $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == 'staging' 
       variables:
         DB_NAME: $DB_NAME_STAGING
         DB_PASS: $DB_PASS_STAGING
@@ -342,6 +342,7 @@ create_jump_host:
     - echo "access_key=\"$ACCESS_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
     - echo " secret_key=\"$SECRET_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
     - sed -i "/^region=/ s/\$/\"$AWS_DEFAULT_REGION\"/" terraform.auto.tfvars
+    - sed -i "s/staging/$CI_COMMIT_BRANCH/" main.tf 
   script:
     - echo $DB_PASS > pass.txt
     - export DB_PASSWORD=$(openssl enc -base64 -d -in pass.txt)
@@ -360,7 +361,7 @@ create_jump_host:
     - echo "sed -i \"/^PORT=/ s/\\\$/$BACKEND_PORT/\" .env" >> ../User_data/jump-start-db.txt
     - echo "sed -i \"s|^ORIGIN=.*|ORIGIN=$FRONTEND_ORIGIN|\" .env" >> ../User_data/jump-start-db.txt
     - echo "sed -i \"/^DEV_ENV=/ s/\\\$/$CI_COMMIT_BRANCH/\" .env" >> ../User_data/jump-start-db.txt
-    - terraform init
+    - terraform init -backend-config "key=$CI_COMMIT_BRANCH/db/terraform.tfstate"
     - terraform apply -auto-approve 
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
@@ -400,8 +401,9 @@ delete_jump_host:
     - echo "access_key=\"$ACCESS_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
     - echo " secret_key=\"$SECRET_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
     - sed -i "/^region=/ s/\$/\"$AWS_DEFAULT_REGION\"/" terraform.auto.tfvars
+    - sed -i "s/staging/$CI_COMMIT_BRANCH/" main.tf 
   script:
-    - terraform init
+    - terraform init -backend-config "key=$CI_COMMIT_BRANCH/db/terraform.tfstate"
     - terraform apply -destroy -auto-approve 
   rules:
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
