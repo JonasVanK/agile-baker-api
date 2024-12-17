@@ -404,7 +404,6 @@ delete_jump_host:
     - terraform init
     - terraform apply -destroy -auto-approve 
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
       changes: 
         - ../../baker-api/entities/*
