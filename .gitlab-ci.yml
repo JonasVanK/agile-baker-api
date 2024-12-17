@@ -382,9 +382,9 @@ run_migrations_and_seeders:
     - base64 -d key.txt > key.pem
     - chmod 600 key.pem   
   script:
-    - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run migration:revert"
-    - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run migration:run"
-    - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "npm run seed"
+    - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "cd Backend/baker-api && npm run migration:revert" 
+    - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "cd Backend/baker-api && npm run migration:run"
+    - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "cd Backend/baker-api && npm run seed"
   after_script:
     - sleep 120
   retry: 2  
