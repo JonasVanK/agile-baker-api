@@ -399,6 +399,7 @@ delete_jump_host:
     - cd terraform/Fill_in_database
     - echo "access_key=\"$ACCESS_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
     - echo " secret_key=\"$SECRET_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
+    - sed -i "/^region=/ s/\$/\"$AWS_DEFAULT_REGION\"/" terraform.auto.tfvars
   script:
     - terraform init
     - terraform apply -destroy -auto-approve 
