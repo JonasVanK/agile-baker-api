@@ -386,7 +386,7 @@ run_migrations_and_seeders:
     - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "cd backend/baker-api && npm run migration:run"
     - ssh -i key.pem -o StrictHostKeyChecking=no  ubuntu@$PUBLIC_IP "cd backend/baker-api && npm run seed"
   after_script:
-    - sleep 120
+    - sleep 150
   retry: 2  
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
@@ -405,7 +405,7 @@ delete_jump_host:
   script:
     - terraform apply -destroy -auto-approve 
   rules:
-    # - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
       changes: 
         - ../../baker-api/entities/*
