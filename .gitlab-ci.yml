@@ -367,7 +367,7 @@ create_jump_host:
       when: manual
 
 run_migrations_and_seeders:
-  stage: run_migrations_and_seeders
+  stage: run-migrations-and-seeders
   image: $UBUNTU-WITH-TERRAFORM-IMAGE
   allow_failure: true
   before_script:
