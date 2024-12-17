@@ -385,7 +385,8 @@ run_migrations_and_seeders:
     - sleep 150
   retry: 2  
   needs:
-    - "create_jump_host"
+    - job: create_jump_host 
+      optional: true
 
 delete_jump_host:
   stage: delete_jump_host
@@ -400,4 +401,5 @@ delete_jump_host:
     - terraform init -backend-config "key=$CI_COMMIT_BRANCH/db/terraform.tfstate"
     - terraform apply -destroy -auto-approve 
   needs:
-    - "run_migrations_and_seeders"
+    - job: run_migrations_and_seeders
+      optional: true
