@@ -15,8 +15,6 @@ variables:
 
 
 stages:
-  - create_jump_host
-  - run_migrations_and_seeders
   - delete_jump_host
   - lint
   - AWS-data-scrape
@@ -26,7 +24,8 @@ stages:
   - push-to-gcp
   - deploy-to-gcp
   - db_reset
-  
+  - create_jump_host
+  - run_migrations_and_seeders
 
 workflow:
   rules:
@@ -364,7 +363,6 @@ create_jump_host:
     - terraform init
     - terraform apply -auto-approve 
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
       changes: 
         - ../../baker-api/entities/*
@@ -389,7 +387,6 @@ run_migrations_and_seeders:
     - sleep 150
   retry: 2  
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_PIPELINE_SOURCE != 'merge_request_event' && ($CI_COMMIT_BRANCH == 'staging' || $CI_COMMIT_BRANCH == 'production')
       changes: 
         - ../../baker-api/entities/*
@@ -403,6 +400,7 @@ delete_jump_host:
     - echo "access_key=\"$ACCESS_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
     - echo " secret_key=\"$SECRET_KEY_JUMP_HOST\"" >> terraform.auto.tfvars
   script:
+    - terraform init
     - terraform apply -destroy -auto-approve 
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
