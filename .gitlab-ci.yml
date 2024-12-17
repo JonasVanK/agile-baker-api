@@ -388,7 +388,7 @@ create_jump_host:
 
 run_migrations_and_seeders:
   stage: run-migrations-and-seeders
-  image: $UBUNTU-WITH-TERRAFORM-IMAGE
+  image: $UBUNTU_WITH_TERRAFORM_IMAGE
   allow_failure: true
   before_script:
     - cd terraform/Fill_in_database
