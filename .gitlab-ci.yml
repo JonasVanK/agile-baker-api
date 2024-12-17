@@ -24,7 +24,7 @@ stages:
   - deploy-to-gcp
   - db-reset
   - create-jump-host
-  - run_migrations_and-seeders
+  - run-migrations-and-seeders
   - delete-jump-host
 
 workflow:
