@@ -15,7 +15,6 @@ variables:
 
 
 stages:
-  - delete_jump_host
   - lint
   - AWS-data-scrape
   - build
@@ -26,6 +25,7 @@ stages:
   - db_reset
   - create_jump_host
   - run_migrations_and_seeders
+  - delete_jump_host
 
 workflow:
   rules:
@@ -400,4 +400,4 @@ delete_jump_host:
     - terraform init -backend-config "key=$CI_COMMIT_BRANCH/db/terraform.tfstate"
     - terraform apply -destroy -auto-approve 
   needs:
-    - create_jump_host
+    - run_migrations_and_seeders
