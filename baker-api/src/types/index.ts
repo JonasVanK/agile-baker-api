@@ -149,3 +149,12 @@ export interface PeopleInput {
   firstName: string;
   lastName: string;
 }
+
+export interface UpdateProductInput {
+  id: number;
+  product_name?: string;
+  price?: number;
+  image?: string;
+  day_of_week?: WeekDay;
+}
+

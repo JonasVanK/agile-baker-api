@@ -58,6 +58,7 @@ export interface ProductAccessInterface {
   products():Promise<products[] | undefined>
   productsByDayOfWeek(dayOfWeek: string): Promise<products[]|undefined>
   createProducts(product: ProductInput): Promise<products | null>
+  updateProduct(id: number, updates: Partial<ProductInput>): Promise<products | null>;
 }
 export interface SiteAccessInterface {
   siteById(id: number): Promise<Site | null>;

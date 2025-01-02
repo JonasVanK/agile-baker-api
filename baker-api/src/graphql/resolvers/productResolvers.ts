@@ -1,5 +1,5 @@
 import { productAccess } from '../../services/dependencyInjectionService';
-import { AuthenticatedRequest, ID, ProductInput, WeekDay } from '../../types';
+import { AuthenticatedRequest, ID, ProductInput, UpdateProductInput, WeekDay } from '../../types';
 import { databaseErrorResolver } from '../../utils/errorGenerator';
 import { CheckDayOfWeek, CheckNumericField, UserIsAdmin, ValidateProductInput } from '../../utils/validator';
 
@@ -57,5 +57,27 @@ export const productResolvers = {
         databaseErrorResolver(err, 'Failed to create product, unexpected error occurred')
       }
     },
-  },
+
+    updateProduct: async (_: unknown, { product }: { product: UpdateProductInput }, context: { raw: AuthenticatedRequest }) => {
+      try {
+        const user = context.raw.user;
+        try {
+          UserIsAdmin(user); // Controleer of de gebruiker een admin is
+        } catch (err) {
+          if (err instanceof Error) {
+            throw new Error(
+              `Failed to update product, ${err.message}`
+            );
+          }
+        }
+    
+        ValidateProductInput(product as ProductInput);
+    
+        // Roep de update methode aan
+        return productAccess.updateProduct(product.id, product);
+      } catch (err) {
+        databaseErrorResolver(err, 'Failed to update product, unexpected error occurred');
+      }
+    },
+},
 };
