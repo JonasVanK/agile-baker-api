@@ -24,6 +24,34 @@
 }
 ```
 
+## Body Content for `updateProduct` Mutation
+
+`updateProduct` is the endpoint for updating an existing product in the system.
+
+### Required inputfields
+- id 
+
+### Optional inputfields
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Possible outputfields
+- id
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { updateProduct(product: { id: 1, product_name: \"Updated Brood\", price: 4.0, image: \"updated-brood.jpg\", day_of_week: \"tuesday\" }) { id product_name price image day_of_week } }"
+}
+```
+
 ## Body Content for `createSite` Mutation
 
 `createSite` is the endpoint for adding a new site to the system.
