@@ -78,5 +78,25 @@ export const siteResolvers = {
         databaseErrorResolver(err, 'Failed to delete site, unexpected error occurred')
       }
     },
+    updateSite: async (_: unknown, { id, name }: { id: number; name: string }, context: { raw: AuthenticatedRequest }) => {
+      try {
+          const user = context.raw.user;
+          try {
+              UserIsAdmin(user);
+          } catch (err) {
+              if (err instanceof Error) {
+                  throw new Error(`Failed to update site, ${err.message}`);
+              }
+          }
+  
+          if (!name || name.trim().length === 0) {
+              throw new Error(`Failed to update site, invalid site name`);
+          }
+  
+          return await siteAccess.updateSite(id, name.trim());
+      } catch (err) {
+          databaseErrorResolver(err, 'Failed to update site, unexpected error occurred');
+      }
+  },  
   }
 }
