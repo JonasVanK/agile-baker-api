@@ -24,6 +24,7 @@ export class OrderAccessImplementation implements OrderAccessInterface {
     this.manager = manager;
   }
   createOrder = async (order: OrderInput): Promise<Order | undefined> => {
+    
     return await this.manager.transaction(async () => {
       let site: Site | undefined = undefined;
       let customer: People | undefined = undefined;
@@ -151,8 +152,9 @@ export class OrderAccessImplementation implements OrderAccessInterface {
   };
   ordersByDate = async (date: string): Promise<Order[] | undefined> => {
     const order_date = new Date(date);
+    order_date.setUTCHours(0, 0, 0, 101);
     const result = await this.orderRepository.find({
-      where: { order_date },
+      where: { order_date: order_date },
       relations: [
         "person",
         "created_by_employee",

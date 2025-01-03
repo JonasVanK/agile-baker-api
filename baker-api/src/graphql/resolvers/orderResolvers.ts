@@ -99,13 +99,14 @@ export const orderResolvers = {
             order_handled_date = new Date()
             handled_by_employee = employee
           }
-
+          const orderReadyBy = new Date(order.order_date)
+          orderReadyBy.setUTCHours(0, 0, 0, 101);
           const newOrder = orderRepository.create({
             price: order.price,
             paid: order.paid,
             completed: order.completed,
             order_placed_date: new Date(),
-            order_date: order.order_date,
+            order_date: orderReadyBy.toISOString(),
             order_handled_date,
             payment_type: order.payment_type,
             created_by_employee: employee,
