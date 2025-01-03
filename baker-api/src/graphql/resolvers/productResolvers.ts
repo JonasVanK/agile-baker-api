@@ -51,7 +51,7 @@ export const productResolvers = {
             );
           }
         }
-        ValidateProductInput(product)
+        ValidateProductInput(product, 'create')
         return productAccess.createProducts(product)
       } catch (err) {
         databaseErrorResolver(err, 'Failed to create product, unexpected error occurred')
@@ -70,10 +70,7 @@ export const productResolvers = {
             );
           }
         }
-    
-        ValidateProductInput(product as ProductInput);
-    
-        // Roep de update methode aan
+        ValidateProductInput(product as ProductInput, 'update');
         return productAccess.updateProduct(product.id, product);
       } catch (err) {
         databaseErrorResolver(err, 'Failed to update product, unexpected error occurred');

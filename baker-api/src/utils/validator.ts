@@ -409,24 +409,25 @@ export const ValidateOrderInput = (order: OrderInput) => {
 
 };
 
-export const ValidateProductInput = (product: ProductInput) => {
+export const ValidateProductInput = (product: ProductInput, action: string) => {
   try {
     CheckDayOfWeek(product.day_of_week.toString());
   } catch (err) {
     if (err instanceof Error) {
       throw new Error(
-        `Failed to create product, ${err.message}`
+        `Failed to ${action} product, ${err.message}` 
       );
     }
   }
 
   if (CheckNumericField(product.price, true, false, false).length > 0) {
-    throw new Error("Failed to create product, invalid price");
+    throw new Error(`Failed to ${action} product, invalid price`); 
   }
   if (CheckStringField(product.product_name, 64, 2).length > 0) {
-    throw new Error("Failed to create product, invalid product name");
+    throw new Error(`Failed to ${action} product, invalid product name`); 
   }
   if (CheckStringField(product.image, 120).length > 0) {
-    throw new Error("Failed to create product, invalid image");
+    throw new Error(`Failed to ${action} product, invalid image`); 
   }
 };
+

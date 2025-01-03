@@ -570,7 +570,7 @@ describe("validator utils class", () => {
         image: "http://example.com/image.png",
       };
 
-      expect(() => ValidateProductInput(product)).not.toThrow();
+      expect(() => ValidateProductInput(product, "create")).not.toThrow();
     });
 
     it("should throw an error for invalid day_of_week", () => {
@@ -581,7 +581,7 @@ describe("validator utils class", () => {
         image: "http://example.com/image.png",
       };
 
-      expect(() => ValidateProductInput(product)).toThrow(
+      expect(() => ValidateProductInput(product, 'create')).toThrow(
         "Failed to create product, invalid-day is an invalid day_of_week"
       );
     });
@@ -594,7 +594,7 @@ describe("validator utils class", () => {
         image: "http://example.com/image.png",
       };
 
-      expect(() => ValidateProductInput(product)).toThrow(
+      expect(() => ValidateProductInput(product, 'create')).toThrow(
         "Failed to create product, invalid price"
       );
     });
@@ -607,7 +607,7 @@ describe("validator utils class", () => {
         image: "http://example.com/image.png",
       };
 
-      expect(() => ValidateProductInput(product)).toThrow(
+      expect(() => ValidateProductInput(product, 'create')).toThrow(
         "Failed to create product, invalid product name"
       );
     });
@@ -620,7 +620,7 @@ describe("validator utils class", () => {
         image: "",
       };
 
-      expect(() => ValidateProductInput(product)).toThrow(
+      expect(() => ValidateProductInput(product, 'create')).toThrow(
         "Failed to create product, invalid image"
       );
     });
