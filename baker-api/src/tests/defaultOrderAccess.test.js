@@ -323,7 +323,7 @@ describe("DefaultOrderAccessImplementation", () => {
 
       await expect(
         defaultOrderAccess.defaultOrderForWeekdayExists(1, WeekDay.monday)
-      ).rejects.toThrow("default order for monday already exists");
+      ).rejects.toThrow("Failed to create default order, default order for monday already exists");
     });
   });
 });

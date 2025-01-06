@@ -107,7 +107,7 @@ export class DefaultOrderAccessImplementation
       relations: ["site"],
     });
     if (result && result.length > 0) {
-      throw new Error(`default order for ${WeekDay[weekDay]} already exists`);
+      throw new Error(`Failed to create default order, default order for ${WeekDay[weekDay]} already exists`);
     }
   };
 }

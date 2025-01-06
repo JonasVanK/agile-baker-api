@@ -127,7 +127,7 @@ describe('DefaultOrderHasProductsAccessImplementation', () => {
       defaultOrderAccess.defaultOrderById.mockResolvedValue(null);
 
       await expect(defaultOrderHasProductsAccess.createOrderHasProduct(defaultOrderHasProductInput))
-        .rejects.toThrow('failed to create default order has product, default order with id 123 does not exist');
+        .rejects.toThrow('Failed to create default order has product, default order with id 123 does not exist');
     });
     it('should throw an error if product does not exist', async () => {
       const defaultOrderHasProductInput = {
@@ -140,7 +140,7 @@ describe('DefaultOrderHasProductsAccessImplementation', () => {
       defaultOrderAccess.defaultOrderById.mockResolvedValue({ id: 123 });
 
       await expect(defaultOrderHasProductsAccess.createOrderHasProduct(defaultOrderHasProductInput))
-        .rejects.toThrow('failed to create default order has product, product with id 456 does not exist');
+        .rejects.toThrow('Failed to create default order has product, product with id 456 does not exist');
     });
   });
 });
