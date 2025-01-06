@@ -375,3 +375,46 @@
   "query": "{ getOrder (id: 1) { id price paid completed order_placed_date order_date order_handled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
 }
 ```
+
+## Body Content for `orderBySite` Request
+`orderBySite` is the "endpoint" for fetching orders associated with a specific site.
+
+
+### Possible Fields 
+- id
+- price
+- paid
+- completed
+- person
+  - id
+  - first_name
+  - last_name
+- created_by_employee
+  - people_id
+  - is_admin
+  - image
+  - active
+  - difficulty
+- handled_by_employee
+  - people_id
+  - is_admin
+  - image
+  - active
+  - difficulty
+- site
+  - id
+  - name
+- orderHasProducts
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
+
+### Example Body
+```json
+{
+  "query": "{getOrdersBySite(id: 1) { id price paid completed order_placed_date order_date order_handled_date payment_type people { id first_name last_name } employees_created_order { people_id is_admin image active difficulty } employees_handled_order { people_id is_admin image active difficulty } site { id name } products { id product_name price image day_of_week amount} } }"
+}
+```
