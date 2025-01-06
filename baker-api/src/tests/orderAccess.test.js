@@ -415,7 +415,9 @@ describe("OrderAccessImplementation", () => {
   describe("ordersByDate", () => {
     it("should return orders for the specified date", async () => {
       const mockDate = "2024-12-01";
-      const mockOrders = [{ id: 1, order_date: new Date(mockDate) }];
+      const order_date = new Date(mockDate)
+      order_date.setUTCHours(0, 0, 0, 101);
+      const mockOrders = [{ id: 1, order_date: order_date }];
       const mockMappedOrders = [{ id: 1, order_date: mockDate }];
 
       orderRepository.find.mockResolvedValue(mockOrders);
@@ -425,7 +427,7 @@ describe("OrderAccessImplementation", () => {
 
       expect(result).toEqual(mockMappedOrders);
       expect(orderRepository.find).toHaveBeenCalledWith({
-        where: { order_date: new Date(mockDate) },
+        where: { order_date: order_date },
         relations: expect.anything(),
       });
     });
