@@ -627,7 +627,7 @@ describe("validator utils class", () => {
     });
   });
   describe("product update", () => {
-    it("should not throw an error for valid input", () => {
+    it("should not throw an error for valid update input", () => {
       const product = {
         day_of_week: "monday",
         price: 10.5,
@@ -638,12 +638,9 @@ describe("validator utils class", () => {
       expect(() => ValidateProductUpdate(product, "update")).not.toThrow();
     });
 
-    it("should throw an error for invalid day_of_week", () => {
+    it("should throw an error for invalid update day_of_week", () => {
       const product = {
         day_of_week: "invalid-day",
-        price: 10.5,
-        product_name: "Valid Product",
-        image: "http://example.com/image.png",
       };
 
       expect(() => ValidateProductUpdate(product, 'update')).toThrow(
@@ -651,12 +648,9 @@ describe("validator utils class", () => {
       );
     });
 
-    it("should throw an error for invalid price", () => {
+    it("should throw an error for invalid update price", () => {
       const product = {
-        day_of_week: "monday",
         price: "not-a-number",
-        product_name: "Valid Product",
-        image: "http://example.com/image.png",
       };
 
       expect(() => ValidateProductUpdate(product, 'update')).toThrow(
@@ -664,12 +658,9 @@ describe("validator utils class", () => {
       );
     });
 
-    it("should throw an error for invalid product name", () => {
+    it("should throw an error for invalid update product name", () => {
       const product = {
-        day_of_week: "monday",
-        price: 10.5,
         product_name: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        image: "http://example.com/image.png",
       };
 
       expect(() => ValidateProductUpdate(product, 'update')).toThrow(
@@ -677,11 +668,8 @@ describe("validator utils class", () => {
       );
     });
 
-    it("should throw an error for invalid image", () => {
+    it("should throw an error for invalid update image", () => {
       const product = {
-        day_of_week: "monday",
-        price: 10.5,
-        product_name: "Valid Product",
         image: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       };
 
