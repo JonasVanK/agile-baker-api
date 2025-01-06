@@ -22,10 +22,10 @@ export class DefaultOrderHasProductsAccessImplementation
     const product = await productAccess.productById(defaultOrderHasProduct.productId)
     const defaultOrder = await defaultOrderAccess.defaultOrderById(defaultOrderHasProduct.defaultOrderId)
     if (!product) {
-        throw new Error(`failed to create default order has product, product with id ${defaultOrderHasProduct.productId} does not exist`)
+        throw new Error(`Failed to create default order has product, product with id ${defaultOrderHasProduct.productId} does not exist`)
     }
     if (!defaultOrder) {
-        throw new Error(`failed to create default order has product, default order with id ${defaultOrderHasProduct.defaultOrderId} does not exist`)
+        throw new Error(`Failed to create default order has product, default order with id ${defaultOrderHasProduct.defaultOrderId} does not exist`)
     }
     const defaultOrderHasProductResult = this.repository.create({
       default_orders_id: defaultOrderHasProduct.defaultOrderId,
