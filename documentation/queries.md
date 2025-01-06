@@ -381,36 +381,36 @@
 
 
 ### Possible Fields 
-- `id`
-- `price`
-- `paid`
-- `completed`
-- `person`
-  - `id`
-  - `first_name`
-  - `last_name`
-- `created_by_employee`
-  - `people_id`
-  - `is_admin`
-  - `image`
-  - `active`
-  - `difficulty`
-- `handled_by_employee`
-  - `people_id`
-  - `is_admin`
-  - `image`
-  - `active`
-  - `difficulty`
-- `site`
-  - `id`
-  - `name`
-- `orderHasProducts`
-  - `id`
-  - `product_name`
-  - `price`
-  - `image`
-  - `day_of_week`
-  - `amount`
+- id
+- price
+- paid
+- completed
+- person
+  - id
+  - first_name
+  - last_name
+- created_by_employee
+  - people_id
+  - is_admin
+  - image
+  - active
+  - difficulty
+- handled_by_employee
+  - people_id
+  - is_admin
+  - image
+  - active
+  - difficulty
+- site
+  - id
+  - name
+- orderHasProducts
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
 
 ### Example Body
 ```json
