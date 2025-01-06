@@ -109,7 +109,7 @@ describe("validator utils class", () => {
   });
 
   describe("day of week", () => {
-    it("should return an empty string array when there are no errors when calling CheckDayOfWeek with no extra arguments", () => {
+    it("should not throw an error when CheckDayOfWeek is called with valid day names", () => {
       const dayOfWeeks = [
         "monday",
         "tuesday",
@@ -120,8 +120,7 @@ describe("validator utils class", () => {
         "sunday",
       ];
       dayOfWeeks.forEach((x) => {
-        const errors = CheckDayOfWeek(x, "test");
-        expect(errors).toHaveLength(0);
+        expect(() => CheckDayOfWeek(x)).not.toThrow()
       });
     });
 

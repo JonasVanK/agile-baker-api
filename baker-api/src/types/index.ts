@@ -38,9 +38,9 @@ export interface Order {
   products: Product[];
 }
 export interface OrderHasProductInput {
-    orderId: number
-    productId: number
-    amount: number
+  orderId: number;
+  productId: number;
+  amount: number;
 }
 interface EmployeeInOrder {
   people_id: number;
@@ -127,14 +127,24 @@ export interface DefaultOrder {
   day_of_week: string;
   products: DefaultOrderHasProduct[];
 }
+export interface DefaultOrderHasProductInput {
+  defaultOrderId: number;
+  productId: number;
+  amount: number;
+}
+export interface DefaultOrderInput {
+  site_id: number;
+  day_of_week: WeekDay;
+  products: OrderProductInput[];
+}
 export enum WeekDay {
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-  "sunday",
+  "monday"=1,
+  "tuesday"=2,
+  "wednesday"=3,
+  "thursday"=4,
+  "friday"=5,
+  "saturday"=6,
+  "sunday"=0,
 }
 export interface EmployeeReturnType {
   id: number;

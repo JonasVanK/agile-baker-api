@@ -2,6 +2,8 @@ import { employees } from "../entities/employeesEntity";
 import { products } from "../entities/productsEntity";
 import {
   DefaultOrder,
+  DefaultOrderHasProductInput,
+  DefaultOrderInput,
   EmployeeInput,
   EmployeeReturnType,
   Order,
@@ -22,9 +24,11 @@ export interface DefaultOrderAccessInterface {
   ): Promise<DefaultOrder[] | undefined>;
   defaultOrderById(id: number): Promise<DefaultOrder | undefined>;
   deleteDefaultOrder(id: number): Promise<void>;
+  createDefaultOrder(defaultOrder: DefaultOrderInput): Promise<DefaultOrder|undefined>;
 }
 export interface DefaultOrderHasProductsAccessInterface {
   deleteDefaultOrderHasProduct(default_order_id: number): Promise<void>
+  createOrderHasProduct(defaultOrderHasProductInput: DefaultOrderHasProductInput): Promise<void>
 }
 export interface EmployeeAccessInterface {
   employeeById(id: number): Promise<EmployeeReturnType | undefined>;
