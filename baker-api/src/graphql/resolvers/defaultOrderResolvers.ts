@@ -1,4 +1,4 @@
-import { ID, WeekDay } from "../../types";
+import { DefaultOrderInput, ID, WeekDay } from "../../types";
 import { CheckDayOfWeek, CheckNumericField } from "../../utils/validator";
 import { defaultOrderAccess } from "../../services/dependencyInjectionService"
 import { databaseErrorResolver } from "../../utils/errorGenerator";
@@ -59,7 +59,7 @@ export const defaultOrderResolvers = {
           );
         }
 
-        const result = await defaultOrderAccess.defaultOrdersBySite(id);
+        const result = await defaultOrderAccess.defaultOrderById(id);
         if (!result) {
           throw new Error(
             `Failed to fetch default order, no default order with id ${id} exists`
@@ -72,4 +72,16 @@ export const defaultOrderResolvers = {
       }
     },
   },
+  Mutation: {
+    createDefaultOrder: async (_parent: unknown, {defaultOrder}: {defaultOrder: DefaultOrderInput}) => {
+      try {
+        CheckDayOfWeek(defaultOrder.day_of_week.toString())
+        const result = await defaultOrderAccess.createDefaultOrder(defaultOrder)
+        return result
+      }
+      catch (err) {
+        databaseErrorResolver(err, 'Failed to create default order, unexpected error occurred')
+      }
+    }
+  }
 };

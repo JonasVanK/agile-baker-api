@@ -1,4 +1,4 @@
-import { buildSchema } from 'graphql';
+import { buildSchema } from "graphql";
 
 export const defaultOrderShema = buildSchema(`
     """
@@ -79,5 +79,27 @@ export const defaultOrderShema = buildSchema(`
         Haal een specifieke standaardbestelling op via ID.
         """
         getDefaultOrder(id: ID!): DefaultOrder
+    }
+
+    input defaultOrderProductInput {
+        id: ID
+        amount: Int
+    }
+    """
+    Input type voor het aanmaken van een nieuwe default order.
+    """
+    input DefaultOrderInput {
+        site_id: ID!
+        day_of_week: String!
+        products: [defaultOrderProductInput!]!
+    }
+    """
+    Mutations om default orders te beheren.
+    """
+    type Mutation {
+        """
+        Maak een nieuwe default order aan met de gegeven input.
+        """
+        createDefaultOrder(defaultOrder: DefaultOrderInput!): DefaultOrder!
     }
 `);

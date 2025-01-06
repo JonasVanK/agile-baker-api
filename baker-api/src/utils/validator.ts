@@ -79,8 +79,7 @@ const IsShorterThen = (input: string, minLength: number): boolean => {
 
 export const CheckDayOfWeek = (
   input: string,
-): string[] => {
-  const errors: string[] = [];
+) => {
   if (IsNull(input)) {
     throw new Error(
       `null is an invalid day_of_week`
@@ -92,7 +91,6 @@ export const CheckDayOfWeek = (
       );
     }
   }
-  return errors;
 };
 
 const IsDayOfWeek = (input: string): boolean => {
