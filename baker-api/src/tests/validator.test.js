@@ -11,6 +11,7 @@ import {
   ValidateEmployeeInput,
   ValidateOrderInput,
   ValidateProductInput,
+  ValidateProductUpdate,
 } from "../utils/validator";
 import { hashPassword } from "../utils/hashPassword";
 import { describe } from "node:test";
@@ -570,7 +571,7 @@ describe("validator utils class", () => {
         image: "http://example.com/image.png",
       };
 
-      expect(() => ValidateProductInput(product)).not.toThrow();
+      expect(() => ValidateProductInput(product, "create")).not.toThrow();
     });
 
     it("should throw an error for invalid day_of_week", () => {
@@ -581,7 +582,7 @@ describe("validator utils class", () => {
         image: "http://example.com/image.png",
       };
 
-      expect(() => ValidateProductInput(product)).toThrow(
+      expect(() => ValidateProductInput(product, 'create')).toThrow(
         "Failed to create product, invalid-day is an invalid day_of_week"
       );
     });
@@ -594,7 +595,7 @@ describe("validator utils class", () => {
         image: "http://example.com/image.png",
       };
 
-      expect(() => ValidateProductInput(product)).toThrow(
+      expect(() => ValidateProductInput(product, 'create')).toThrow(
         "Failed to create product, invalid price"
       );
     });
@@ -607,7 +608,7 @@ describe("validator utils class", () => {
         image: "http://example.com/image.png",
       };
 
-      expect(() => ValidateProductInput(product)).toThrow(
+      expect(() => ValidateProductInput(product, 'create')).toThrow(
         "Failed to create product, invalid product name"
       );
     });
@@ -620,8 +621,60 @@ describe("validator utils class", () => {
         image: "",
       };
 
-      expect(() => ValidateProductInput(product)).toThrow(
+      expect(() => ValidateProductInput(product, 'create')).toThrow(
         "Failed to create product, invalid image"
+      );
+    });
+  });
+  describe("product update", () => {
+    it("should not throw an error for valid update input", () => {
+      const product = {
+        day_of_week: "monday",
+        price: 10.5,
+        product_name: "Valid Product",
+        image: "http://example.com/image.png",
+      };
+
+      expect(() => ValidateProductUpdate(product, "update")).not.toThrow();
+    });
+
+    it("should throw an error for invalid update day_of_week", () => {
+      const product = {
+        day_of_week: "invalid-day",
+      };
+
+      expect(() => ValidateProductUpdate(product, 'update')).toThrow(
+        "Failed to update product, invalid-day is an invalid day_of_week"
+      );
+    });
+
+    it("should throw an error for invalid update price", () => {
+      const product = {
+        price: "not-a-number",
+      };
+
+      expect(() => ValidateProductUpdate(product, 'update')).toThrow(
+        "Failed to update product, invalid price"
+      );
+    });
+
+    it("should throw an error for invalid update product name", () => {
+      const product = {
+        product_name: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      };
+
+      expect(() => ValidateProductUpdate(product, 'update')).toThrow(
+        "Failed to update product, invalid product name"
+      );
+    });
+
+    it("should throw an error for invalid update image", () => {
+      const product = {
+        image: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      };
+
+      expect(() => ValidateProductUpdate(product, 'update')).toThrow(
+        "Failed to update product, invalid image"
       );
     });
   });

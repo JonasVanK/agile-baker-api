@@ -51,13 +51,14 @@ export interface PersonAccessInterface {
     lastName: string
   ): Promise<People | null>;
   createPerson(person: PeopleInput): Promise<People | null>;
-  people():Promise<People[] | undefined>;
+  people(): Promise<People[] | undefined>;
 }
 export interface ProductAccessInterface {
   productById(id: number): Promise<products | null>;
-  products():Promise<products[] | undefined>
-  productsByDayOfWeek(dayOfWeek: string): Promise<products[]|undefined>
+  products(): Promise<products[] | undefined>
+  productsByDayOfWeek(dayOfWeek: string): Promise<products[] | undefined>
   createProducts(product: ProductInput): Promise<products | null>
+  updateProduct(id: number, updates: Partial<ProductInput>): Promise<products | null>;
 }
 export interface SiteAccessInterface {
   siteById(id: number): Promise<Site | null>;
@@ -66,5 +67,5 @@ export interface SiteAccessInterface {
   deleteSite(id: number): Promise<Site | undefined>;
 }
 export interface OrderHasProductsAccessInterface {
-    createOrderHasProduct(orderHasProduct: OrderHasProductInput): Promise<void>
+  createOrderHasProduct(orderHasProduct: OrderHasProductInput): Promise<void>
 }
