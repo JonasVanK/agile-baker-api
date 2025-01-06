@@ -184,6 +184,6 @@
 
 ```json
 {
-  "query": "mutation { createDefaultOrder(defaultOrder: {site_id:1, day_of_week: \"wednesday\", products: [{id: 1, amount: 2}]}) { id products{id}} }"
+  "query": "mutation { createDefaultOrder(defaultOrder: {site_id:1, day_of_week: \"wednesday\", products: [{id: 1, amount: 2}]}) { id site_id day_of_week products{id amount product_name price image day_of_week }} }"
 }
 ```
