@@ -1,7 +1,7 @@
 import { productAccess } from '../../services/dependencyInjectionService';
 import { AuthenticatedRequest, ID, ProductInput, UpdateProductInput, WeekDay } from '../../types';
 import { databaseErrorResolver } from '../../utils/errorGenerator';
-import { CheckDayOfWeek, CheckNumericField, UserIsAdmin, ValidateProductInput } from '../../utils/validator';
+import { CheckDayOfWeek, CheckNumericField, UserIsAdmin, ValidateProductInput,ValidateProductUpdate } from '../../utils/validator';
 
 export const productResolvers = {
   Query: {
@@ -70,7 +70,7 @@ export const productResolvers = {
             );
           }
         }
-        ValidateProductInput(product as ProductInput, 'update');
+        ValidateProductUpdate(product as ProductInput, 'update');
         return productAccess.updateProduct(product.id, product);
       } catch (err) {
         databaseErrorResolver(err, 'Failed to update product, unexpected error occurred');
