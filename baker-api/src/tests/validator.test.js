@@ -11,6 +11,7 @@ import {
   ValidateEmployeeInput,
   ValidateOrderInput,
   ValidateProductInput,
+  ValidateProductUpdate,
 } from "../utils/validator";
 import { hashPassword } from "../utils/hashPassword";
 import { describe } from "node:test";
@@ -622,6 +623,70 @@ describe("validator utils class", () => {
 
       expect(() => ValidateProductInput(product, 'create')).toThrow(
         "Failed to create product, invalid image"
+      );
+    });
+  });
+  describe("product update", () => {
+    it("should not throw an error for valid input", () => {
+      const product = {
+        day_of_week: "monday",
+        price: 10.5,
+        product_name: "Valid Product",
+        image: "http://example.com/image.png",
+      };
+
+      expect(() => ValidateProductUpdate(product, "update")).not.toThrow();
+    });
+
+    it("should throw an error for invalid day_of_week", () => {
+      const product = {
+        day_of_week: "invalid-day",
+        price: 10.5,
+        product_name: "Valid Product",
+        image: "http://example.com/image.png",
+      };
+
+      expect(() => ValidateProductUpdate(product, 'update')).toThrow(
+        "Failed to update product, invalid-day is an invalid day_of_week"
+      );
+    });
+
+    it("should throw an error for invalid price", () => {
+      const product = {
+        day_of_week: "monday",
+        price: "not-a-number",
+        product_name: "Valid Product",
+        image: "http://example.com/image.png",
+      };
+
+      expect(() => ValidateProductUpdate(product, 'update')).toThrow(
+        "Failed to update product, invalid price"
+      );
+    });
+
+    it("should throw an error for invalid product name", () => {
+      const product = {
+        day_of_week: "monday",
+        price: 10.5,
+        product_name: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        image: "http://example.com/image.png",
+      };
+
+      expect(() => ValidateProductUpdate(product, 'update')).toThrow(
+        "Failed to update product, invalid product name"
+      );
+    });
+
+    it("should throw an error for invalid image", () => {
+      const product = {
+        day_of_week: "monday",
+        price: 10.5,
+        product_name: "Valid Product",
+        image: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      };
+
+      expect(() => ValidateProductUpdate(product, 'update')).toThrow(
+        "Failed to update product, invalid image"
       );
     });
   });
