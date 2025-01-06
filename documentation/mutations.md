@@ -157,3 +157,33 @@
   "query": "mutation { createOrder(order: { price: 150.5, paid: true, completed: false, payment_type: \"cash\", order_date: \"2025-01-21\", first_name: \"jommeke\", last_name: \"de strip\", employee_id: \"3\", products: [ { id: \"10\", amount: 2 }, { id: \"20\", amount: 1 } ] }) { id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }"
 }
 ```
+## Body Content for `createDefaultOrder` Mutation
+
+`createDefaultOrder` is the endpoint for adding a new default order to the system.
+
+### Required Input Fields
+- site_id
+- day_of_week
+- products
+  - id
+  - amount
+
+### Possible outputfields
+- id
+- site_id
+- day_of_week
+- products
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createDefaultOrder(defaultOrder: {site_id:1, day_of_week: \"wednesday\", products: [{id: 1, amount: 2}]}) { id products{id}} }"
+}
+```

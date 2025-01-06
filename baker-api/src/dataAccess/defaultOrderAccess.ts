@@ -105,9 +105,7 @@ export class DefaultOrderAccessImplementation
       where: { day_of_week: weekDay, site: { id: id } },
       relations: ["site"],
     });
-    console.log(weekDay)
     if (result && result.length > 0) {
-      console.log("shit")
       throw new Error(`default order for ${WeekDay[weekDay]} already exists`);
     }
   };
