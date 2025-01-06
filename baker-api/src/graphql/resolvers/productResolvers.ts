@@ -14,12 +14,12 @@ export const productResolvers = {
     },
     getProductsByDayOfWeek: async (_parent: unknown, { day_of_week }: { day_of_week: WeekDay }) => {
       try {
-        try{
+        try {
           CheckDayOfWeek(day_of_week.toString())
-        } catch(err){
+        } catch (err) {
           databaseErrorResolver(err, 'Failed to fetch products, unexpected error occurred')
         }
-        
+
 
         return productAccess.productsByDayOfWeek(day_of_week.toString())
       } catch (err) {
@@ -28,7 +28,7 @@ export const productResolvers = {
     },
     getProduct: async (_parent: unknown, { id }: ID) => {
       try {
-        if (CheckNumericField(id,false,false, false).length > 0) {
+        if (CheckNumericField(id, false, false, false).length > 0) {
           throw new Error(`Failed to fetch product, ${id} is an invalid id`);
         }
         return productAccess.productById(id)
@@ -44,7 +44,7 @@ export const productResolvers = {
         const user = context.raw.user;
         try {
           UserIsAdmin(user)
-        } catch(err){
+        } catch (err) {
           if (err instanceof Error) {
             throw new Error(
               `Failed to create product, ${err.message}`
@@ -76,5 +76,5 @@ export const productResolvers = {
         databaseErrorResolver(err, 'Failed to update product, unexpected error occurred');
       }
     },
-},
+  },
 };
