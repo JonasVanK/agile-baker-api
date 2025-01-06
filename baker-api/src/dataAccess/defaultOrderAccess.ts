@@ -23,11 +23,7 @@ export class DefaultOrderAccessImplementation
     defaultOrder: DefaultOrderInput
   ): Promise<DefaultOrder | undefined> => {
     const site = await this.idExists(defaultOrder.site_id);
-    if (!site) {
-      throw new Error(
-        `Failed to create default order, no site with id ${defaultOrder.site_id} exists`
-      );
-    }
+    
     await this.defaultOrderForWeekdayExists(
       defaultOrder.site_id,
       defaultOrder.day_of_week
@@ -96,8 +92,13 @@ export class DefaultOrderAccessImplementation
     await defaultOrderHasProductsAccess.deleteDefaultOrderHasProduct(id);
     await this.defaultOrderRepository.delete(id);
   };
-  idExists = async (id: number): Promise<Site | null> => {
+  idExists = async (id: number): Promise<Site> => {
     const result = await siteAccess.siteById(id);
+    if (!result) {
+      throw new Error(
+        `Failed to create default order, no site with id ${id} exists`
+      );
+    }
     return result;
   };
   defaultOrderForWeekdayExists = async (id: number, weekDay: WeekDay) => {

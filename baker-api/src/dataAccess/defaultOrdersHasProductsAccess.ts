@@ -2,6 +2,7 @@ import { Repository } from "typeorm";
 import { DefaultOrderHasProductsAccessInterface } from "./interfaces";
 import { default_order_has_products } from "../entities/defaultOrderHasProductsEntity";
 import { DefaultOrderHasProductInput } from "../types";
+import { defaultOrderAccess, productAccess } from "../services/dependencyInjectionService";
 export class DefaultOrderHasProductsAccessImplementation
   implements DefaultOrderHasProductsAccessInterface
 {
@@ -18,6 +19,14 @@ export class DefaultOrderHasProductsAccessImplementation
   createOrderHasProduct = async (
     defaultOrderHasProduct: DefaultOrderHasProductInput
   ): Promise<void> => {
+    const product = await productAccess.productById(defaultOrderHasProduct.productId)
+    const defaultOrder = await defaultOrderAccess.defaultOrderById(defaultOrderHasProduct.defaultOrderId)
+    if (!product) {
+        throw new Error(`failed to create default order has product, product with id ${defaultOrderHasProduct.productId} does not exist`)
+    }
+    if (!defaultOrder) {
+        throw new Error(`failed to create default order has product, default order with id ${defaultOrderHasProduct.defaultOrderId} does not exist`)
+    }
     const defaultOrderHasProductResult = this.repository.create({
       default_orders_id: defaultOrderHasProduct.defaultOrderId,
       products_id: defaultOrderHasProduct.productId,

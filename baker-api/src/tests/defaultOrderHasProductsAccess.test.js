@@ -1,5 +1,6 @@
 import { DefaultOrderHasProductsAccessImplementation } from '../dataAccess/defaultOrdersHasProductsAccess'; // Adjust the path accordingly
 import { Repository } from 'typeorm';
+import { defaultOrderAccess, productAccess } from '../services/dependencyInjectionService';
 
 jest.mock('typeorm', () => ({
   Repository: jest.fn().mockImplementation(() => ({
@@ -8,7 +9,14 @@ jest.mock('typeorm', () => ({
     save: jest.fn()
   })),
 }));
-
+jest.mock('../services/dependencyInjectionService', () => ({
+  productAccess: {
+    productById: jest.fn(),
+  },
+  defaultOrderAccess: {
+    defaultOrderById: jest.fn(),
+  },
+}));
 describe('DefaultOrderHasProductsAccessImplementation', () => {
   let repository;
   let defaultOrderHasProductsAccess;
@@ -51,7 +59,8 @@ describe('DefaultOrderHasProductsAccessImplementation', () => {
       };
 
       const savedProduct = { id: 1, ...createdProduct };
-
+      productAccess.productById.mockResolvedValue({ id: 456, name: 'Product Name' });
+      defaultOrderAccess.defaultOrderById.mockResolvedValue({ id: 123, name: 'Default Order' });
       repository.create.mockReturnValue(createdProduct);
       repository.save.mockResolvedValue(savedProduct);
 
@@ -78,7 +87,8 @@ describe('DefaultOrderHasProductsAccessImplementation', () => {
         products_id: 456,
         amount: 2,
       };
-
+      productAccess.productById.mockResolvedValue({ id: 456, name: 'Product Name' });
+      defaultOrderAccess.defaultOrderById.mockResolvedValue({ id: 123, name: 'Default Order' });
       repository.create.mockReturnValue(createdProduct);
       repository.save.mockResolvedValue(createdProduct);
 
@@ -98,12 +108,39 @@ describe('DefaultOrderHasProductsAccessImplementation', () => {
         products_id: 456,
         amount: 2,
       };
-
+      productAccess.productById.mockResolvedValue({ id: 456, name: 'Product Name' });
+      defaultOrderAccess.defaultOrderById.mockResolvedValue({ id: 123, name: 'Default Order' });
       repository.create.mockReturnValue(createdProduct);
       repository.save.mockRejectedValue(new Error('Failed to save product'));
 
       await expect(defaultOrderHasProductsAccess.createOrderHasProduct(defaultOrderHasProductInput))
         .rejects.toThrow('Failed to save product');
+    });
+    it('should throw an error if default order does not exist', async () => {
+      const defaultOrderHasProductInput = {
+        defaultOrderId: 123,
+        productId: 456,
+        amount: 2,
+      };
+
+      productAccess.productById.mockResolvedValue({ id: 456 });
+      defaultOrderAccess.defaultOrderById.mockResolvedValue(null);
+
+      await expect(defaultOrderHasProductsAccess.createOrderHasProduct(defaultOrderHasProductInput))
+        .rejects.toThrow('failed to create default order has product, default order with id 123 does not exist');
+    });
+    it('should throw an error if product does not exist', async () => {
+      const defaultOrderHasProductInput = {
+        defaultOrderId: 123,
+        productId: 456,
+        amount: 2,
+      };
+
+      productAccess.productById.mockResolvedValue(null);
+      defaultOrderAccess.defaultOrderById.mockResolvedValue({ id: 123 });
+
+      await expect(defaultOrderHasProductsAccess.createOrderHasProduct(defaultOrderHasProductInput))
+        .rejects.toThrow('failed to create default order has product, product with id 456 does not exist');
     });
   });
 });

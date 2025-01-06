@@ -76,6 +76,10 @@ export const defaultOrderResolvers = {
     createDefaultOrder: async (_parent: unknown, {defaultOrder}: {defaultOrder: DefaultOrderInput}) => {
       try {
         CheckDayOfWeek(defaultOrder.day_of_week.toString())
+        defaultOrder.products.forEach(e => {
+          if (CheckNumericField(e.amount, false, false, false).length > 0)
+            throw new Error("amount has to be a positive number")
+        })
         const result = await defaultOrderAccess.createDefaultOrder(defaultOrder)
         return result
       }

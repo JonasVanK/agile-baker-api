@@ -217,7 +217,11 @@ describe("DefaultOrderAccessImplementation", () => {
       jest
         .spyOn(defaultOrderAccess, "defaultOrderForWeekdayExists")
         .mockResolvedValue(undefined);
-      jest.spyOn(defaultOrderAccess, "idExists").mockResolvedValue(undefined);
+      jest
+        .spyOn(defaultOrderAccess, "idExists")
+        .mockRejectedValue(
+          new Error("Failed to create default order, no site with id 99 exists")
+        );
       await expect(
         defaultOrderAccess.createDefaultOrder(input)
       ).rejects.toThrow(
@@ -292,32 +296,34 @@ describe("DefaultOrderAccessImplementation", () => {
       expect(result).toEqual(siteMock);
     });
 
-    it("should return null if the ID does not exist", async () => {
+    it("should throw an error if the ID does not exist", async () => {
       siteAccess.siteById.mockResolvedValue(null);
-
-      const result = await defaultOrderAccess.idExists(99);
-
-      expect(siteAccess.siteById).toHaveBeenCalledWith(99);
-      expect(result).toBeNull();
+      await expect(defaultOrderAccess.idExists(99)).rejects.toThrow(
+        "Failed to create default order, no site with id 99 exists"
+      );
     });
   });
   describe("defaultOrderForWeekdayExists", () => {
     it("should not throw an error if no default order exists for the site and weekday", async () => {
       defaultOrderRepository.find.mockResolvedValue([]);
-  
-      await expect(defaultOrderAccess.defaultOrderForWeekdayExists(1, WeekDay.monday)).resolves.not.toThrow();
-  
+
+      await expect(
+        defaultOrderAccess.defaultOrderForWeekdayExists(1, WeekDay.monday)
+      ).resolves.not.toThrow();
     });
-  
+
     it("should throw an error if a default order already exists for the site and weekday", async () => {
       defaultOrderRepository.find.mockResolvedValue([
-        { id: 1, day_of_week: WeekDay.monday, site: { id: 1, name: "Test Site" } },
+        {
+          id: 1,
+          day_of_week: WeekDay.monday,
+          site: { id: 1, name: "Test Site" },
+        },
       ]);
-  
-      await expect(defaultOrderAccess.defaultOrderForWeekdayExists(1, WeekDay.monday)).rejects.toThrow(
-        "default order for monday already exists"
-      );
 
+      await expect(
+        defaultOrderAccess.defaultOrderForWeekdayExists(1, WeekDay.monday)
+      ).rejects.toThrow("default order for monday already exists");
     });
   });
 });
