@@ -1,12 +1,11 @@
 import { DefaultOrderAccessImplementation } from "../dataAccess/defaultOrderAccess";
 import { Repository } from "typeorm";
 import {
-  defaultOrderAccess,
   defaultOrderHasProductsAccess,
   siteAccess,
 } from "../services/dependencyInjectionService";
 import { WeekDay } from "../types/index";
-import { afterEach, describe, mock } from "node:test";
+import { describe } from "node:test";
 
 jest.mock("typeorm", () => ({
   Repository: jest.fn().mockImplementation(() => ({
@@ -351,7 +350,7 @@ describe("DefaultOrderAccessImplementation", () => {
       expect(result).toEqual(defaultOrderMock);
     });
 
-    it("should throw an error if the ID does not exist", async () => {
+    it("should throw an error if the ID does not exist when update", async () => {
       jest
         .spyOn(defaultOrderAccess, "defaultOrderById")
         .mockResolvedValue(undefined);

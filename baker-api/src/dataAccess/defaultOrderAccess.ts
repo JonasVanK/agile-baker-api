@@ -1,6 +1,6 @@
 import { Repository } from "typeorm";
 import { default_orders } from "../entities/defaultOrdersEntity";
-import { DefaultOrder, DefaultOrderInput, DefaultOrderUpdate, OrderHasProductInput, ProductInput, Site, WeekDay } from "../types";
+import { DefaultOrder, DefaultOrderInput, DefaultOrderUpdate, Site, WeekDay } from "../types";
 import { DefaultOrderAccessInterface } from "./interfaces";
 import { DefaultOrderMapperInterface } from "../services/mappers/interfaces";
 import {
