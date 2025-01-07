@@ -215,3 +215,34 @@
   "query": "mutation { createDefaultOrder(defaultOrder: {site_id:1, day_of_week: \"wednesday\", products: [{id: 1, amount: 2}]}) { id site_id day_of_week products{id amount product_name price image day_of_week }} }"
 }
 ```
+## Body Content for `updateDefaultOrder` Mutation
+
+`updateDefaultOrder` is the endpoint for adding a new default order to the system.
+
+### Required inputfields
+- id 
+
+### Possible inputfields
+- products
+  - id
+  - amount
+
+### Possible outputfields
+- id
+- site_id
+- day_of_week
+- products
+  - id
+  - product_name
+  - price
+  - image
+  - day_of_week
+  - amount
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { updateDefaultOrder(defaultOrder: {id: 2, products: [{id: 1, amount: 3}, {id: 2, amount: 5},{id: 3, amount: 15}]}) { id day_of_week products { id product_name price amount image day_of_week } } }"
+}
+```
