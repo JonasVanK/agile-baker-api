@@ -217,7 +217,7 @@
 ```
 ## Body Content for `updateDefaultOrder` Mutation
 
-`updateDefaultOrder` is the endpoint for adding a new default order to the system.
+`updateDefaultOrder` is the endpoint for updating default order from the system.
 
 ### Required inputfields
 - id 
