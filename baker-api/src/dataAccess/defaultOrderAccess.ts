@@ -57,8 +57,8 @@ export class DefaultOrderAccessImplementation
         amount: defaultOrder.products[x].amount,
       });
     }
-    const updated = await this.defaultOrderById(defaultOrder.id);
-    return updated;
+     
+    return await this.defaultOrderById(defaultOrder.id);
   };
   defaultOrdersBySite = async (
     siteId: number
@@ -112,8 +112,7 @@ export class DefaultOrderAccessImplementation
       );
     }
     return result;
-  };
-  
+  };  
   defaultOrderForWeekdayExists = async (id: number, weekDay: WeekDay) => {
     const result = await this.defaultOrderRepository.find({
       where: { day_of_week: weekDay, site: { id: id } },
