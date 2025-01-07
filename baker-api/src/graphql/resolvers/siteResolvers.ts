@@ -90,7 +90,7 @@ export const siteResolvers = {
           }
   
           if (!name || name.trim().length === 0) {
-              throw new Error(`Failed to update site, invalid site name`);
+              throw new Error(`Failed to update site, ${name} invalid site name`);
           }
   
           return await siteAccess.updateSite(id, name.trim());
