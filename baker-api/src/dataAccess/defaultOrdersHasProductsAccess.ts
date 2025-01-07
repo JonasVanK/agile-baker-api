@@ -14,7 +14,7 @@ export class DefaultOrderHasProductsAccessImplementation
   deleteDefaultOrderHasProduct = async (
     default_orders_id: number
   ): Promise<void> => {
-    await this.repository.delete({ default_orders_id });
+    await this.repository.delete({ default_orders_id: default_orders_id });
   };
   createOrderHasProduct = async (
     defaultOrderHasProduct: DefaultOrderHasProductInput

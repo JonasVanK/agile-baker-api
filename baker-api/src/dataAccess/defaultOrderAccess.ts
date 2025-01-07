@@ -1,6 +1,6 @@
 import { Repository } from "typeorm";
 import { default_orders } from "../entities/defaultOrdersEntity";
-import { DefaultOrder, DefaultOrderInput, Site, WeekDay } from "../types";
+import { DefaultOrder, DefaultOrderInput, DefaultOrderUpdate, OrderHasProductInput, ProductInput, Site, WeekDay } from "../types";
 import { DefaultOrderAccessInterface } from "./interfaces";
 import { DefaultOrderMapperInterface } from "../services/mappers/interfaces";
 import {
@@ -8,8 +8,7 @@ import {
   siteAccess,
 } from "../services/dependencyInjectionService";
 export class DefaultOrderAccessImplementation
-  implements DefaultOrderAccessInterface
-{
+  implements DefaultOrderAccessInterface {
   private defaultOrderRepository: Repository<default_orders>;
   private mapper: DefaultOrderMapperInterface;
   constructor(
@@ -23,7 +22,7 @@ export class DefaultOrderAccessImplementation
     defaultOrder: DefaultOrderInput
   ): Promise<DefaultOrder | undefined> => {
     const site = await this.idExists(defaultOrder.site_id);
-    
+
     await this.defaultOrderForWeekdayExists(
       defaultOrder.site_id,
       defaultOrder.day_of_week
@@ -37,16 +36,31 @@ export class DefaultOrderAccessImplementation
     const savedDefaultOrder = await this.defaultOrderRepository.save(
       newDefaultOrder
     );
-    await defaultOrder.products.forEach(async (e) => {
+    for(let x = 0; x < defaultOrder.products.length; x++){
       await defaultOrderHasProductsAccess.createOrderHasProduct({
         defaultOrderId: savedDefaultOrder.id,
-        productId: e.id,
-        amount: e.amount,
+        productId: defaultOrder.products[x].id,
+        amount: defaultOrder.products[x].amount,
       });
-    });
+    }
     return await this.defaultOrderById(savedDefaultOrder.id);
   };
-
+  updateDefaultOrder = async (
+    defaultOrder: DefaultOrderUpdate
+  ): Promise<DefaultOrder | undefined> => {
+    const existingDefault = await this.defaultOrderExists(defaultOrder.id);
+    await defaultOrderHasProductsAccess.deleteDefaultOrderHasProduct(existingDefault.id);
+    for(let x = 0; x < defaultOrder.products.length; x++){
+      await defaultOrderHasProductsAccess.createOrderHasProduct({
+        defaultOrderId: existingDefault.id,
+        productId: defaultOrder.products[x].id,
+        amount: defaultOrder.products[x].amount,
+      });
+    }
+    const updated = await this.defaultOrderById(defaultOrder.id);
+    console.log(updated)
+    return updated;
+  };
   defaultOrdersBySite = async (
     siteId: number
   ): Promise<DefaultOrder[] | undefined> => {
@@ -82,7 +96,6 @@ export class DefaultOrderAccessImplementation
         "defaultOrderProducts.product",
       ],
     });
-
     if (result) {
       return this.mapper.defaultOrderMapper(result);
     }
@@ -101,6 +114,7 @@ export class DefaultOrderAccessImplementation
     }
     return result;
   };
+  
   defaultOrderForWeekdayExists = async (id: number, weekDay: WeekDay) => {
     const result = await this.defaultOrderRepository.find({
       where: { day_of_week: weekDay, site: { id: id } },
@@ -109,5 +123,14 @@ export class DefaultOrderAccessImplementation
     if (result && result.length > 0) {
       throw new Error(`Failed to create default order, default order for ${WeekDay[weekDay]} already exists`);
     }
+  };
+  defaultOrderExists = async (id: number): Promise<DefaultOrder> => {
+    const result = await this.defaultOrderById(id)
+    if (!result) {
+      throw new Error(
+        `Failed to update default order, no default order with id ${id} exists`
+      );
+    }
+    return result;
   };
 }

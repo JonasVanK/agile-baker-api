@@ -4,6 +4,7 @@ import {
   DefaultOrder,
   DefaultOrderHasProductInput,
   DefaultOrderInput,
+  DefaultOrderUpdate,
   EmployeeInput,
   EmployeeReturnType,
   Order,
@@ -25,6 +26,7 @@ export interface DefaultOrderAccessInterface {
   defaultOrderById(id: number): Promise<DefaultOrder | undefined>;
   deleteDefaultOrder(id: number): Promise<void>;
   createDefaultOrder(defaultOrder: DefaultOrderInput): Promise<DefaultOrder|undefined>;
+  updateDefaultOrder(defaultOrder: DefaultOrderUpdate): Promise<DefaultOrder|undefined>;
 }
 export interface DefaultOrderHasProductsAccessInterface {
   deleteDefaultOrderHasProduct(default_order_id: number): Promise<void>

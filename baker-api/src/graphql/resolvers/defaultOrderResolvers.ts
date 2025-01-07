@@ -1,4 +1,4 @@
-import { DefaultOrderInput, ID, WeekDay } from "../../types";
+import { DefaultOrderInput, DefaultOrderUpdate, ID, WeekDay } from "../../types";
 import { CheckDayOfWeek, CheckNumericField } from "../../utils/validator";
 import { defaultOrderAccess } from "../../services/dependencyInjectionService"
 import { databaseErrorResolver } from "../../utils/errorGenerator";
@@ -85,6 +85,19 @@ export const defaultOrderResolvers = {
       }
       catch (err) {
         databaseErrorResolver(err, 'Failed to create default order, unexpected error occurred')
+      }
+    },
+    updateDefaultOrder: async (_parent: unknown, {defaultOrder}: {defaultOrder: DefaultOrderUpdate}) => {
+      try {
+        defaultOrder.products.forEach(e => {
+          if (CheckNumericField(e.amount, false, false, false).length > 0)
+            throw new Error("Failed to update default order, amount has to be a positive number")
+        })
+        const result = await defaultOrderAccess.updateDefaultOrder(defaultOrder)
+        return result
+      }
+      catch (err) {
+        databaseErrorResolver(err, 'Failed to update default order, unexpected error occurred')
       }
     }
   }

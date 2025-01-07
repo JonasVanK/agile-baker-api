@@ -8,11 +8,9 @@ export interface User {
   difficulty: boolean;
   image: string;
 }
-
 export interface AuthenticatedRequest extends Request {
   user?: User;
 }
-
 export interface Product {
   id: number;
   product_name: string;
@@ -21,7 +19,6 @@ export interface Product {
   day_of_week: string;
   amount: number;
 }
-
 export interface Order {
   id: number;
   price: number;
@@ -55,7 +52,6 @@ interface OrderProductInput {
   id: number;
   amount: number;
 }
-
 export interface OrderInput {
   price: number;
   paid: boolean;
@@ -68,26 +64,21 @@ export interface OrderInput {
   employee_id: number;
   products: [OrderProductInput];
 }
-
 export interface SiteInput {
   name: string;
 }
-
 export interface Site extends SiteInput {
   id: number;
 }
-
 export interface ID {
   id: number;
 }
-
 export interface ProductInput {
   product_name: string;
   price: number;
   image: string;
   day_of_week: WeekDay;
 }
-
 export interface EmployeeInput {
   first_name: string;
   last_name: string;
@@ -97,7 +88,6 @@ export interface EmployeeInput {
   active: boolean;
   difficulty: boolean;
 }
-
 export interface Employee {
   people_id: number;
   password: string;
@@ -106,7 +96,6 @@ export interface Employee {
   active: boolean;
   difficulty: boolean;
 }
-
 export interface People {
   id: number;
   first_name: string;
@@ -120,7 +109,6 @@ export interface DefaultOrderHasProduct {
   day_of_week: string;
   amount: number;
 }
-
 export interface DefaultOrder {
   id: number;
   site_id: number;
@@ -135,6 +123,10 @@ export interface DefaultOrderHasProductInput {
 export interface DefaultOrderInput {
   site_id: number;
   day_of_week: WeekDay;
+  products: OrderProductInput[];
+}
+export interface DefaultOrderUpdate {
+  id: number;
   products: OrderProductInput[];
 }
 export enum WeekDay {
@@ -159,7 +151,6 @@ export interface PeopleInput {
   firstName: string;
   lastName: string;
 }
-
 export interface UpdateProductInput {
   id: number;
   product_name?: string;
@@ -167,4 +158,3 @@ export interface UpdateProductInput {
   image?: string;
   day_of_week?: WeekDay;
 }
-
