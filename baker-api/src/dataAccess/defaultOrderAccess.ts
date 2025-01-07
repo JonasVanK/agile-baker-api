@@ -58,7 +58,6 @@ export class DefaultOrderAccessImplementation
       });
     }
     const updated = await this.defaultOrderById(defaultOrder.id);
-    console.log(updated)
     return updated;
   };
   defaultOrdersBySite = async (
