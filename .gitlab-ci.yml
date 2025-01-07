@@ -392,6 +392,7 @@ run_migrations_and_seeders:
   allow_failure: true
   before_script:
     - cd terraform/Fill_in_database
+    - sed -i "s/staging/$CI_COMMIT_BRANCH/" main.tf 
     - terraform init
     - PUBLIC_IP=$(terraform output -raw public_ip)
     - echo $AWS_JUMP_HOST_SSH_KEY > key.txt
