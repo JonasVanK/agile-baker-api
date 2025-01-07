@@ -141,4 +141,37 @@ describe('SiteAccessImplementation', () => {
         expect(transactionMock).toHaveBeenCalled(); 
     });
   });
+
+  describe('updateSite', () => {
+    it('should successfully update a site with a valid id and name', async () => {
+      const id = 1;
+      const newName = 'Updated Site Name';
+      const mockSite = { id, name: 'Old Site Name' };
+      const updatedSite = { id, name: {newName} };
+  
+      siteRepository.findOne.mockResolvedValue(mockSite);
+      siteRepository.save.mockResolvedValue(updatedSite);
+  
+      const result = await siteAccess.updateSite(id, {newName});
+  
+      expect(result).toEqual(updatedSite);
+      expect(siteRepository.findOne).toHaveBeenCalledWith({ where: { id } });
+      expect(siteRepository.save).toHaveBeenCalledWith({
+        id: mockSite.id,
+        name: updatedSite.name,
+      });
+    });
+  
+    it('should throw an error if the site does not exist', async () => {
+      siteRepository.findOne.mockResolvedValue(null);
+  
+      await expect(siteAccess.updateSite(999, { name: 'Updated Site Name' }))
+        .rejects.toThrow('Failed to update site, no site with id 999 exists');
+  
+      expect(siteRepository.findOne).toHaveBeenCalledWith({ where: { id: 999 } });
+      expect(siteRepository.save).not.toHaveBeenCalled();
+    });
+  });
+  
+  
 });

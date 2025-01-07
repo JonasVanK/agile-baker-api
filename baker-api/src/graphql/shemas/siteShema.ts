@@ -40,6 +40,21 @@ export const siteShema = buildSchema(`
         """
         name: String!
     }
+
+    """
+    Input type voor het bijwerken van een site.
+    """
+    input UpdateSiteInput {
+        """
+        De unieke ID van de site.
+        """
+        id: ID!
+
+        """
+        De nieuwe naam van de site.
+        """
+        name: String!
+    }   
     
     """
     Mutations om sites aan te maken of te verwijderen.
@@ -54,5 +69,10 @@ export const siteShema = buildSchema(`
         Verwijder een site door ID.
         """
         deleteSite(id: ID!): Site!
+
+        """
+        Werk de naam van een bestaande site bij.
+        """
+        updateSite(id: ID!, name: String!): Site!
     }
 `);

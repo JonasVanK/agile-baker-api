@@ -52,5 +52,14 @@ export class SiteAccessImplementation implements SiteAccessInterface {
             return site;
         });
     }
+    updateSite = async (id: number, newName: string): Promise<Site | undefined> => {
+        const site = await this.siteById(id);
+        if (!site) {
+            throw new Error(`Failed to update site, no site with id ${id} exists`);
+        }
+    
+        site.name = newName;
+        return this.siteRepository.save(site);
+    };
 
 }

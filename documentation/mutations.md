@@ -89,6 +89,25 @@
   "query": "mutation { deleteSite(id: \"1\") { id name }}"
 }
 ```
+## Body Content for `updateSite` Mutation
+
+`updateSite` is the endpoint for updating the name of an existing site in the system.
+
+### Required Input Fields
+- id 
+- name 
+
+### Possible Output Fields
+- id
+- name
+
+### Example Body
+
+```json
+{
+  "query": "mutation { updateSite(id: 1, name: \"Updated Site Name\") { id name } }"
+}
+```
 
 ## Body Content for `createEmployee` Mutation
 

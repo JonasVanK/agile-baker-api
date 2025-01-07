@@ -70,6 +70,7 @@ export interface SiteAccessInterface {
   sites(): Promise<Site[] | undefined>;
   createSite(site: SiteInput): Promise<Site | undefined>;
   deleteSite(id: number): Promise<Site | undefined>;
+  updateSite(id: number, name: string): Promise<Site | undefined>;
 }
 export interface OrderHasProductsAccessInterface {
   createOrderHasProduct(orderHasProduct: OrderHasProductInput): Promise<void>
