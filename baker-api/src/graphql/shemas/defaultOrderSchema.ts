@@ -94,6 +94,19 @@ export const defaultOrderShema = buildSchema(`
         products: [defaultOrderProductInput!]!
     }
     """
+    Input type voor het updaten van een default order.
+    """
+    input DefaultOrderUpdate{
+        """
+        De unieke ID van de defaultOrder.
+        """
+        id: ID!
+        """
+        De producten van de defaultOrder.
+        """
+        products: [defaultOrderProductInput!]!
+    }
+    """
     Mutations om default orders te beheren.
     """
     type Mutation {
@@ -101,5 +114,9 @@ export const defaultOrderShema = buildSchema(`
         Maak een nieuwe default order aan met de gegeven input.
         """
         createDefaultOrder(defaultOrder: DefaultOrderInput!): DefaultOrder!
+        """
+        Update een bestaande default order met de gegeven input.
+        """
+        updateDefaultOrder(defaultOrder: DefaultOrderUpdate!): DefaultOrder!
     }
 `);

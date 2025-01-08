@@ -43,7 +43,6 @@ describe("DefaultOrderAccessImplementation", () => {
       defaultOrderRepository
     );
   });
-
   describe("defaultOrdersBySite", () => {
     it("should fetch default orders by site and return mapped result", async () => {
       const siteId = 1;
@@ -326,4 +325,93 @@ describe("DefaultOrderAccessImplementation", () => {
       ).rejects.toThrow("Failed to create default order, default order for monday already exists");
     });
   });
+  describe("defaultOrderExists", () => {
+    it("should return a default order object if the ID exists", async () => {
+      const defaultOrderMock = {
+        "id": "2",
+        "day_of_week": "tuesday",
+        "products": [
+          {
+            "id": "1",
+            "product_name": "Bread",
+            "price": 2.5,
+            "amount": 3,
+            "image": "bread.png",
+            "day_of_week": "tuesday"
+          },
+        ]
+      };
+      jest
+        .spyOn(defaultOrderAccess, "defaultOrderById")
+        .mockResolvedValue(defaultOrderMock);
+      const result = await defaultOrderAccess.defaultOrderExists(1);
+
+      expect(defaultOrderAccess.defaultOrderById).toHaveBeenCalledWith(1);
+      expect(result).toEqual(defaultOrderMock);
+    });
+
+    it("should throw an error if the ID does not exist when update", async () => {
+      jest
+        .spyOn(defaultOrderAccess, "defaultOrderById")
+        .mockResolvedValue(undefined);
+      await expect(defaultOrderAccess.defaultOrderExists(99)).rejects.toThrow(
+        `Failed to update default order, no default order with id 99 exists`
+      );
+    });
+  });
+
+  describe("UpdateDefaultOrder", () => {
+    it("should update a default order successfully", async () => {
+      const input = {
+        id: 1,
+        products: [
+          { id: 101, amount: 5 },
+          { id: 102, amount: 3 },
+        ],
+      };
+      const defaultOrderMock = {
+        "id": "2",
+        "day_of_week": "tuesday",
+        "products": [
+          {
+            "id": "1",
+            "product_name": "Bread",
+            "price": 2.5,
+            "amount": 3,
+            "image": "bread.png",
+            "day_of_week": "tuesday"
+          },
+        ]
+      };
+      jest
+        .spyOn(defaultOrderAccess, "defaultOrderExists")
+        .mockResolvedValue(defaultOrderMock);
+      defaultOrderHasProductsAccess.deleteDefaultOrderHasProduct.mockResolvedValue()
+      defaultOrderHasProductsAccess.createOrderHasProduct.mockReturnValue();
+      jest
+        .spyOn(defaultOrderAccess, "defaultOrderById")
+        .mockResolvedValue(defaultOrderMock);
+
+      const result = await defaultOrderAccess.updateDefaultOrder(input);
+
+      expect(defaultOrderAccess.defaultOrderExists).toHaveBeenCalledWith(input.id);
+      
+      expect(
+        defaultOrderHasProductsAccess.createOrderHasProduct
+      ).toHaveBeenCalledWith({
+        defaultOrderId: defaultOrderMock.id,
+        productId: 101,
+        amount: 5,
+      });
+      expect(
+        defaultOrderHasProductsAccess.createOrderHasProduct
+      ).toHaveBeenCalledWith({
+        defaultOrderId: defaultOrderMock.id,
+        productId: 102,
+        amount: 3,
+      });
+      expect(result).toEqual(defaultOrderMock);
+    });
+  });
+
 });
