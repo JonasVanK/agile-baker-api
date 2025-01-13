@@ -2,7 +2,7 @@ import { Response } from "express";
 import { employees } from "../entities/employeesEntity";
 import { hashPassword } from "../utils/hashPassword";
 import crypto from "crypto";
-import { EmployeeInput, OrderInput, ProductInput, User } from "../types";
+import { EmployeeInput, OrderCompletedUpdate, OrderInput, ProductInput, User } from "../types";
 
 const IsNull = (input: unknown): boolean => {
   return input === null || typeof input === "undefined";
@@ -457,4 +457,20 @@ export const ValidateProductUpdate = (product: ProductInput, action: string) => 
     }
   }
 };
+export const ValidateOrderCompletedUpdate = (order: OrderCompletedUpdate, action: string) => {
+  if (!CheckNumericField(order.id)) {
+    throw new Error(`Faild to ${action} order, invalid order ID`)
+  }
+  if (!CheckNumericField(order.employee_id)) {
+    throw new Error(`Faild to ${action} order, invalid employee ID`)
+  }
+  if (order.payment_type) {
+    try {
+      CheckPaymentType(true, order.payment_type, ["payconiq", "cash"])
+    } catch (e) {
+      if (e instanceof Error)
+        throw new Error(`Faild to ${action} order, ${e.message}`)
+    }
+  }
+}
 

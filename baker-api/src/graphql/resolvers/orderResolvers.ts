@@ -3,8 +3,8 @@ import { orders } from '../../entities/ordersEntity';
 import { order_has_products } from '../../entities/orderHasProductsEntity';
 import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
-import { Employee, ID, OrderInput, People, Site } from '../../types';
-import { CheckDateTime, CheckNumericField, ValidateOrderInput } from '../../utils/validator';
+import { Employee, ID, OrderCompletedUpdate, OrderInput, People, Site } from '../../types';
+import { CheckDateTime, CheckNumericField, ValidateOrderCompletedUpdate, ValidateOrderInput } from '../../utils/validator';
 import { people } from '../../entities/peopleEntity';
 import { sites } from '../../entities/sitesEntity';
 import { orderAccess } from '../../services/dependencyInjectionService';
@@ -33,8 +33,8 @@ export const orderResolvers = {
         databaseErrorResolver(err, 'Failed to fetch orders, unexpected error occurred')
       }
     },
-    getOrdersBySite: async (_parent: unknown, {id}: ID) => {
-      try{
+    getOrdersBySite: async (_parent: unknown, { id }: ID) => {
+      try {
         if (CheckNumericField(id, false, false, false).length > 0) {
           throw new Error(`Failed to fetch orders, ${id} is an invalid id`);
         }
@@ -212,6 +212,10 @@ export const orderResolvers = {
       } catch (err) {
         databaseErrorResolver(err, 'Failed to create order, unexpected error occurred')
       }
+    },
+    updateOrderCompleted: async (_: unknown, { orderCompletedUpdate }: { orderCompletedUpdate: OrderCompletedUpdate }) => {
+      ValidateOrderCompletedUpdate(orderCompletedUpdate, "update")
+      return await orderAccess.updateOrderCompleted(orderCompletedUpdate)
     }
   }
 };

@@ -10,6 +10,7 @@ import {
   Order,
   OrderHasProductInput,
   OrderInput,
+  OrderCompletedUpdate,
   People,
   PeopleInput,
   ProductInput,
@@ -51,6 +52,7 @@ export interface OrderAccessInterface {
   ordersByDate(date: string): Promise<Order[] | undefined>
   createOrder(order: OrderInput): Promise<Order | undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>
+  updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate):Promise<Order | undefined>
 }
 export interface PersonAccessInterface {
   personByFirstLastName(
