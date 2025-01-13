@@ -145,8 +145,6 @@ export class OrderAccessImplementation implements OrderAccessInterface {
       order.handled_by_employee = format_employe
       order.order_handled_date = new Date()
     }
-    console.log(order)
-
        await this.orderRepository.update({id: order.id},{paid : true,
       completed : true,
       payment_type : orderCompletedUpdate.payment_type,
