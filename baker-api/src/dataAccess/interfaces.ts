@@ -50,6 +50,7 @@ export interface OrderAccessInterface {
   orderBySite(id: number): Promise<Order[] | undefined>
   ordersByDate(date: string): Promise<Order[] | undefined>
   createOrder(order: OrderInput): Promise<Order | undefined>
+  createOrdersBySite(): Promise<Order[]|undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>
 }
 export interface PersonAccessInterface {

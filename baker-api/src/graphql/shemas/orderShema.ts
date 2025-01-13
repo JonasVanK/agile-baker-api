@@ -274,5 +274,9 @@ export const orderShema = buildSchema(`
         Maak een nieuwe bestelling aan met de gegeven input.
         """
         createOrder(order: OrderInput!): Order
+        """
+        Make all orders for a week from default orders
+        """
+        createOrdersByDefaultOrders: [Order]!
     }
 `);
