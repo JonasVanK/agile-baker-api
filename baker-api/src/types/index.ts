@@ -39,7 +39,7 @@ export interface OrderHasProductInput {
   productId: number;
   amount: number;
 }
-interface EmployeeInOrder {
+export interface EmployeeInOrder {
   people_id: number;
   is_admin: boolean;
   image: string;
@@ -51,6 +51,11 @@ interface EmployeeInOrder {
 interface OrderProductInput {
   id: number;
   amount: number;
+}
+export interface OrderCompletedUpdate {
+  id: number;
+  payment_type: "cash" | "payconiq";
+  employee_id: number;
 }
 export interface OrderInput {
   price: number;
@@ -130,13 +135,13 @@ export interface DefaultOrderUpdate {
   products: OrderProductInput[];
 }
 export enum WeekDay {
-  "monday"=1,
-  "tuesday"=2,
-  "wednesday"=3,
-  "thursday"=4,
-  "friday"=5,
-  "saturday"=6,
-  "sunday"=0,
+  "monday" = 1,
+  "tuesday" = 2,
+  "wednesday" = 3,
+  "thursday" = 4,
+  "friday" = 5,
+  "saturday" = 6,
+  "sunday" = 0,
 }
 export interface EmployeeReturnType {
   id: number;
