@@ -1,18 +1,14 @@
-import { employees } from "../../entities/employeesEntity";
-import { orders } from "../../entities/ordersEntity";
-import { order_has_products } from "../../entities/orderHasProductsEntity";
-import { products } from "../../entities/productsEntity";
-import AppDataSource from "../../ormconfig";
-import { Employee, ID, OrderInput, People, Site } from "../../types";
-import {
-  CheckDateTime,
-  CheckNumericField,
-  ValidateOrderInput,
-} from "../../utils/validator";
-import { people } from "../../entities/peopleEntity";
-import { sites } from "../../entities/sitesEntity";
-import { orderAccess } from "../../services/dependencyInjectionService";
-import { databaseErrorResolver } from "../../utils/errorGenerator";
+import { employees } from '../../entities/employeesEntity';
+import { orders } from '../../entities/ordersEntity';
+import { order_has_products } from '../../entities/orderHasProductsEntity';
+import { products } from '../../entities/productsEntity';
+import AppDataSource from '../../ormconfig';
+import { Employee, ID, OrderCompletedUpdate, OrderInput, People, Site } from '../../types';
+import { CheckDateTime, CheckNumericField, ValidateOrderCompletedUpdate, ValidateOrderInput } from '../../utils/validator';
+import { people } from '../../entities/peopleEntity';
+import { sites } from '../../entities/sitesEntity';
+import { orderAccess } from '../../services/dependencyInjectionService';
+import { databaseErrorResolver } from '../../utils/errorGenerator';
 
 export const orderResolvers = {
   Query: {
@@ -259,5 +255,10 @@ export const orderResolvers = {
         throw new Error(`Failed to create orders`);
       }
     },
-  },
+
+    updateOrderCompleted: async (_: unknown, { orderCompletedUpdate }: { orderCompletedUpdate: OrderCompletedUpdate }) => {
+      ValidateOrderCompletedUpdate(orderCompletedUpdate, "update")
+      return await orderAccess.updateOrderCompleted(orderCompletedUpdate)
+    }
+  }
 };

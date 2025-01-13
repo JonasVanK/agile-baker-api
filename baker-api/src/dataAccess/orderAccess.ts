@@ -8,6 +8,7 @@ import {
   OrderProductInput,
   People,
   Site,
+  OrderCompletedUpdate,
 } from "../types";
 import { getNextDateByDayOfWeek } from "../utils/dateUtils";
 import { OrderAccessInterface } from "./interfaces";
@@ -193,7 +194,47 @@ export class OrderAccessImplementation implements OrderAccessInterface {
       { site: undefined }
     );
   };
+  updateOrderCompleted = async (orderCompletedUpdate: OrderCompletedUpdate): Promise<Order | undefined> => {
+    const order = await this.orderRepository.findOne({
+      where: { id: orderCompletedUpdate.id },
+      relations: [
+        "person",
+        "created_by_employee",
+        "created_by_employee.person",
+        "handled_by_employee",
+        "handled_by_employee.person",
+        "site",
+        "orderHasProducts",
+        "orderHasProducts.product",
+      ],
+    });
+    if (!order)
+      throw new Error(`Failed to update order, no order with id ${orderCompletedUpdate.id}`)
 
+    const employee = await employeeAccess.employeeById(orderCompletedUpdate.employee_id)
+    if (!employee)
+      throw new Error(`Failed to update order, no employe with id ${orderCompletedUpdate.employee_id}`)
+
+    const format_employe = await employeeAccess.getOneEmployee(employee.first_name,employee.last_name)
+    if (!format_employe)
+      throw new Error(`Failed to update order, no employe with id ${orderCompletedUpdate.employee_id}`)
+
+    if (!order?.paid && !orderCompletedUpdate.payment_type)
+      throw new Error(`Failed to update order, order with id: ${orderCompletedUpdate.id} hasn't been paid yet`)
+    else {
+      order.paid = true
+      order.completed = true
+      order.payment_type = orderCompletedUpdate.payment_type
+      order.handled_by_employee = format_employe
+      order.order_handled_date = new Date()
+    }
+       await this.orderRepository.update({id: order.id},{paid : true,
+      completed : true,
+      payment_type : orderCompletedUpdate.payment_type,
+      handled_by_employee : format_employe,
+      order_handled_date : new Date()})
+    return this.mapper.orderMapper(order)
+  }
   orderBySite = async (id: number): Promise<Order[] | undefined> => {
     const result = await this.orderRepository.find({
       where: { site: { id } },
@@ -213,7 +254,6 @@ export class OrderAccessImplementation implements OrderAccessInterface {
     }
     return this.mapper.ordersMapper(result);
   };
-
   orders = async (): Promise<Order[] | undefined> => {
     const result = await this.orderRepository.find({
       relations: [

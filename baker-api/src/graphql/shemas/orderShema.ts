@@ -265,6 +265,20 @@ export const orderShema = buildSchema(`
         """
         products: [InputProduct!]!
     }
+    input OrderCompletedUpdate{
+        """
+        De unieke ID van het product.
+        """
+        id: ID!
+        """
+        Het type betaling voor de bestelling.
+        """
+        payment_type: String
+        """
+        De ID van de werknemer die de bestelling heeft afgehandeld.
+        """
+        employee_id: ID!
+    }
 
     """
     Mutations om bestellingen aan te maken.
@@ -278,5 +292,9 @@ export const orderShema = buildSchema(`
         Make all orders for a week from default orders
         """
         createOrdersByDefaultOrders: [Order]!
+        """
+        Update een bestelling naar completed
+        """
+        updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate) : Order
     }
 `);
