@@ -289,7 +289,7 @@ export const orderShema = buildSchema(`
         """
         createOrder(order: OrderInput!): Order
         """
-        Updates een bestelling to completed
+        Update een bestelling naar completed
         """
         updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate) : Order
     }

@@ -206,7 +206,7 @@
 ```
 ## Body Content for `updateOrderCompleted` Mutation
 
-`updateOrderCompleted` is the endpoint for updating order from the system.
+`updateOrderCompleted` is the endpoint for updating the completed status of an order in the system.
 
 ### Required inputfields
 - id 
