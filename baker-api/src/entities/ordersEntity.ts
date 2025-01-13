@@ -32,6 +32,7 @@ export class orders {
   @Column({ nullable: true })
   payment_type: 'cash' | 'payconiq';
 
+  @Field(() => people , { nullable: true })
   @ManyToOne(() => people)
   @JoinColumn({ name: "people_id" })
   person: people;
