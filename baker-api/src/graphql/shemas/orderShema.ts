@@ -289,6 +289,10 @@ export const orderShema = buildSchema(`
         """
         createOrder(order: OrderInput!): Order
         """
+        Make all orders for a week from default orders
+        """
+        createOrdersByDefaultOrders: [Order]!
+        """
         Update een bestelling naar completed
         """
         updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate) : Order

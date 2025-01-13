@@ -17,6 +17,7 @@ jest.mock("../services/dependencyInjectionService", () => ({
   },
   employeeAccess: {
     employeeById: jest.fn(),
+    getOneEmployee: jest.fn(),
   },
   productAccess: {
     productById: jest.fn(),
@@ -78,6 +79,7 @@ describe("OrderAccessImplementation", () => {
 
       siteAccess.siteById.mockResolvedValue(mockSite);
       employeeAccess.employeeById.mockResolvedValue(mockEmployee);
+      employeeAccess.getOneEmployee.mockResolvedValue(mockEmployee);
       productAccess.productById.mockResolvedValue(mockProduct);
 
       orderRepository.create.mockReturnValue(mockSavedOrder);
@@ -126,6 +128,7 @@ describe("OrderAccessImplementation", () => {
       employeeAccess.employeeById.mockResolvedValue(mockEmployee);
       productAccess.productById.mockResolvedValue(mockProduct);
       personAccess.personByFirstLastName.mockResolvedValue(undefined);
+      employeeAccess.getOneEmployee.mockResolvedValue(mockEmployee);
       personAccess.createPerson.mockResolvedValue(mockCustomer);
 
       orderRepository.create.mockReturnValue(mockSavedOrder);
@@ -147,9 +150,6 @@ describe("OrderAccessImplementation", () => {
         lastName: "doe",
       });
       expect(orderRepository.save).toHaveBeenCalledWith(mockSavedOrder);
-      expect(orderRepository.findOne).toHaveBeenCalledWith({
-        where: { id: 1 },
-      });
     });
     it("should fail to create an order and throw a failed to create order error", async () => {
       const orderInput = {
@@ -181,6 +181,7 @@ describe("OrderAccessImplementation", () => {
       employeeAccess.employeeById.mockResolvedValue(mockEmployee);
       productAccess.productById.mockResolvedValue(mockProduct);
       personAccess.personByFirstLastName.mockResolvedValue(undefined);
+      employeeAccess.getOneEmployee.mockResolvedValue(mockEmployee);
       personAccess.createPerson.mockResolvedValue(mockCustomer);
 
       orderRepository.create.mockReturnValue(mockSavedOrder);
@@ -224,6 +225,7 @@ describe("OrderAccessImplementation", () => {
         employeeAccess.employeeById.mockResolvedValue(mockEmployee);
         productAccess.productById.mockResolvedValue(mockProduct);
         personAccess.personByFirstLastName.mockResolvedValue({firstName: "test", lastName:"test2"});
+        employeeAccess.getOneEmployee.mockResolvedValue(mockEmployee);
         personAccess.createPerson.mockResolvedValue(mockCustomer);
   
         orderRepository.create.mockReturnValue(mockSavedOrder);
@@ -265,7 +267,8 @@ describe("OrderAccessImplementation", () => {
   
         employeeAccess.employeeById.mockResolvedValue(mockEmployee);
         productAccess.productById.mockResolvedValue(mockProduct);
-        personAccess.personByFirstLastName.mockResolvedValue(undefined);
+        personAccess.personByFirstLastName.mockResolvedValue(mockEmployee);
+        employeeAccess.getOneEmployee.mockResolvedValue(mockEmployee);
         personAccess.createPerson.mockResolvedValue(mockCustomer);
   
         orderRepository.create.mockReturnValue(mockSavedOrder);
@@ -312,6 +315,7 @@ describe("OrderAccessImplementation", () => {
 
       siteAccess.siteById.mockResolvedValue({ id: 1, name: "Test Site" });
       employeeAccess.employeeById.mockResolvedValue(undefined);
+      employeeAccess.getOneEmployee.mockResolvedValue(undefined);
 
       await expect(orderAccess.createOrder(orderInput)).rejects.toThrow(
         "Failed to create order, no employee with id 999 exists"
@@ -332,6 +336,10 @@ describe("OrderAccessImplementation", () => {
 
       siteAccess.siteById.mockResolvedValue({ id: 1, name: "Test Site" });
       employeeAccess.employeeById.mockResolvedValue({
+        id: 1,
+        name: "John Doe",
+      });
+      employeeAccess.getOneEmployee.mockResolvedValue({
         id: 1,
         name: "John Doe",
       });

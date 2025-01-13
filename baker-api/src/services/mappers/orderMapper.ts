@@ -16,7 +16,7 @@ export class OrderMapperImplementation implements OrderMapperInterface {
             order_date: new Date(order.order_date).toISOString(),
             order_handled_date: order.order_handled_date ? new Date(order.order_handled_date).toISOString() : null,
             payment_type: order.payment_type,
-            people: order.person?.id ? {
+            people: order.person ? {
               id: order.person.id,
               first_name: order.person.first_name,
               last_name: order.person.last_name,
@@ -34,7 +34,7 @@ export class OrderMapperImplementation implements OrderMapperInterface {
               first_name: order.created_by_employee.person.first_name,
               last_name:order.created_by_employee.person.last_name,
             },
-            employees_handled_order: order.handled_by_employee?.people_id ? {
+            employees_handled_order: order.handled_by_employee? {
               people_id: order.handled_by_employee.people_id,
               is_admin: order.handled_by_employee.is_admin,
               image: order.handled_by_employee.image,

@@ -48,7 +48,7 @@ export interface EmployeeInOrder {
   first_name: string;
   last_name: string;
 }
-interface OrderProductInput {
+export interface OrderProductInput {
   id: number;
   amount: number;
 }
@@ -63,11 +63,11 @@ export interface OrderInput {
   completed: boolean;
   order_date: string;
   payment_type: "cash" | "payconiq";
-  first_name: string;
-  last_name: string;
-  site_id: number;
+  first_name?: string;
+  last_name?: string;
+  site_id?: number;
   employee_id: number;
-  products: [OrderProductInput];
+  products: OrderProductInput[];
 }
 export interface SiteInput {
   name: string;
