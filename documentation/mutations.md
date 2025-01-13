@@ -147,6 +147,52 @@
 }
 ```
 
+## Body Content for `createOrdersByDefaultOrders` Mutation
+
+`createOrdersByDefaultOrders` is the endpoint for creating the orders from default orders for the coming week.
+
+### Possible outputfields
+- id 
+- price 
+- paid 
+- completed 
+- order_placed_date 
+- order_date
+- order_handled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { createOrdersByDefaultOrders{id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }}"
+}
+```
+
 ## Body Content for `createOrder` Mutation
 
 `createOrder` is the endpoint for adding a new order to the system.
