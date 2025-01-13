@@ -1,6 +1,6 @@
 import { EntityManager, Repository } from "typeorm";
 import { orders } from "../entities/ordersEntity";
-import { EmployeeReturnType, Order, OrderInput, People, Site, OrderCompletedUpdate, Employee, EmployeeInOrder } from "../types";
+import { EmployeeReturnType, Order, OrderInput, People, Site, OrderCompletedUpdate} from "../types";
 import { OrderAccessInterface } from "./interfaces";
 import { OrderMapperInterface } from "../services/mappers/interfaces";
 import {
@@ -10,7 +10,6 @@ import {
   productAccess,
   siteAccess,
 } from "../services/dependencyInjectionService";
-import { OrderMapperImplementation } from "../services/mappers/orderMapper";
 export class OrderAccessImplementation implements OrderAccessInterface {
   private orderRepository: Repository<orders>;
   private mapper: OrderMapperInterface;
@@ -113,7 +112,7 @@ export class OrderAccessImplementation implements OrderAccessInterface {
     );
   };
   updateOrderCompleted = async (orderCompletedUpdate: OrderCompletedUpdate): Promise<Order | undefined> => {
-    let order = await this.orderRepository.findOne({
+    const order = await this.orderRepository.findOne({
       where: { id: orderCompletedUpdate.id },
       relations: [
         "person",
