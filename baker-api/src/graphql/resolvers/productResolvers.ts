@@ -57,6 +57,24 @@ export const productResolvers = {
         databaseErrorResolver(err, 'Failed to create product, unexpected error occurred')
       }
     },
+    updateProduct: async (_: unknown, { product }: { product: UpdateProductInput }, context: { raw: AuthenticatedRequest }) => {
+      try {
+        const user = context.raw.user;
+        try {
+          UserIsAdmin(user); // Controleer of de gebruiker een admin is
+        } catch (err) {
+          if (err instanceof Error) {
+            throw new Error(
+              `Failed to update product, ${err.message}`
+            );
+          }
+        }
+        ValidateProductUpdate(product as ProductInput, 'update');
+        return productAccess.updateProduct(product.id, product);
+      } catch (err) {
+        databaseErrorResolver(err, 'Failed to update product, unexpected error occurred');
+      }
+    },
     deleteProduct: async (_: unknown, {id}: {id: number}
       , context: {raw: AuthenticatedRequest}) => {
         try {
