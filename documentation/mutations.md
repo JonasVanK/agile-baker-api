@@ -51,6 +51,27 @@
   "query": "mutation { updateProduct(product: { id: 1, product_name: \"Updated Brood\", price: 4.0, image: \"updated-brood.jpg\", day_of_week: \"tuesday\" }) { id product_name price image day_of_week } }"
 }
 ```
+## Body Content for `deleteProduct` Mutation
+
+`deleteProduct` is the endpoint for deleting an existing product in the system.
+
+### Required inputfields
+- id 
+
+### Possible outputfields
+- id
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteProduct(id: 1) { id product_name price image day_of_week } }"
+}
+```
 
 ## Body Content for `createSite` Mutation
 
