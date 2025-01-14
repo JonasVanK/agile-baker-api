@@ -4,6 +4,7 @@ import { WeekDay } from "../types";
 describe('ProductAccessImplementation', () => {
   let productRepository;
   let productAccess;
+  let manager;
 
   beforeEach(() => {
     productRepository = {
@@ -13,7 +14,11 @@ describe('ProductAccessImplementation', () => {
       find: jest.fn(),
     };
 
-    productAccess = new ProductAccessImplementation(productRepository);
+    manager = {
+      transaction: jest.fn(),
+    };
+    
+    productAccess = new ProductAccessImplementation(productRepository, manager);
   });
 
   describe('createProducts', () => {
