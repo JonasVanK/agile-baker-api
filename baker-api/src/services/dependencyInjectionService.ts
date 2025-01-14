@@ -52,8 +52,10 @@ export const orderAccess: OrderAccessInterface = new OrderAccessImplementation(
 );
 export const personAccess: PersonAccessInterface =
   new PersonAccessImplementation(AppDataSource.getRepository(people));
-export const productAccess: ProductAccessInterface =
-  new ProductAccessImplementation(AppDataSource.getRepository(products));
+export const productAccess: ProductAccessInterface = new ProductAccessImplementation(
+  AppDataSource.getRepository(products), 
+  AppDataSource.manager
+);
 
 export const siteAccess: SiteAccessInterface = new SiteAccessImplementation(
   AppDataSource.getRepository(sites),

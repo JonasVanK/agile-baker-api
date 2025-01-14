@@ -7,44 +7,28 @@ import {
   defaultOrderHasProductsAccess,
   siteAccess,
 } from "../services/dependencyInjectionService";
-export class DefaultOrderAccessImplementation
-  implements DefaultOrderAccessInterface {
+export class DefaultOrderAccessImplementation implements DefaultOrderAccessInterface {
   private defaultOrderRepository: Repository<default_orders>;
   private mapper: DefaultOrderMapperInterface;
-  constructor(
-    mapper: DefaultOrderMapperInterface,
-    defaultOrderRepository: Repository<default_orders>
-  ) {
-    this.defaultOrderRepository = defaultOrderRepository;
-    this.mapper = mapper;
+  constructor(mapper: DefaultOrderMapperInterface, defaultOrderRepository: Repository<default_orders>) {
+    this.defaultOrderRepository = defaultOrderRepository
+    this.mapper = mapper
   }
-  createDefaultOrder = async (
-    defaultOrder: DefaultOrderInput
-  ): Promise<DefaultOrder | undefined> => {
-    const site = await this.idExists(defaultOrder.site_id);
 
-    await this.defaultOrderForWeekdayExists(
-      defaultOrder.site_id,
-      defaultOrder.day_of_week
-    );
-    const numericValue =
-      WeekDay[defaultOrder.day_of_week as unknown as keyof typeof WeekDay];
-    const newDefaultOrder = this.defaultOrderRepository.create({
-      day_of_week: numericValue,
-      site: site,
+  defaultOrdersByProduct = async (
+    productId: number
+  ): Promise<DefaultOrder[] | undefined> => {
+    const result = await this.defaultOrderRepository.find({
+      where: { site: { id: productId } },
+      relations: [
+        "product",
+        "defaultOrderProducts",
+        "defaultOrderProducts.site",
+      ],
     });
-    const savedDefaultOrder = await this.defaultOrderRepository.save(
-      newDefaultOrder
-    );
-    for(let x = 0; x < defaultOrder.products.length; x++){
-      await defaultOrderHasProductsAccess.createOrderHasProduct({
-        defaultOrderId: savedDefaultOrder.id,
-        productId: defaultOrder.products[x].id,
-        amount: defaultOrder.products[x].amount,
-      });
-    }
-    return await this.defaultOrderById(savedDefaultOrder.id);
+    return this.mapper.defaultOrdersMapper(result);
   };
+
   updateDefaultOrder = async (
     defaultOrder: DefaultOrderUpdate
   ): Promise<DefaultOrder | undefined> => {
@@ -130,5 +114,32 @@ export class DefaultOrderAccessImplementation
       );
     }
     return result;
+  }
+  createDefaultOrder = async (
+    defaultOrder: DefaultOrderInput
+  ): Promise<DefaultOrder | undefined> => {
+    const site = await this.idExists(defaultOrder.site_id);
+
+    await this.defaultOrderForWeekdayExists(
+      defaultOrder.site_id,
+      defaultOrder.day_of_week
+    );
+    const numericValue =
+      WeekDay[defaultOrder.day_of_week as unknown as keyof typeof WeekDay];
+    const newDefaultOrder = this.defaultOrderRepository.create({
+      day_of_week: numericValue,
+      site: site,
+    });
+    const savedDefaultOrder = await this.defaultOrderRepository.save(
+      newDefaultOrder
+    );
+    for(let x = 0; x < defaultOrder.products.length; x++){
+      await defaultOrderHasProductsAccess.createOrderHasProduct({
+        defaultOrderId: savedDefaultOrder.id,
+        productId: defaultOrder.products[x].id,
+        amount: defaultOrder.products[x].amount,
+      });
+    }
+    return await this.defaultOrderById(savedDefaultOrder.id);
   };
 }
