@@ -48,7 +48,6 @@ export const employeeAccess: EmployeeAccessInterface =
 export const orderAccess: OrderAccessInterface = new OrderAccessImplementation(
   new OrderMapperImplementation(),
   AppDataSource.getRepository(orders),
-  AppDataSource.manager
 );
 export const personAccess: PersonAccessInterface =
   new PersonAccessImplementation(AppDataSource.getRepository(people));
