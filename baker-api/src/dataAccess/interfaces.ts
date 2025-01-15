@@ -52,6 +52,7 @@ export interface OrderAccessInterface {
   orders(): Promise<Order[] | undefined>
   ordersByDate(date: string): Promise<Order[] | undefined>
   createOrder(order: OrderInput): Promise<Order | undefined>
+  createOrdersBySite(): Promise<Order[] | undefined>
   orderBySite(id: number): Promise<Order[] | undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>
   updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate):Promise<Order | undefined>
