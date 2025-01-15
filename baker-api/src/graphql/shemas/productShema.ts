@@ -84,6 +84,7 @@ export const productShema = buildSchema(`
         Maak een nieuw product aan met de gegeven input.
         """
         createProduct(product: ProductInput!): Product!
+        updateProduct(product: ProductInput!): Product!
         deleteProduct(id: ID!): Product
     }
 `);
