@@ -11,12 +11,10 @@ import multer from "multer";
 import fs from 'fs'
 import path from "path";
 import parseFileName from './utils/parseFileName'
-import { Unique } from "typeorm";
 
 
 const multerStorage = multer.diskStorage({
     destination(_, file, callback) {
-        const { base } = parseFileName(file.originalname)
         fs.promises.mkdir(path.join('./src/images'), { recursive: true }).then(() => {
             callback(null, `./src/images`)
         })
@@ -24,9 +22,7 @@ const multerStorage = multer.diskStorage({
     filename: (_, file, cb) => cb(null, `${new Date().toISOString().replace(/[-:.]/g,"")}${parseFileName(file.originalname).ext}`)
 })
 
-
 const upload = multer({ storage: multerStorage })
-
 
 const checkFileValidMW = (req: Request, res: Response, next: NextFunction) => {
     if (!req.file || !req.file.filename) {
