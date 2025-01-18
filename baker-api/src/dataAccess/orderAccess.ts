@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { EntityManager, Repository } from "typeorm";
 import { orders } from "../entities/ordersEntity";
 import {
   DefaultOrder,
@@ -24,12 +24,15 @@ import {
 export class OrderAccessImplementation implements OrderAccessInterface {
   private orderRepository: Repository<orders>;
   private mapper: OrderMapperInterface;
+  private manager: EntityManager
   constructor(
     mapper: OrderMapperInterface,
-    orderRepository: Repository<orders>
+    orderRepository: Repository<orders>,
+    manager: EntityManager
   ) {
     this.orderRepository = orderRepository;
     this.mapper = mapper;
+    this.manager = manager
   }
 
   createOrder = async (order: OrderInput): Promise<Order | undefined> => {
@@ -313,6 +316,19 @@ export class OrderAccessImplementation implements OrderAccessInterface {
     }
     return this.mapper.orderMapper(result);
   };
+  deleteOrder = async (id: number): Promise<Order | undefined> => {
+          return await this.manager.transaction(async () => {
+              const order = await this.orderById(id);
+              if (!order) {
+                  throw new Error(`Failed to fetch order, no order with id ${id} exists`);
+              }
+  
+              await orderHasProductAccess.deleteByOrderId(id);
+              this.orderRepository.delete(id)
+  
+              return order;
+          });
+      }
   private defaultOrderHasOrder = async (
     defaultOrder: DefaultOrder
   ): Promise<boolean> => {
