@@ -23,6 +23,7 @@ export class OrderHasProductsAccessImplementation implements OrderHasProductsAcc
     deleteByOrderId = async (orderId: number): Promise<void> => {
       await this.orderHasProductsRepository.delete({ orders_id: orderId });
 
+    }
     
     deleteByProductId = async (productId: number): Promise<void> => {
       await this.orderHasProductsRepository.delete({ products_id: productId });
