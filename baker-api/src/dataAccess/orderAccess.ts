@@ -320,14 +320,8 @@ export class OrderAccessImplementation implements OrderAccessInterface {
           return await this.manager.transaction(async () => {
               const order = await this.orderById(id);
               if (!order) {
-                  throw new Error('Failed to delete site, site not found');
+                  throw new Error(`Failed to fetch order, no order with id ${id} exists`);
               }
-  
-              const defaultOrders = await defaultOrderAccess.defaultOrdersBySite(id)
-              if (defaultOrders)
-                  for (const defaultOrder of defaultOrders) {
-                      await defaultOrderAccess.deleteDefaultOrder(defaultOrder.id);
-                  }
   
               await orderHasProductAccess.deleteByOrderId(id);
               this.orderRepository.delete(id)
