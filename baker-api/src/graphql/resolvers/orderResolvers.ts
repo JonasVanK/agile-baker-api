@@ -3,8 +3,8 @@ import { orders } from '../../entities/ordersEntity';
 import { order_has_products } from '../../entities/orderHasProductsEntity';
 import { products } from '../../entities/productsEntity';
 import AppDataSource from '../../ormconfig';
-import { Employee, ID, OrderCompletedUpdate, OrderInput, People, Site } from '../../types';
-import { CheckDateTime, CheckNumericField, ValidateOrderCompletedUpdate, ValidateOrderInput } from '../../utils/validator';
+import { AuthenticatedRequest, Employee, ID, OrderCompletedUpdate, OrderInput, People, Site } from '../../types';
+import { CheckDateTime, CheckNumericField, UserIsAdmin, ValidateOrderCompletedUpdate, ValidateOrderInput } from '../../utils/validator';
 import { people } from '../../entities/peopleEntity';
 import { sites } from '../../entities/sitesEntity';
 import { orderAccess } from '../../services/dependencyInjectionService';
@@ -255,6 +255,27 @@ export const orderResolvers = {
         throw new Error(`Failed to create orders`);
       }
     },
+
+    deleteOrder: async (_: unknown, { id }: ID, context: { raw: AuthenticatedRequest }) => {
+          try {
+            const user = context.raw.user;
+    
+            try {
+              UserIsAdmin(user)
+            } catch (err) {
+              if (err instanceof Error) {
+                throw new Error(
+                  `Failed to delete order, ${err.message}`
+                );
+              }
+            }
+    
+            return await orderAccess.deleteOrder(id);
+    
+          } catch (err) {
+            databaseErrorResolver(err, 'Failed to delete order, unexpected error occurred')
+          }
+        },
 
     updateOrderCompleted: async (_: unknown, { orderCompletedUpdate }: { orderCompletedUpdate: OrderCompletedUpdate }) => {
       ValidateOrderCompletedUpdate(orderCompletedUpdate, "update")

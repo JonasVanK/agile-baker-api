@@ -54,6 +54,7 @@ export interface OrderAccessInterface {
   createOrdersBySite(): Promise<Order[]|undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>
   updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate):Promise<Order | undefined>
+  deleteOrder(id: number): Promise<Order | undefined>
 }
 export interface PersonAccessInterface {
   personByFirstLastName(
@@ -79,4 +80,5 @@ export interface SiteAccessInterface {
 }
 export interface OrderHasProductsAccessInterface {
   createOrderHasProduct(orderHasProduct: OrderHasProductInput): Promise<void>
+  deleteByOrderId(orderId: number): Promise<void>;
 }
