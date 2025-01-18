@@ -28,10 +28,12 @@ export interface DefaultOrderAccessInterface {
   deleteDefaultOrder(id: number): Promise<void>;
   createDefaultOrder(defaultOrder: DefaultOrderInput): Promise<DefaultOrder|undefined>;
   updateDefaultOrder(defaultOrder: DefaultOrderUpdate): Promise<DefaultOrder|undefined>;
+  defaultOrdersByProduct(productId: number): Promise<DefaultOrder[] | undefined>
 }
 export interface DefaultOrderHasProductsAccessInterface {
-  deleteDefaultOrderHasProduct(default_order_id: number): Promise<void>
-  createOrderHasProduct(defaultOrderHasProductInput: DefaultOrderHasProductInput): Promise<void>
+  deleteDefaultOrderHasProduct(default_order_id: number): Promise<void>;
+  createOrderHasProduct(defaultOrderHasProduct: DefaultOrderHasProductInput): Promise<void>
+  deleteByProductId(productId: number): Promise<void>;
 }
 export interface EmployeeAccessInterface {
   employeeById(id: number): Promise<EmployeeReturnType | undefined>;
@@ -48,10 +50,10 @@ export interface EmployeeAccessInterface {
 export interface OrderAccessInterface {
   orderById(id: number): Promise<Order | undefined>;
   orders(): Promise<Order[] | undefined>
-  orderBySite(id: number): Promise<Order[] | undefined>
   ordersByDate(date: string): Promise<Order[] | undefined>
   createOrder(order: OrderInput): Promise<Order | undefined>
-  createOrdersBySite(): Promise<Order[]|undefined>
+  createOrdersBySite(): Promise<Order[] | undefined>
+  orderBySite(id: number): Promise<Order[] | undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>
   updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate):Promise<Order | undefined>
 }
@@ -61,14 +63,15 @@ export interface PersonAccessInterface {
     lastName: string
   ): Promise<People | null>;
   createPerson(person: PeopleInput): Promise<People | null>;
-  people(): Promise<People[] | undefined>;
+  people():Promise<People[] | undefined>;
 }
 export interface ProductAccessInterface {
   productById(id: number): Promise<products | null>;
-  products(): Promise<products[] | undefined>
-  productsByDayOfWeek(dayOfWeek: string): Promise<products[] | undefined>
+  products():Promise<products[] | undefined>
+  productsByDayOfWeek(dayOfWeek: string): Promise<products[]|undefined>
   createProducts(product: ProductInput): Promise<products | null>
-  updateProduct(id: number, updates: Partial<ProductInput>): Promise<products | null>;
+  updateProduct(id: number, updates: Partial<ProductInput>): Promise<products | null>
+  deleteProduct(id: number): Promise<products | undefined>
 }
 export interface SiteAccessInterface {
   siteById(id: number): Promise<Site | null>;
@@ -78,5 +81,6 @@ export interface SiteAccessInterface {
   updateSite(id: number, name: string): Promise<Site | undefined>;
 }
 export interface OrderHasProductsAccessInterface {
-  createOrderHasProduct(orderHasProduct: OrderHasProductInput): Promise<void>
+    createOrderHasProduct(orderHasProduct: OrderHasProductInput): Promise<void>
+    deleteByProductId(productId: number): Promise<void>
 }
