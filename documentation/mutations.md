@@ -250,6 +250,56 @@
   "query": "mutation { createOrder(order: { price: 150.5, paid: true, completed: false, payment_type: \"cash\", order_date: \"2025-01-21\", first_name: \"jommeke\", last_name: \"de strip\", employee_id: \"3\", products: [ { id: \"10\", amount: 2 }, { id: \"20\", amount: 1 } ] }) { id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }"
 }
 ```
+
+## Body Content for `deleteOrder` Mutation
+
+`deleteOrder` is the endpoint for deleting an order.
+
+### Required Input Fields
+- id
+
+### Possible outputfields
+- id 
+- price 
+- paid 
+- completed 
+- order_placed_date 
+- order_date
+- order_handled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteOrder(id: 1) { id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } }"
+}
+```
+
 ## Body Content for `updateOrderCompleted` Mutation
 
 `updateOrderCompleted` is the endpoint for updating the completed status of an order in the system.
