@@ -120,6 +120,20 @@ No body content is required for this endpoint.
     "message": "logged out"
 }
 ```
+# File upload in the endpoint `/upload`
+## Headers for the endpoint
+Content-Type: multipart/form-data
+
+## Body form-data
+The key is of the file field needs to be named 'file'
+
+## Return body
+```json
+{
+    "message": "File uploaded succesfully.",
+    "fileName": "20250118T223102349Z.png"
+}
+```
 # Documentation of the GraphQL endpoints
 
 ## What is GraphQL?
@@ -155,3 +169,5 @@ fetch("/graphql", {
   .then(r => r.json())
   .then(data => console.log("data returned:", data))
 ```
+
+
