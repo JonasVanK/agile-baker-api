@@ -62,7 +62,6 @@ export interface OrderAccessInterface {
   updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate):Promise<Order | undefined>
   updateHandledByEmployeeToAdminId(employeeId: number): Promise<void>
   updateCreatedByEmployeeToAdminId(employeeId: number): Promise<void>
-  updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate): Promise<Order | undefined>
   deleteOrder(id: number): Promise<Order | undefined>
 }
 export interface PersonAccessInterface {
