@@ -17,6 +17,7 @@ import {
   Site,
   SiteInput,
   WeekDay,
+  EmployeeUpdate,
 } from "../types";
 
 export interface DefaultOrderAccessInterface {
@@ -26,8 +27,8 @@ export interface DefaultOrderAccessInterface {
   ): Promise<DefaultOrder[] | undefined>;
   defaultOrderById(id: number): Promise<DefaultOrder | undefined>;
   deleteDefaultOrder(id: number): Promise<void>;
-  createDefaultOrder(defaultOrder: DefaultOrderInput): Promise<DefaultOrder|undefined>;
-  updateDefaultOrder(defaultOrder: DefaultOrderUpdate): Promise<DefaultOrder|undefined>;
+  createDefaultOrder(defaultOrder: DefaultOrderInput): Promise<DefaultOrder | undefined>;
+  updateDefaultOrder(defaultOrder: DefaultOrderUpdate): Promise<DefaultOrder | undefined>;
   defaultOrdersByProduct(productId: number): Promise<DefaultOrder[] | undefined>
 }
 export interface DefaultOrderHasProductsAccessInterface {
@@ -46,6 +47,7 @@ export interface EmployeeAccessInterface {
   createEmployee(
     employee: EmployeeInput
   ): Promise<EmployeeReturnType | undefined>;
+  updateEmployee(employee: EmployeeUpdate): Promise<EmployeeReturnType | undefined>;
 }
 export interface OrderAccessInterface {
   orderById(id: number): Promise<Order | undefined>;
@@ -55,7 +57,7 @@ export interface OrderAccessInterface {
   createOrdersBySite(): Promise<Order[] | undefined>
   orderBySite(id: number): Promise<Order[] | undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>
-  updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate):Promise<Order | undefined>
+  updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate): Promise<Order | undefined>
   deleteOrder(id: number): Promise<Order | undefined>
 }
 export interface PersonAccessInterface {
@@ -64,12 +66,12 @@ export interface PersonAccessInterface {
     lastName: string
   ): Promise<People | null>;
   createPerson(person: PeopleInput): Promise<People | null>;
-  people():Promise<People[] | undefined>;
+  people(): Promise<People[] | undefined>;
 }
 export interface ProductAccessInterface {
   productById(id: number): Promise<products | null>;
-  products():Promise<products[] | undefined>
-  productsByDayOfWeek(dayOfWeek: string): Promise<products[]|undefined>
+  products(): Promise<products[] | undefined>
+  productsByDayOfWeek(dayOfWeek: string): Promise<products[] | undefined>
   createProducts(product: ProductInput): Promise<products | null>
   updateProduct(id: number, updates: Partial<ProductInput>): Promise<products | null>
   deleteProduct(id: number): Promise<products | undefined>

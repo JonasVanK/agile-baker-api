@@ -1,9 +1,9 @@
 import { Repository } from "typeorm";
 import { employees } from "../entities/employeesEntity";
 import { EmployeeMapperInterface } from "../services/mappers/interfaces";
-import { EmployeeInput, EmployeeReturnType, People } from "../types";
+import { EmployeeInput, EmployeeReturnType, EmployeeUpdate, People } from "../types";
 import { EmployeeAccessInterface } from "./interfaces";
-import { personAccess } from "../services/dependencyInjectionService";
+import { employeeAccess, personAccess } from "../services/dependencyInjectionService";
 import { hashPassword } from "../utils/hashPassword";
 
 export class EmployeeAccessImplementation implements EmployeeAccessInterface {
@@ -16,6 +16,7 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
     this.employeeRepository = employeeRepository;
     this.mapper = mapper;
   }
+
   employees = async (): Promise<EmployeeReturnType[] | undefined> => {
     const result = await this.employeeRepository.find({
       relations: {
@@ -141,4 +142,16 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
     }
     return undefined;
   };
+  updateEmployee = async (employee: EmployeeUpdate): Promise<EmployeeReturnType | undefined> => {
+    const existEmployee = await this.employeeById(employee.id);
+    if (!existEmployee)
+      throw new Error(
+        `Failed to update employee, no employee with ID ${employee.id}`
+      );
+    employee.active != undefined ? existEmployee.active = employee.active : null;
+    employee.difficulty != undefined ? existEmployee.difficulty = employee.difficulty : null;
+    const {id,is_admin, image,active,difficulty,first_name,last_name} = existEmployee
+    this.employeeRepository.save({people_id: id,is_admin,image,active,difficulty,first_name,last_name})
+    return existEmployee;
+  }
 }

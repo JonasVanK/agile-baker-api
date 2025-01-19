@@ -100,6 +100,24 @@ export const employeeShema = buildSchema(`
         """
         difficulty: Boolean!
     }
+    """
+    Input type voor het updaten van een bestaande werknemer.
+    """
+    input UpdateEmployee{
+        """
+        De unieke ID van de werknemer.
+        """
+        id: ID!
+        """
+        Geeft aan of de werknemer actief is.
+        """
+        active: Boolean
+        
+        """
+        Geeft de moeilijkheidsgraad aan die aan de werknemer is toegewezen.
+        """
+        difficulty: Boolean
+    }
 
     """
     Mutations om werknemers te beheren.
@@ -109,5 +127,6 @@ export const employeeShema = buildSchema(`
         Maak een nieuwe werknemer aan met de gegeven input.
         """
         createEmployee(employee: EmployeeInput!): Employee!
+        updateEmployee(employee: UpdateEmployee): Employee!
     }
 `);
