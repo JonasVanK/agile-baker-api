@@ -76,5 +76,23 @@ export const employeeResolvers = {
         databaseErrorResolver(err, 'Failed to create employee, unexpected error occurred')
       }
     },
+    deleteEmployee: async (
+      _: unknown,
+      { id }: ID,
+      context: { raw: AuthenticatedRequest }
+    ) => {
+      try {
+        const user = context.raw.user;
+        UserIsAdmin(user);
+        if (CheckNumericField(id, false, false, false).length > 0) {
+          throw new Error(`Failed to delete employee, ${id} is an invalid ID`);
+        }
+
+        return await employeeAccess.deleteEmployee(id);
+
+      } catch (err) {
+        databaseErrorResolver(err, "Failed to delete employee");
+      }
+    },
   },
 };

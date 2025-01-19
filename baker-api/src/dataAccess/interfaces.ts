@@ -44,6 +44,8 @@ export interface EmployeeAccessInterface {
   createEmployee(
     employee: EmployeeInput
   ): Promise<EmployeeReturnType | undefined>;
+  deleteEmployee(id: number): Promise<EmployeeReturnType | undefined>
+  getAdmin(): Promise<employees | null>
 }
 export interface OrderAccessInterface {
   orderById(id: number): Promise<Order | undefined>;
@@ -54,6 +56,8 @@ export interface OrderAccessInterface {
   createOrdersBySite(): Promise<Order[]|undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>
   updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate):Promise<Order | undefined>
+  updateHandledByEmployeeToNull(employeeId: number): Promise<void>
+  updateCreatedByEmployeeToAdminId(employeeId: number): Promise<void>
 }
 export interface PersonAccessInterface {
   personByFirstLastName(
