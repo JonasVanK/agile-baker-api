@@ -1,6 +1,6 @@
 import { EntityManager, Repository } from "typeorm";
 import { products } from "../entities/productsEntity";
-import { ProductInput, WeekDay } from "../types";
+import { ProductInput } from "../types";
 import { ProductAccessInterface } from "./interfaces"
 import { orderHasProductAccess, defaultOrderHasProductsAccess } from "../services/dependencyInjectionService";
 
@@ -53,8 +53,7 @@ export class ProductAccessImplementation implements ProductAccessInterface {
     return this.productRepository.save(product);
   };
   productsByDayOfWeek = async (dayOfWeek: string): Promise<products[] | undefined> => {
-    const numericValue = WeekDay[dayOfWeek as keyof typeof WeekDay];
-    const result = await this.productRepository.find({ where: { day_of_week: numericValue.toString() } });
+    const result = await this.productRepository.find({ where: { day_of_week: dayOfWeek } });
 
     if (result.length === 0) {
       throw new Error('Failed to fetch products, no products to fetch');
