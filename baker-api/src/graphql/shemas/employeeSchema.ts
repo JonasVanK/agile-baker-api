@@ -132,7 +132,7 @@ export const employeeShema = buildSchema(`
         """
         deleteEmployee(id: ID!): Employee!
         """
-        update de actif en dificulty van een employee
+        update de active en difficulty van een employee
         """
         updateEmployee(employee: UpdateEmployee): Employee!
     }
