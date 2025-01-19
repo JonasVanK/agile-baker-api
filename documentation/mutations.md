@@ -189,7 +189,7 @@
 
 ```json
 {
-  "query": "mutation { deleteEmployee(id) { id first_name last_name is_admin image active difficulty } }"
+  "query": "mutation { deleteEmployee(id: \"1\") { id first_name last_name is_admin image active difficulty } }"
 } 
 ```
 
