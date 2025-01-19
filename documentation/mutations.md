@@ -192,7 +192,7 @@
 
 ```json
 {
-  "query": "mutation { updateEmployee(employee: { active: true, difficulty: false }) { id first_name last_name is_admin image active difficulty } }"
+  "query": "mutation { updateEmployee(employee: { id: \"1\", active: true, difficulty: false }) { id first_name last_name is_admin image active difficulty } }"
 }
 ```
 
