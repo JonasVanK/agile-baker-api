@@ -152,6 +152,11 @@ export interface EmployeeReturnType {
   first_name: string;
   last_name: string;
 }
+export interface EmployeeUpdate {
+  id: number;
+  active: boolean;
+  difficulty: boolean;
+}
 export interface PeopleInput {
   firstName: string;
   lastName: string;
