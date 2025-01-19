@@ -147,6 +147,30 @@
 }
 ```
 
+## Body Content for `deleteEmployee` Mutation
+
+`deleteEmployee` is the endpoint for deleting an employee from the system.
+
+### Required Input Fields
+- id
+
+### Possible outputfields
+- id
+- first_name
+- last_name
+- is_admin
+- image
+- active
+- difficulty
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteEmployee(id) { id first_name last_name is_admin image active difficulty } }"
+}
+```
+
 ## Body Content for `createOrdersByDefaultOrders` Mutation
 
 `createOrdersByDefaultOrders` is the endpoint for creating the orders from default orders for the coming week.
