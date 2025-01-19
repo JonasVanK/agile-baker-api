@@ -127,6 +127,13 @@ export const employeeShema = buildSchema(`
         Maak een nieuwe werknemer aan met de gegeven input.
         """
         createEmployee(employee: EmployeeInput!): Employee!
+        """
+        Verwijder een bestaande employee met een id.
+        """
+        deleteEmployee(id: ID!): Employee!
+        """
+        update de active en difficulty van een employee
+        """
         updateEmployee(employee: UpdateEmployee): Employee!
     }
 `);

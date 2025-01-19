@@ -296,6 +296,42 @@ export class OrderAccessImplementation implements OrderAccessInterface {
     }
     return this.mapper.ordersMapper(result);
   };
+  updateCreatedByEmployeeToAdminId = async (employeeId: number): Promise<void> => {
+    const employee = await employeeAccess.employeeById(employeeId)
+    const fullEmployee = await employeeAccess.getOneEmployee(
+      employee?.first_name ?? "",
+      employee?.last_name ?? "")
+    const admin = await employeeAccess.getAdmin()
+
+    if (!fullEmployee) {
+      throw new Error(`Employee not found.`);
+    }
+  
+    if (!admin) {
+      throw new Error("No admin found to reassign orders.");
+    }
+    await this.orderRepository.update(
+      { created_by_employee: fullEmployee },
+      { created_by_employee: admin }
+    );
+  };
+  updateHandledByEmployeeToAdminId = async (employeeId: number): Promise<void> => {
+    const employee = await employeeAccess.employeeById(employeeId)
+    const fullEmployee = await employeeAccess.getOneEmployee(
+      employee?.first_name ?? "",
+      employee?.last_name ?? "")
+      const admin = await employeeAccess.getAdmin()
+
+      if (!admin) {
+        throw new Error("No admin found to reassign orders.");
+      }
+
+    await this.orderRepository.update(
+      { handled_by_employee: fullEmployee || undefined },
+      { handled_by_employee: admin }
+    );
+  };
+  
   orderById = async (id: number): Promise<Order | undefined> => {
     const result = await this.orderRepository.findOne({
       where: { id },

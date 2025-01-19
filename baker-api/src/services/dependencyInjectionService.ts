@@ -43,7 +43,8 @@ export const defaultOrderHasProductsAccess: DefaultOrderHasProductsAccessInterfa
 export const employeeAccess: EmployeeAccessInterface =
   new EmployeeAccessImplementation(
     new EmployeeMapperImplementation(),
-    AppDataSource.getRepository(employees)
+    AppDataSource.getRepository(employees),
+    AppDataSource.manager
   );
 export const orderAccess: OrderAccessInterface = new OrderAccessImplementation(
   new OrderMapperImplementation(),

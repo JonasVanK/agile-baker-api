@@ -170,6 +170,29 @@
 }
 ```
 
+## Body Content for `deleteEmployee` Mutation
+
+`deleteEmployee` is the endpoint for deleting an employee from the system.
+
+### Required Input Fields
+- id
+### Possible outputfields
+- id
+- first_name
+- last_name
+- is_admin
+- image
+- active
+- difficulty
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteEmployee(id: \"1\") { id first_name last_name is_admin image active difficulty } }"
+} 
+```
+
 ## Body Content for `updateEmployee` Mutation
 
 `updateEmployee` is the endpoint for updating an existing employees active and difficulty status.

@@ -1,20 +1,24 @@
-import { Repository } from "typeorm";
+import { EntityManager, Repository } from "typeorm";
 import { employees } from "../entities/employeesEntity";
 import { EmployeeMapperInterface } from "../services/mappers/interfaces";
 import { EmployeeInput, EmployeeReturnType, EmployeeUpdate, People } from "../types";
 import { EmployeeAccessInterface } from "./interfaces";
-import { personAccess } from "../services/dependencyInjectionService";
+import { orderAccess, personAccess } from "../services/dependencyInjectionService";
 import { hashPassword } from "../utils/hashPassword";
 
 export class EmployeeAccessImplementation implements EmployeeAccessInterface {
   private employeeRepository: Repository<employees>;
   private mapper: EmployeeMapperInterface;
+  private manager: EntityManager
   constructor(
     mapper: EmployeeMapperInterface,
-    employeeRepository: Repository<employees>
+    employeeRepository: Repository<employees>,
+    manager: EntityManager
   ) {
     this.employeeRepository = employeeRepository;
     this.mapper = mapper;
+    this.manager = manager;
+    
   }
 
   employees = async (): Promise<EmployeeReturnType[] | undefined> => {
@@ -65,6 +69,12 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
   ): Promise<employees | null> => {
     return await this.employeeRepository.findOne({
       where: { person: { first_name: firstName, last_name: lastName } },
+      relations: ["person"],
+    });
+  };
+  getAdmin = async (): Promise<employees | null> => { 
+    return await this.employeeRepository.findOne({
+      where: { is_admin: true },
       relations: ["person"],
     });
   };
@@ -142,6 +152,19 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
     }
     return undefined;
   };
+  deleteEmployee = async (id: number): Promise<EmployeeReturnType | undefined> => {
+    return await this.manager.transaction(async () => {
+      const employee = await this.employeeById(id);
+      if (!employee) {
+        throw new Error('Failed to delete employee, employee not found');
+      }
+      await orderAccess.updateCreatedByEmployeeToAdminId(id);
+      await orderAccess.updateHandledByEmployeeToAdminId(id);
+      await this.employeeRepository.delete(id);
+  
+      return employee;
+    });
+  };
   updateEmployee = async (employee: EmployeeUpdate): Promise<EmployeeReturnType | undefined> => {
     const existEmployee = await this.employeeById(employee.id);
     if (!existEmployee)
@@ -156,5 +179,5 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
     const { id, is_admin, image, active, difficulty, first_name, last_name } = existEmployee
     this.employeeRepository.save({ people_id: id, is_admin, image, active, difficulty, first_name, last_name })
     return existEmployee;
-  }
+  };
 }
