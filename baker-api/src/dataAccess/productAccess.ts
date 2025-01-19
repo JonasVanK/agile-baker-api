@@ -1,23 +1,27 @@
-import { Repository } from "typeorm";
+import { EntityManager, Repository } from "typeorm";
 import { products } from "../entities/productsEntity";
-import { ProductInput, WeekDay } from "../types";
+import { ProductInput } from "../types";
 import { ProductAccessInterface } from "./interfaces"
+import { orderHasProductAccess, defaultOrderHasProductsAccess } from "../services/dependencyInjectionService";
+
 export class ProductAccessImplementation implements ProductAccessInterface {
-  private productRepository: Repository<products>;
-  constructor(productRepository: Repository<products>) {
-    this.productRepository = productRepository;
-  }
-  createProducts = async (product: ProductInput): Promise<products | null> => {
-    const newProduct = this.productRepository.create({
-      product_name: product.product_name,
-      price: product.price,
-      image: product.image,
-      day_of_week: product.day_of_week.toString(),
-    });
-    return this.productRepository.save(newProduct);
-  }
-  productById = async (id: number): Promise<products | null> => {
-    const result = await this.productRepository.findOne({ where: { id } });
+    private productRepository: Repository<products>;
+    private manager: EntityManager;
+    constructor(productRepository: Repository<products>, manager: EntityManager) {
+      this.productRepository = productRepository;
+      this.manager = manager
+    }
+    createProducts = async(product: ProductInput): Promise<products | null> => {
+        const newProduct = this.productRepository.create({
+            product_name: product.product_name,
+            price: product.price,
+            image: product.image,
+            day_of_week: product.day_of_week.toString(),
+          });
+          return this.productRepository.save(newProduct);
+    }
+    productById = async(id: number): Promise<products | null> => {
+        const result = await this.productRepository.findOne({where:{id}});
 
     if (!result) {
       throw new Error(`Failed to fetch product, no product with id ${id} exists`);
@@ -49,13 +53,28 @@ export class ProductAccessImplementation implements ProductAccessInterface {
     return this.productRepository.save(product);
   };
   productsByDayOfWeek = async (dayOfWeek: string): Promise<products[] | undefined> => {
-    const numericValue = WeekDay[dayOfWeek as keyof typeof WeekDay];
-    const result = await this.productRepository.find({ where: { day_of_week: numericValue.toString() } });
+    const result = await this.productRepository.find({ where: { day_of_week: dayOfWeek } });
 
     if (result.length === 0) {
       throw new Error('Failed to fetch products, no products to fetch');
     }
 
-    return result;
-  }
+        return result;
+    }
+    deleteProduct = async (id: number): Promise<products | undefined> => {
+      return await this.manager.transaction(async () => {
+        const product = await this.productById(id);
+        if(!product){
+          throw new Error('failed to delete product, product not found');
+        }
+
+        await orderHasProductAccess.deleteByProductId(id);
+        await defaultOrderHasProductsAccess.deleteByProductId(id);
+        await this.productRepository.delete(product.id);
+
+        return product;
+      })
+    }
+   
+
 }

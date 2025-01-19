@@ -296,5 +296,11 @@ export const orderShema = buildSchema(`
         Update een bestelling naar completed
         """
         updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate) : Order
+
+        """
+        Delete een bestelling
+        """
+        deleteOrder(id: ID!) : Order!
+
     }
 `);

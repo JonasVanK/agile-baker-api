@@ -1,5 +1,5 @@
 import { employeeAccess } from "../../services/dependencyInjectionService";
-import { AuthenticatedRequest, EmployeeInput, ID } from "../../types";
+import { AuthenticatedRequest, EmployeeInput, EmployeeUpdate, ID } from "../../types";
 import { databaseErrorResolver } from "../../utils/errorGenerator";
 import {
   CheckNumericField,
@@ -71,7 +71,7 @@ export const employeeResolvers = {
         ValidateEmployeeInput(employee);
 
         return await employeeAccess.createEmployee(employee)
-        
+
       } catch (err) {
         databaseErrorResolver(err, 'Failed to create employee, unexpected error occurred')
       }
@@ -94,5 +94,27 @@ export const employeeResolvers = {
         databaseErrorResolver(err, "Failed to delete employee");
       }
     },
+
+    updateEmployee: async (
+      _: unknown,
+      { employee }: { employee: EmployeeUpdate },
+      context: { raw: AuthenticatedRequest }
+    ) => {
+      try {
+        const user = context.raw.user;
+
+        try {
+          UserIsAdmin(user);
+        } catch (err) {
+          if (err instanceof Error) {
+            throw new Error(`Failed to create employee, ${err.message}`);
+          }
+        }
+        return await employeeAccess.updateEmployee(employee)
+
+      } catch (err) {
+        databaseErrorResolver(err, 'Failed to update employee, unexpected error occurred')
+      }
+    }
   },
 };

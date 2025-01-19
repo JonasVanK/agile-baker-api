@@ -77,47 +77,44 @@ export const productShema = buildSchema(`
     }
 
     """
-    Input type voor het updaten van een bestaand product.
+    Input type voor het updaten van een product.
     """
-    input UpdateProductInput {
+    input ProductUpdateInput {
         """
-        De unieke ID van het product.
+        Id of the product
         """
         id: ID!
+        """
+        De naam van het product.
+        """
+        product_name: String!
         
         """
-        De nieuwe naam van het product (optioneel).
+        De prijs van het product in valuta.
         """
-        product_name: String
+        price: Float!
         
         """
-        De nieuwe prijs van het product (optioneel).
+        De URL van de afbeelding van het product.
         """
-        price: Float
+        image: String!
         
         """
-        De nieuwe URL van de afbeelding van het product (optioneel).
+        De dag van de week waarop het product beschikbaar is.
         """
-        image: String
-        
-        """
-        De nieuwe dag van de week waarop het product beschikbaar is (optioneel).
-        """
-        day_of_week: String
+        day_of_week: String!
     }
 
+
     """
-    Mutations om producten te beheren.
+    Mutations om producten aan te maken of te verwijderen.
     """
     type Mutation {
         """
         Maak een nieuw product aan met de gegeven input.
         """
         createProduct(product: ProductInput!): Product!
-        
-        """
-        Update een bestaand product met de gegeven input.
-        """
-        updateProduct(product: UpdateProductInput!): Product!
+        updateProduct(product: ProductUpdateInput!): Product!
+        deleteProduct(id: ID!): Product
     }
 `);

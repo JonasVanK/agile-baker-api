@@ -52,6 +52,28 @@
 }
 ```
 
+## Body Content for `deleteProduct` Mutation
+
+`deleteProduct` is the endpoint for deleting an existing product in the system.
+
+### Required inputfields
+- id 
+
+### Possible outputfields
+- id
+- product_name 
+- price 
+- image 
+- day_of_week 
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteProduct(id: 1) { id product_name price image day_of_week } }"
+}
+```
+
 ## Body Content for `createSite` Mutation
 
 `createSite` is the endpoint for adding a new site to the system.
@@ -89,6 +111,7 @@
   "query": "mutation { deleteSite(id: \"1\") { id name }}"
 }
 ```
+
 ## Body Content for `updateSite` Mutation
 
 `updateSite` is the endpoint for updating the name of an existing site in the system.
@@ -153,7 +176,6 @@
 
 ### Required Input Fields
 - id
-
 ### Possible outputfields
 - id
 - first_name
@@ -168,6 +190,32 @@
 ```json
 {
   "query": "mutation { deleteEmployee(id) { id first_name last_name is_admin image active difficulty } }"
+} 
+```
+
+## Body Content for `updateEmployee` Mutation
+
+`updateEmployee` is the endpoint for updating an existing employees active and difficulty status.
+
+### Required Input Fields
+- id
+- active
+- difficulty
+
+### Possible outputfields
+- id
+- first_name
+- last_name
+- is_admin
+- image
+- active
+- difficulty
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { updateEmployee(employee: { id: \"1\", active: true, difficulty: false }) { id first_name last_name is_admin image active difficulty } }"
 }
 ```
 
@@ -274,6 +322,56 @@
   "query": "mutation { createOrder(order: { price: 150.5, paid: true, completed: false, payment_type: \"cash\", order_date: \"2025-01-21\", first_name: \"jommeke\", last_name: \"de strip\", employee_id: \"3\", products: [ { id: \"10\", amount: 2 }, { id: \"20\", amount: 1 } ] }) { id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } } }"
 }
 ```
+
+## Body Content for `deleteOrder` Mutation
+
+`deleteOrder` is the endpoint for deleting an order.
+
+### Required Input Fields
+- id
+
+### Possible outputfields
+- id 
+- price 
+- paid 
+- completed 
+- order_placed_date 
+- order_date
+- order_handled_date 
+- payment_type 
+- people  
+  - id 
+  - first_name 
+  - last_name 
+- employees_created_order 
+  - people_id 
+  - is_admin image 
+  - active difficulty 
+- employees_handled_order 
+  - people_id 
+  - is_admin 
+  - image 
+  - active 
+  - difficulty  
+- site 
+  - id 
+  - name  
+ products 
+  - id 
+  - product_name 
+  - price 
+  - image 
+  - day_of_week 
+  - amount
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { deleteOrder(id: 1) { id price paid completed order_date payment_type people { id first_name last_name } site { id name } products { id amount product_name } }"
+}
+```
+
 ## Body Content for `updateOrderCompleted` Mutation
 
 `updateOrderCompleted` is the endpoint for updating the completed status of an order in the system.

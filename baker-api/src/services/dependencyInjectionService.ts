@@ -49,11 +49,15 @@ export const employeeAccess: EmployeeAccessInterface =
 export const orderAccess: OrderAccessInterface = new OrderAccessImplementation(
   new OrderMapperImplementation(),
   AppDataSource.getRepository(orders),
+  AppDataSource.manager
 );
 export const personAccess: PersonAccessInterface =
   new PersonAccessImplementation(AppDataSource.getRepository(people));
-export const productAccess: ProductAccessInterface =
-  new ProductAccessImplementation(AppDataSource.getRepository(products));
+  
+export const productAccess: ProductAccessInterface = new ProductAccessImplementation(
+  AppDataSource.getRepository(products), 
+  AppDataSource.manager
+);
 
 export const siteAccess: SiteAccessInterface = new SiteAccessImplementation(
   AppDataSource.getRepository(sites),
