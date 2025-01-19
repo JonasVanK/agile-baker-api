@@ -3,7 +3,7 @@ import { employees } from "../entities/employeesEntity";
 import { EmployeeMapperInterface } from "../services/mappers/interfaces";
 import { EmployeeInput, EmployeeReturnType, EmployeeUpdate, People } from "../types";
 import { EmployeeAccessInterface } from "./interfaces";
-import { employeeAccess, personAccess } from "../services/dependencyInjectionService";
+import { personAccess } from "../services/dependencyInjectionService";
 import { hashPassword } from "../utils/hashPassword";
 
 export class EmployeeAccessImplementation implements EmployeeAccessInterface {
@@ -148,10 +148,13 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
       throw new Error(
         `Failed to update employee, no employee with ID ${employee.id}`
       );
-    employee.active != undefined ? existEmployee.active = employee.active : null;
-    employee.difficulty != undefined ? existEmployee.difficulty = employee.difficulty : null;
-    const {id,is_admin, image,active,difficulty,first_name,last_name} = existEmployee
-    this.employeeRepository.save({people_id: id,is_admin,image,active,difficulty,first_name,last_name})
+
+
+    existEmployee.active = (employee.active != undefined) ? employee.active : existEmployee.active;
+    existEmployee.difficulty = (employee.difficulty != undefined) ? employee.difficulty : existEmployee.difficulty;
+
+    const { id, is_admin, image, active, difficulty, first_name, last_name } = existEmployee
+    this.employeeRepository.save({ people_id: id, is_admin, image, active, difficulty, first_name, last_name })
     return existEmployee;
   }
 }
