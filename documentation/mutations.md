@@ -51,6 +51,7 @@
   "query": "mutation { updateProduct(product: { id: 1, product_name: \"Updated Brood\", price: 4.0, image: \"updated-brood.jpg\", day_of_week: \"tuesday\" }) { id product_name price image day_of_week } }"
 }
 ```
+
 ## Body Content for `deleteProduct` Mutation
 
 `deleteProduct` is the endpoint for deleting an existing product in the system.
@@ -110,6 +111,7 @@
   "query": "mutation { deleteSite(id: \"1\") { id name }}"
 }
 ```
+
 ## Body Content for `updateSite` Mutation
 
 `updateSite` is the endpoint for updating the name of an existing site in the system.
@@ -165,6 +167,32 @@
 ```json
 {
   "query": "mutation { createEmployee(employee: { first_name: \"o\", last_name: \"o\", password: \"password123\", is_admin: true,     image: \"https://example.com/image.jpg\", active: true, difficulty: false }) { id first_name last_name is_admin image active difficulty } }"
+}
+```
+
+## Body Content for `updateEmployee` Mutation
+
+`updateEmployee` is the endpoint for updating an existing employees active and difficulty status.
+
+### Required Input Fields
+- id
+- active
+- difficulty
+
+### Possible outputfields
+- id
+- first_name
+- last_name
+- is_admin
+- image
+- active
+- difficulty
+
+### Example Body 
+
+```json
+{
+  "query": "mutation { updateEmployee(employee: { active: true, difficulty: false }) { id first_name last_name is_admin image active difficulty } }"
 }
 ```
 
