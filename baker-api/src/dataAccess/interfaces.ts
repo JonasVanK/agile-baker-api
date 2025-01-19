@@ -60,7 +60,7 @@ export interface OrderAccessInterface {
   orderBySite(id: number): Promise<Order[] | undefined>
   updateSiteOfOrderToNull(site_id: number): Promise<void>
   updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate):Promise<Order | undefined>
-  updateHandledByEmployeeToNull(employeeId: number): Promise<void>
+  updateHandledByEmployeeToAdminId(employeeId: number): Promise<void>
   updateCreatedByEmployeeToAdminId(employeeId: number): Promise<void>
   updateOrderCompleted(orderCompletedUpdate: OrderCompletedUpdate): Promise<Order | undefined>
   deleteOrder(id: number): Promise<Order | undefined>

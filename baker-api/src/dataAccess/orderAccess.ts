@@ -315,7 +315,7 @@ export class OrderAccessImplementation implements OrderAccessInterface {
       { created_by_employee: admin }
     );
   };
-  updateHandledByEmployeeToNull = async (employeeId: number): Promise<void> => {
+  updateHandledByEmployeeToAdminId = async (employeeId: number): Promise<void> => {
     const employee = await employeeAccess.employeeById(employeeId)
     const fullEmployee = await employeeAccess.getOneEmployee(
       employee?.first_name ?? "",

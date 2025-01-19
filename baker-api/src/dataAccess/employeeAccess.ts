@@ -159,7 +159,7 @@ export class EmployeeAccessImplementation implements EmployeeAccessInterface {
         throw new Error('Failed to delete employee, employee not found');
       }
       await orderAccess.updateCreatedByEmployeeToAdminId(id);
-      await orderAccess.updateHandledByEmployeeToNull(id);
+      await orderAccess.updateHandledByEmployeeToAdminId(id);
       await this.employeeRepository.delete(id);
   
       return employee;
