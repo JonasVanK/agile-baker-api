@@ -30,7 +30,7 @@ export class orders {
   order_handled_date: Date;
 
   @Column({ nullable: true })
-  payment_type: 'cash' | 'payconiq';
+  payment_type: 'cash' | 'payconiq' | 'bancontact';
 
   @Field(() => people , { nullable: true })
   @ManyToOne(() => people)
