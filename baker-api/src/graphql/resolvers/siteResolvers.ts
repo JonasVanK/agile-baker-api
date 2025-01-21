@@ -1,5 +1,5 @@
 import { AuthenticatedRequest, ID, SiteInput } from '../../types';
-import { CheckNumericField, UserIsAdmin } from '../../utils/validator'
+import { CheckNumericField, CheckStringField, UserIsAdmin } from '../../utils/validator'
 import { siteAccess } from '../../services/dependencyInjectionService';
 import { databaseErrorResolver } from '../../utils/errorGenerator';
 
@@ -45,6 +45,7 @@ export const siteResolvers = {
 
         try {
           UserIsAdmin(user)
+          if (CheckStringField(site.name, 500, 2, false).length > 0) throw new Error("Name has to be at least 2 characters")
         } catch (err) {
           if (err instanceof Error) {
             throw new Error(
@@ -52,7 +53,6 @@ export const siteResolvers = {
             );
           }
         }
-
         return siteAccess.createSite(site)
       } catch (err) {
         databaseErrorResolver(err, 'Failed to create site, unexpected error occurred')
