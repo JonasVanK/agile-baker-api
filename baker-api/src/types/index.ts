@@ -27,7 +27,7 @@ export interface Order {
   order_placed_date: string;
   order_date: string;
   order_handled_date: string | null;
-  payment_type: "cash" | "payconiq";
+  payment_type: "cash" | "payconiq" | "bancontact";
   people: People | null;
   site: Site | null;
   employees_created_order: EmployeeInOrder;
@@ -54,7 +54,7 @@ export interface OrderProductInput {
 }
 export interface OrderCompletedUpdate {
   id: number;
-  payment_type: "cash" | "payconiq";
+  payment_type: "cash" | "payconiq" | "bancontact";
   employee_id: number;
 }
 export interface OrderInput {
@@ -62,7 +62,7 @@ export interface OrderInput {
   paid: boolean;
   completed: boolean;
   order_date: string;
-  payment_type: "cash" | "payconiq";
+  payment_type: "cash" | "payconiq" | "bancontact";
   first_name?: string;
   last_name?: string;
   site_id?: number;

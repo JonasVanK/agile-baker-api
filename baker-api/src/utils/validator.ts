@@ -398,7 +398,7 @@ export const ValidateOrderInput = (order: OrderInput) => {
   }
   try {
     CheckDateTime(order.order_date, false, true, 3);
-    CheckPaymentType(order.paid, order.payment_type, ["payconiq", "cash"]);
+    CheckPaymentType(order.paid, order.payment_type, ["payconiq", "cash",'bancontact']);
   } catch (err) {
     if (err instanceof Error) {
       throw new Error(`Failed to create order, ${err.message}`)
@@ -466,7 +466,7 @@ export const ValidateOrderCompletedUpdate = (order: OrderCompletedUpdate, action
   }
   if (order.payment_type) {
     try {
-      CheckPaymentType(true, order.payment_type, ["payconiq", "cash"])
+      CheckPaymentType(true, order.payment_type, ["payconiq", "cash", 'bancontact'])
     } catch (e) {
       if (e instanceof Error)
         throw new Error(`Faild to ${action} order, ${e.message}`)

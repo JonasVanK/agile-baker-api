@@ -95,10 +95,10 @@ async function seedOrders() {
     if (!john || !jane || !employee1 || !employee2 || !site1) throw new Error("Required objects not found.");
 
     const ordersData = [
-        { price: 15.00, paid: true, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), payment_type: 'cash' as 'cash' | 'payconiq', person: john, created_by_employee: employee2 },
+        { price: 15.00, paid: true, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), payment_type: 'cash' as 'cash' | 'payconiq'|'bancontact', person: john, created_by_employee: employee2 },
         { price: 20.00, paid: false, completed: false, order_placed_date: new Date(), order_date: getDateOnly(new Date()), person: jane, created_by_employee: employee1 },
-        { price: 30.00, paid: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq', person: john, created_by_employee: employee2, site: site1 },
-        { price: 0, paid: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq', person: jane, created_by_employee: employee1, site: site1 }
+        { price: 30.00, paid: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq'|'bancontact', person: john, created_by_employee: employee2, site: site1 },
+        { price: 0, paid: true, completed: true, order_placed_date: new Date(), order_date: getDateOnly(new Date()), order_handled_date: new Date(), payment_type: 'payconiq' as 'cash' | 'payconiq'|'bancontact', person: jane, created_by_employee: employee1, site: site1 }
    
     ];
 
