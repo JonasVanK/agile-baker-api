@@ -381,7 +381,7 @@
 - employee_id
 
 ### Possible inputfields
-- payment_type
+- payment_type as 'cash' | 'payconiq'|'bancontact'
 
 ### Possible outputfields
 - id 
