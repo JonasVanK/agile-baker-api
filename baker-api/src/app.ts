@@ -46,7 +46,7 @@ app.use('/images', express.static('src/images'));
 app.use('/graphql', authenticateToken, createHandler({
     schema,
     context: req => ({
-        raw: req.raw
+        raw: req
     })
 }));
 app.use('/voyager', voyagerMiddleware({

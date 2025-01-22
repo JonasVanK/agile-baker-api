@@ -38,3 +38,23 @@ export function authenticateToken(req: AuthenticatedRequest, res: Response, next
     next()
   })
 }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function getUserFromHeader(req: any): User | null {
+  console.log('request: ' + req)
+  console.log(req.raw.headers.authorization)
+  const authHeader = req.raw.headers.authorization
+  console.log('authHeader: ' + authHeader)
+  const token = authHeader && authHeader.split(' ')[1]
+  console.log('token: ' + token)
+  if (token == null || token.length === 0) {
+    return null
+  }
+  try {
+    const user =  jwt.verify(token, process.env.TOKEN_SECRET as string) as User
+    console.log(user)
+    return user
+  } catch {
+    return null
+  }
+  
+}

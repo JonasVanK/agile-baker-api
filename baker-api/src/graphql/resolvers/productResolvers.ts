@@ -1,4 +1,6 @@
+import { Request } from 'express';
 import { productAccess } from '../../services/dependencyInjectionService';
+import { getUserFromHeader } from '../../services/JwtHandler';
 import { AuthenticatedRequest, ID, ProductInput, UpdateProductInput, WeekDay } from '../../types';
 import { databaseErrorResolver } from '../../utils/errorGenerator';
 import { CheckDayOfWeek, CheckNumericField, UserIsAdmin, ValidateProductInput,ValidateProductUpdate } from '../../utils/validator';
@@ -39,12 +41,14 @@ export const productResolvers = {
   },
   Mutation: {
     createProduct: async (_: unknown, { product }: { product: ProductInput }
-      , context: { raw: AuthenticatedRequest }) => {
+      , context: Request ) => {
       try {
-        const user = context.raw.user;
-        console.log(context)
+        const user = getUserFromHeader(context)
+        console.log('user: ' + user)
         try {
-          UserIsAdmin(user)
+          if (user) {
+            UserIsAdmin(user)
+          }
         } catch (err) {
           if (err instanceof Error) {
             throw new Error(
