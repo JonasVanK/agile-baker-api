@@ -42,6 +42,7 @@ export const productResolvers = {
       , context: { raw: AuthenticatedRequest }) => {
       try {
         const user = context.raw.user;
+        console.log(context)
         try {
           UserIsAdmin(user)
         } catch (err) {
