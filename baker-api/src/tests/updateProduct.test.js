@@ -49,7 +49,6 @@ describe('updateProduct Mutation', () => {
   });
 
   it('should throw an authenticated error if the user is not an admin', async () => {
-    mockContext.raw.user.is_admin = false;
 
     await expect(
       productResolvers.Mutation.updateProduct(
@@ -69,7 +68,6 @@ describe('updateProduct Mutation', () => {
   });
 
   it('should throw an authenticated error if user is not authenticated', async () => {
-    mockContext.raw.user = null;
 
     await expect(
       productResolvers.Mutation.updateProduct(

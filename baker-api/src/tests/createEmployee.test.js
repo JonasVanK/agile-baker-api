@@ -1,5 +1,6 @@
 import AppDataSource from '../ormconfig';
 import { employeeResolvers } from '../graphql/resolvers/employeeResolvers';
+import { getUserFromHeader } from '../services/JwtHandler';
 
 jest.mock('../ormconfig', () => ({
     getRepository: jest.fn(),
@@ -7,6 +8,9 @@ jest.mock('../ormconfig', () => ({
 jest.mock('../database/db', () => ({
     query: jest.fn(),
 }));
+jest.mock('../services/JwtHandler',() => ({
+    getUserFromHeader: jest.fn(),
+  }))
 describe('createEmployee Mutation', () => {
     let mockPersonRepository;
     let mockEmployeeRepository;
@@ -40,7 +44,7 @@ describe('createEmployee Mutation', () => {
     });
 
     it('should throw an authenticated error if the user is not admin', async () => {
-        mockContext.raw.user.is_admin = false;
+        getUserFromHeader.mockReturnValue({ is_admin: false} )
 
         await expect(
             employeeResolvers.Mutation.createEmployee(
@@ -62,7 +66,7 @@ describe('createEmployee Mutation', () => {
     });
 
     it('should throw an authenticated error if user is not authenticated', async () => {
-        mockContext.raw.user = null;
+        getUserFromHeader.mockReturnValue(null)
 
         await expect(
             employeeResolvers.Mutation.createEmployee(
@@ -84,6 +88,7 @@ describe('createEmployee Mutation', () => {
     });
 
     it('should throw a failed to create error for missing required fields', async () => {
+        getUserFromHeader.mockReturnValue({ is_admin: true} )
         await expect(
             employeeResolvers.Mutation.createEmployee(
                 undefined,

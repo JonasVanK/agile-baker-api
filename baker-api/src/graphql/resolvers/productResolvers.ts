@@ -44,10 +44,11 @@ export const productResolvers = {
       , context: Request ) => {
       try {
         const user = getUserFromHeader(context)
-        console.log('user: ' + user)
         try {
           if (user) {
             UserIsAdmin(user)
+          } else {
+            throw new Error(`user is not authenticated`)
           }
         } catch (err) {
           if (err instanceof Error) {

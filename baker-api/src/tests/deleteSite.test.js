@@ -48,7 +48,6 @@ describe('deleteSite Mutation', () => {
 
 
     it('should throw an authenticated error if user is not an admin', async () => {
-        mockContext.raw.user.is_admin = false;
         await expect(
             siteResolvers.Mutation.deleteSite(undefined, { id: 1 }, mockContext)
         ).rejects.toThrow('Failed to delete site, admin permissions required');
@@ -59,7 +58,6 @@ describe('deleteSite Mutation', () => {
     });
     
     it('should throw an authenticated error if user is not authenticated', async () => {
-        mockContext.raw.user = null;
 
         await expect(
             siteResolvers.Mutation.deleteSite(

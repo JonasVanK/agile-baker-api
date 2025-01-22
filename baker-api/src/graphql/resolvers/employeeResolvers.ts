@@ -1,5 +1,7 @@
+import { Request, RequestHandler } from "express";
 import { employeeAccess } from "../../services/dependencyInjectionService";
-import { AuthenticatedRequest, EmployeeInput, EmployeeUpdate, ID } from "../../types";
+import { getUserFromHeader } from "../../services/JwtHandler";
+import { EmployeeInput, EmployeeUpdate, ID } from "../../types";
 import { databaseErrorResolver } from "../../utils/errorGenerator";
 import {
   CheckNumericField,
@@ -56,13 +58,16 @@ export const employeeResolvers = {
     createEmployee: async (
       _: unknown,
       { employee }: { employee: EmployeeInput },
-      context: { raw: AuthenticatedRequest }
+      context: Request
     ) => {
       try {
-        const user = context.raw.user;
-
+        const user = getUserFromHeader(context)
         try {
-          UserIsAdmin(user);
+          if (user) {
+            UserIsAdmin(user);
+          } else {
+            throw new Error(`user is not authenticated`)
+          }
         } catch (err) {
           if (err instanceof Error) {
             throw new Error(`Failed to create employee, ${err.message}`);
@@ -79,11 +84,16 @@ export const employeeResolvers = {
     deleteEmployee: async (
       _: unknown,
       { id }: ID,
-      context: { raw: AuthenticatedRequest }
+      context: RequestHandler
     ) => {
       try {
-        const user = context.raw.user;
-        UserIsAdmin(user);
+        const user = getUserFromHeader(context)
+        if (user) {
+          UserIsAdmin(user);
+        } else {
+          throw new Error(`user is not authenticated`)
+        }
+        
         if (CheckNumericField(id, false, false, false).length > 0) {
           throw new Error(`Failed to delete employee, ${id} is an invalid ID`);
         }
@@ -98,13 +108,18 @@ export const employeeResolvers = {
     updateEmployee: async (
       _: unknown,
       { employee }: { employee: EmployeeUpdate },
-      context: { raw: AuthenticatedRequest }
+      context: Request
     ) => {
       try {
-        const user = context.raw.user;
+        const user = getUserFromHeader(context)
 
         try {
-          UserIsAdmin(user);
+          if (user) {
+            UserIsAdmin(user);
+          } else {
+            throw new Error(`user is not authenticated`)
+          }
+         
         } catch (err) {
           if (err instanceof Error) {
             throw new Error(`Failed to create employee, ${err.message}`);

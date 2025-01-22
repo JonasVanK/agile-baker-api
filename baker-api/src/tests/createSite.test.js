@@ -31,7 +31,6 @@ describe('createSite Mutation', () => {
 
 
   it('should throw an authenticated error if user is not an admin', async () => {
-    mockContext.raw.user.is_admin = false;
 
     await expect(
       siteResolvers.Mutation.createSite(
@@ -46,7 +45,6 @@ describe('createSite Mutation', () => {
     expect(mockRepository.save).not.toHaveBeenCalled();
   });
   it('should throw an authenticated error if user is not authenticated', async () => {
-    mockContext.raw.user = null;
 
     await expect(
       siteResolvers.Mutation.createSite(

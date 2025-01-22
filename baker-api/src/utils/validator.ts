@@ -338,6 +338,7 @@ export const ValidateHashedPassword = (
 export const UserIsAdmin = (
   user: User | undefined
 ) => {
+  console.log(user)
   if (!user) {
     throw new Error(
       `user is not authenticated`
